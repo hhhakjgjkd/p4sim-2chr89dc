@@ -240,7 +240,7 @@ label.ck input{width:20px;height:20px}
 /* スマートフォン（横画面専用）：遊ぶ画面を 960×420 の大きさで組み、画面の大きさに合わせて全体を縮めて1画面に収める（縮める割合は head の fitPhone() が html の zoom に入れる）。
    列：左＝詠唱バー・チャット・マクロ／マップ／ボタン・マーカー／パーティ。HINT・タイムライン・早見表は下へスクロールした所。パソコンの見た目は変えない */
 @media (orientation:landscape) and (max-height:500px){
-body{display:grid;grid-template-columns:218px 412px 110px minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto;gap:6px;padding:4px;width:960px}
+body{display:grid;grid-template-columns:minmax(218px,1fr) 412px 110px minmax(140px,1fr);grid-template-rows:auto auto auto auto auto auto;gap:6px;padding:4px;width:var(--dw,960px)}
 main,.stage,.fieldbox,.botrow,aside{display:contents}
 .hud,.fside{zoom:1}
 /* 3列目：上からボタン（縦に4つ）・マーカー */
@@ -274,13 +274,13 @@ header .ttl{display:none}
 #macwrap{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px}
 #macwrap .machead{display:contents}
 #macwrap .machead>span:first-child{order:1}
-#macwrap .patrow{order:2;margin:0}
+#macwrap .patrow{order:2;margin:0;flex:1 1 0;min-width:0}
 #macwrap .patrow label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#macwrap .machead>span:last-child{order:3;margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px}
+#macwrap .machead>span:last-child{order:3;flex:none;margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px}
 #macwrap .patform{order:4;flex-basis:100%;margin:0}
 #macwrap .bars{order:5;flex-basis:100%}
 #macwrap .machelp{order:6;flex-basis:100%}
-#macPat{max-width:60px}
+#macPat{width:100%;max-width:120px;min-width:0}
 .machead button,.patrow button{min-height:22px;padding:1px 4px;font-size:10px}
 #macPat,#macSet{font-size:11px;padding:1px 2px}
 .bars{gap:6px}
@@ -334,7 +334,7 @@ button{touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>/* 横画面のスマートフォン：遊ぶ画面（960×420）が画面にちょうど収まるよう、ページ全体を縮める。本文を組む前に決めて、ページが画面より横に広がらないようにする（広がると画面の大きさを正しく測れなくなる） */
-function fitPhone(){var on=matchMedia("(orientation:landscape) and (max-height:500px)").matches,sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height),w=Math.min(innerWidth,sw),h=Math.min(innerHeight,sh);document.documentElement.style.zoom=on?String(Math.min(w/960,h/420).toFixed(4)):""}
+function fitPhone(){var on=matchMedia("(orientation:landscape) and (max-height:500px)").matches,sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height),w=Math.min(innerWidth,sw),h=Math.min(innerHeight,sh);var k=Math.min(w/960,h/420),de=document.documentElement;de.style.zoom=on?String(k.toFixed(4)):"";/* 画面が横長で高さに合わせて縮めたときは、余った横幅も使う（右に空きを作らない） */de.style.setProperty("--dw",on?Math.max(960,Math.floor(w/k)-1)+"px":"960px")}
 fitPhone();addEventListener("resize",fitPhone);</script>
 </head>
 <body>
