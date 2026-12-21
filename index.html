@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>絶妖星乱舞 P4 シミュレーター</title>
+<meta name="claude:search" content="FF14の絶妖星乱舞フェーズ4（ネオエクスデス・カオス）の真偽ギミックを、野良主流の処理法でイメトレする練習用シミュレーター。グランドクロスやほのお・つなみの真偽を覚え、無の氾濫、早・遅デバフの散開と頭割り、加速度爆弾、呪詛の叫声、混沌の炎と水、マジックアウトを自キャラを動かして処理する。暗い円形フィールドを上から見下ろす2D表示で、ミスすると理由と正解を表示する。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140d1c;--bg2:#1e1429;--panel:#241935;--line:#3a2a52;--ink:#f1ebf7;--mute:#b3a6c4;--acc:#ff5d7a;--ok:#5fe0b0;--bad:#ff4d5e;--blue:#3d8bff;--pur:#b45cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(180deg,#2b1638,#140d1c);padding:22px 16px 18px;border-bottom:1px solid var(--line)}
+header .in,main,.notes{max-width:2300px;margin:0 auto}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:800}
+header p{margin:6px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;gap:10px}
+.fieldbox{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-columns:352px minmax(0,1fr);gap:10px}
+.cvwrap{position:relative;min-width:0}
+/* 詠唱バー：フィールド枠の左上に重ねる（横長の画面ではマクロ列の上の空き、狭い画面ではフィールドの左上） */
+#castbox{position:absolute;left:20px;top:20px;width:320px;display:flex;flex-direction:column;gap:8px;pointer-events:none;z-index:3}
+.castrow{position:relative;height:38px;background:rgba(0,0,0,.55);border-radius:2px;overflow:hidden}
+.castrow b{position:absolute;left:8px;top:0;height:29px;line-height:29px;font-size:17px;font-weight:700;color:#fff;white-space:nowrap}
+.castrow i{position:absolute;left:0;bottom:0;height:9px;background:#ffb3c1}
+/* 左側：中央にマクロ（横3マス×縦4段のホットバー2つ）、下にチャット欄 */
+.hud{display:flex;flex-direction:column;gap:10px;min-height:0;order:-1}
+.hud .sp{flex:1}
+.machead,.chathead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--acc);margin-bottom:5px}
+.machead button,.chathead button{min-height:30px;padding:2px 10px;font-size:12px;border-radius:8px}
+#bMacEdit.on{background:#3aa36b}
+#bMacAuto.on{background:#d98a1f;color:#fff}
+.log .auto{color:#ffd76a;font-size:11px}
+#bMacReset{background:#8a3a4a}
+.bars{display:flex;gap:10px;justify-content:center}
+.bar{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(4,40px);gap:4px;padding:5px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px}
+.slot{position:relative;min-height:0;width:40px;height:40px;padding:0;border-radius:6px;background:#33244a;border:1px solid #6a5490;color:#fff;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.slot img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;pointer-events:none}
+.slot span{position:relative;z-index:1;width:100%;padding:1px 1px;background:rgba(0,0,0,.62);font-size:9px;line-height:1.15;font-weight:700;text-align:center;word-break:break-all;pointer-events:none}
+.slot.noimg span{background:none;align-self:center;font-size:10px}
+.slot img.mi{inset:0;width:100%;height:100%;object-fit:cover}
+.slot.hasimg span{display:none}
+#macTip{position:fixed;z-index:50;pointer-events:none;background:#140d1c;border:1px solid #9a7fd0;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-100%);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.patrow,.patform{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;margin-bottom:6px}
+.patrow label{display:flex;align-items:center;gap:4px;color:var(--mute);font-weight:700}
+#meColor{font:inherit;background:#140d1c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+#macPat,#patName{font:inherit;font-size:12px;background:#140d1c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 4px;max-width:170px}
+#patName{width:150px}
+.patform[hidden],#patBtns[hidden]{display:none}
+.patrow button,.patform button{min-height:28px;padding:2px 8px;font-size:11px;border-radius:8px}
+#macSet{font:inherit;font-size:12px;background:#140d1c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 4px;max-width:190px}
+.slot.empty{background:rgba(255,255,255,.04);border:1px dashed #4a3a66}
+.slot.flash{outline:2px solid #ffd76a;outline-offset:-1px}
+.editing .slot{border-color:#ffd76a;cursor:grab}
+.editing .slot.over{outline:2px solid #5fe0b0}
+.machelp{margin:6px 0 0;font-size:11px;color:var(--mute);text-align:center}
+.chat{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;height:330px}
+.chat .log{flex:1;overflow-y:auto;font:11px/1.45 "MS Gothic","Osaka-Mono","Noto Sans Mono CJK JP","M PLUS 1 Code",monospace;white-space:pre;overflow-x:auto}
+.chat .log div{margin:0}
+/* ガイドOFF：HINT欄の場所は残して中身だけ隠す（下のパーティ・タイムラインが動かない） */
+/* ガイドOFFのときはHINTとTIMELINEを隠す（場所は空けたままにして、パーティ欄の位置を動かさない） */
+#hintPanel.off,#tlPanel.off{visibility:hidden}
+/* 名前欄は「(★H1)」＋全角1文字分。エコー行は先頭の全角スペースを最大5つ（＝名前欄を縮めた10文字分）詰めて、パーティ行と列をそろえる */
+.chat .pre{display:inline-block;width:8ch;overflow:hidden;vertical-align:top}
+.chat .p{color:#8fd8ff}.chat .e{color:#ddd5e8}.chat .s{color:#fff}.chat .sys{color:#ffcf6a}
+.fld{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-weight:700;font-size:13px}
+.fld input,.fld select,.fld textarea{font:inherit;font-weight:400;background:#140d1c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.icongrid{display:flex;flex-wrap:wrap;gap:4px}
+.icongrid button{width:38px;height:38px;min-height:0;padding:0;border-radius:6px;background:#33244a;border:2px solid transparent;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.icongrid button img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.icongrid button img.mi{object-fit:cover}
+.icongrid button.none{background:rgba(255,255,255,.04);border:2px dashed #6a5490}
+.icongrid button.sel{border:2px solid #ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.35)}
+.fld textarea{font:13px/1.5 "MS Gothic","Osaka-Mono","Noto Sans Mono CJK JP",monospace;white-space:pre;overflow-x:auto}
+.small{font-size:12px}
+#meClear{background:#6b4a8a}#meCancel{background:#3a2a52}
+/* 画面が狭いとき（横1500px未満）はフィールドを小さくしないよう、マクロとチャットをフィールドの下に横並びで置く */
+@media(max-width:1500px){.fieldbox{grid-template-columns:minmax(0,1fr)}.hud{order:0;flex-direction:row;align-items:stretch}.hud .sp{display:none}#macwrap{flex:none}.hud .chat{flex:1;height:auto;min-height:220px}}
+@media(max-width:760px){.hud{flex-direction:column}.hud .chat{height:200px}}
+/* マップは列の幅と、画面の縦（上の見出しの分を引く）の小さい方まで大きくする */
+canvas{display:block;width:min(100%,max(320px,calc(100vh - 160px)));aspect-ratio:1;margin:0 auto;touch-action:none;cursor:crosshair}
+.ctrls{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px}
+/* 開始ボタン：フィールドの真ん中。押すまで時間は進まない */
+#bGo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;min-width:180px;padding:16px 40px;font-size:24px;font-weight:800;border-radius:14px;background:linear-gradient(90deg,#ff5d7a,#ff9a5d);box-shadow:0 6px 24px rgba(0,0,0,.55)}
+#bGo[hidden]{display:none}
+/* ターゲットマーカー：マップの左下。押すと自分のキャラクターの上に出る（もう一度押すと消える） */
+#markbox{position:absolute;left:14px;bottom:14px;z-index:3;background:rgba(20,13,28,.78);border:1px solid var(--line);border-radius:10px;padding:6px}
+#markbox .mh{font-size:11px;font-weight:700;color:var(--mute);margin:0 0 4px 2px}
+#markgrid{display:grid;grid-template-columns:repeat(3,40px);gap:4px}
+#markgrid button{width:40px;height:40px;padding:2px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid transparent;display:grid;place-items:center}
+#markgrid button img{width:34px;height:34px;pointer-events:none}
+#markgrid button.on{border-color:#ffd76a;background:rgba(255,215,106,.18)}
+#markgrid .clr{font-size:18px;font-weight:800;color:var(--mute)}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer;color:#fff;background:#4a3566}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* フィールドは操作用にフォーカスを受けるが、白い枠は出さない */
+#cv:focus,#cv:focus-visible{outline:none}
+#bGuide{background:#2b8fb8}#bCharGuide{background:#2b8fb8}#bCharGuide:disabled{opacity:.45;cursor:default}#bReset{background:#c8364d}#bPause{background:#d08a1c}#bPause.on{background:#3aa36b}
+.keys{margin:0;color:var(--mute);font-size:13px}
+/* 軽減アイコンの列 */
+.botrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;align-items:stretch}
+.mitbar,.dbbox{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.mithead small{font-size:11px;font-weight:700;color:var(--mute)}
+.mitbar:not(.wait) #mitWait{display:none}
+.mitbar.wait .mi{opacity:.4;cursor:not-allowed}
+.mithead{display:flex;flex-direction:column;gap:4px;flex:none;font-size:12px;font-weight:800;color:var(--mute)}
+.mithead b{font-size:13px;color:var(--ink)}
+.mitnone{margin:0;font-size:12px;color:var(--mute)}
+#mitlist{display:flex;flex-wrap:wrap;gap:8px}
+.mi{position:relative;width:48px;height:48px;padding:0;border:0;border-radius:9px;background:#000;cursor:pointer;overflow:hidden}
+.mi img{width:100%;height:100%;display:block}
+.mi .cd{position:absolute;inset:0;display:grid;place-items:center;font:900 20px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000}
+.mi.on .cd{background:conic-gradient(rgba(0,0,0,.68) var(--p),rgba(0,0,0,.25) 0)}
+.mi.ng{animation:mishake .25s}
+.mi .ch{position:absolute;right:2px;bottom:1px;font:900 13px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.mi.part .cd{background:rgba(0,0,0,.15);font-size:14px;align-items:start;padding-top:3px}
+@keyframes mishake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.mybar{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;align-items:center}
+.db{display:flex;flex-direction:column;align-items:center;width:58px;font-size:11px;line-height:1.2;text-align:center}
+.ic{position:relative;width:36px;height:36px}
+.ic img,i[data-ic] img{display:block;width:100%;height:100%;object-fit:contain}
+i[data-ic]{display:inline-block;width:24px;height:24px;vertical-align:-7px;margin-right:6px}
+.ic b{position:absolute;top:-6px;right:-8px;font-size:10px;padding:0 3px;border-radius:4px;background:#fff;color:#c8364d}
+.ic b.late{color:#2b6fd1}
+.db span{color:var(--mute);margin-top:3px}
+.db em{font-style:normal;font-weight:700}
+aside{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.panel h2{margin:0 0 8px;font-size:13px;color:var(--acc);font-weight:800}
+#hint{font-size:15px}
+#hint .now{font-weight:800;font-size:17px;margin-bottom:4px}
+#hint ul{margin:6px 0 0;padding-left:1.2em}
+#hint li{margin:2px 0}
+#hint .g{color:var(--ok)}
+/* HINT：やること（短い行）と記憶したもの */
+.hcs{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.hc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.hc.hot{border-color:#ffd76a;background:rgba(255,215,106,.08)}
+.hc .ics{display:flex;gap:2px}.hc .ics img{width:28px;height:28px;object-fit:contain}.hc .ics:empty{display:none}
+.hc .n1{font-size:13px;font-weight:700;color:var(--mute)}
+.hc .act{font-size:20px;font-weight:900;color:#7ff0c4;white-space:nowrap;text-align:right}.hc .act.q{color:var(--mute)}
+.side{display:inline-flex;align-items:center;gap:4px}.side img{width:26px;height:26px}.side.blue{color:#6fb0ff}.side.purple{color:#d08cff}
+.memh{margin:12px 0 4px;font-size:12px;font-weight:800;color:var(--acc)}
+.meml{display:grid;grid-template-columns:1fr;gap:2px;font-size:13px}.meml div{display:flex;justify-content:space-between;gap:8px;padding:2px 4px;border-bottom:1px dashed var(--line)}
+.meml span{color:var(--mute)}.meml b{font-weight:800}.meml b.vt{color:#6fb0ff}.meml b.vf{color:#ff6b7d}.meml.none{color:var(--mute);font-size:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:13px}
+/* HINT：次の処理までの残り秒数（大きく） */
+.nextbox{display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 10px;margin:10px 0 0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25)}
+.nextbox .nl{grid-column:1/3;font-size:11px;color:var(--mute)}
+.nextbox b{font-size:15px;line-height:1.3}
+#sTime{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#ffd76a}
+dt{color:var(--mute)}dd{margin:0;font-weight:700}
+#party .row{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--line)}
+#party .row:last-child{border:0}
+.chip{flex:none;width:34px;text-align:center;font-weight:800;font-size:12px;border-radius:6px;padding:2px 0}
+.t{background:#2f6fd6}.h{background:#2fa35a}.d{background:#c23b3b}
+.me{outline:2px solid #fff}
+#party .ic{width:26px;height:26px}
+#party .ic b{font-size:8px;top:-5px;right:-6px}
+#party .sec{font-size:10px;color:var(--mute);width:22px;text-align:center}
+#party .dbs{display:flex;gap:6px;flex-wrap:wrap}
+#party .one{display:flex;flex-direction:column;align-items:center}
+ol#tl{list-style:none;margin:0;padding:0;font-size:12px}
+#tl li{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:6px;color:var(--mute);white-space:nowrap}
+#tl li .no{flex:none;width:34px;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+#tl li .tgs{flex:none;display:inline-flex;gap:2px;width:32px}
+#tl li .tx{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tg{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;font-size:10px;font-weight:900;color:#fff;flex:none}
+.tg.k{background:#3f7be0}.tg.p{background:#e07a2f}
+.tlleg{display:flex;align-items:center;gap:4px;margin:0 0 6px;font-size:12px;color:var(--mute)}
+#tl li i{font-style:normal;width:32px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+#tl li.on{background:#3d2a57;color:#fff;font-weight:700}
+/* タイムライン右端：自分のデバフでやること（ガイドONのときだけ） */
+#tl li .mine{margin-left:auto;flex:none;padding-left:6px;font-size:11px;font-weight:800;color:#ffe066}
+#tl li .mine.q{color:var(--mute)}
+#tl li.past .mine{color:var(--mute)}
+#tl li.past{opacity:.55}
+.notes{padding:0 16px 40px}
+.notes h2{font-size:22px;margin:18px 0 8px}
+.notes p{max-width:70ch;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{color:var(--acc);font-size:13px}
+.scroll{overflow-x:auto}
+.modal{position:fixed;inset:0;background:rgba(10,5,16,.72);display:grid;place-items:center;padding:16px;z-index:5}
+.modal.hide{display:none}
+.card{background:#211631;border:1px solid var(--line);border-radius:18px;padding:22px;max-width:620px;width:100%;max-height:92vh;overflow:auto}
+.card h2{margin:0 0 6px;font-size:26px;line-height:1.15}
+.card p{color:var(--mute);margin:6px 0}
+.roles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.roles button{background:#3a2a52;padding:6px}
+.roles button.sel{background:var(--acc)}
+.roles.jobs{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+label.ck{display:flex;align-items:center;gap:8px;margin:6px 0;min-height:32px}
+label.ck input{width:20px;height:20px}
+.go{width:100%;margin-top:12px;background:linear-gradient(90deg,#ff5d7a,#ff9a5d);font-size:18px}
+.miss{color:var(--bad);font-weight:700}
+/* 結果画面のミスのカード */
+/* 結果画面：縦に長くならないよう横に広げ、左にミス・右に今回の真偽を並べる（狭い画面では縦に1列） */
+.card.res{max-width:1120px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.card.res h2{margin:0;font-size:22px}
+.resgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;min-height:0;flex:1}
+.resgrid>section{min-height:0;overflow:auto}
+.resgrid h3{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.res .rv{font-size:12px}.res .rv td{padding:4px 8px;line-height:1.45}
+.res .btns{margin-top:2px}.res .btns button{padding:8px 10px}
+@media (max-width:820px){.resgrid{grid-template-columns:1fr}.card.res{overflow:auto}.resgrid>section{overflow:visible}}
+.mlist{display:flex;flex-direction:column;gap:6px;margin:0}
+.res .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-items:start}
+.resgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.mc{border:1px solid rgba(255,77,94,.4);border-left:5px solid var(--bad);background:rgba(255,77,94,.07);border-radius:9px;padding:6px 10px}
+.mc .mh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mc .mi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;font-size:12px;font-weight:900}
+.mc .mt{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.35);border-radius:6px;padding:1px 7px;color:var(--mute)}
+.mc .mn{font-size:12px;font-weight:800;background:#4a2a3a;color:#ffc2cc;border-radius:6px;padding:1px 8px}
+.mc .mw{margin-top:2px;font-size:15px;font-weight:900;color:#ff8a98}
+.mc .my{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--ink)}
+.mc .mok{color:#7ff0c4}
+.mnone{margin:4px 0;color:var(--ok);font-weight:700}
+.clear{color:var(--ok)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btns button{flex:1}
+.rv td:first-child{color:var(--mute);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>絶妖星乱舞 P4 シミュレーター</h1>
+<p>ネオエクスデス・カオスの真偽ギミックを、野良主流の処理法でイメトレするためのシミュレーターです。</p>
+</div></header>
+
+<main>
+<section class="stage">
+  <div class="fieldbox">
+    <div id="castbox" aria-live="off"></div>
+    <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas>
+    <button id="bGo" type="button" hidden>開始</button>
+    <div id="markbox"><div class="mh">マーカー</div><div id="markgrid"></div></div>
+    <div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bGuide" type="button">ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bReset" type="button">リセット</button></div></div>
+    <div class="hud">
+      <div class="sp"></div>
+      <div id="macwrap"><div class="machead"><span>マクロ</span><span><select id="macSet" hidden aria-label="編集するホットバー"></select> <button id="bMacReset" type="button" hidden>初期設定</button> <button id="bMacAuto" type="button" aria-pressed="false" title="ギミックの真偽に合わせて、マクロを自動で押します">自動打ち OFF</button> <button id="bMacEdit" type="button">編集</button></span></div>
+        <div class="patrow"><label for="macPat">パターン</label><select id="macPat"></select><span id="patBtns" hidden><button id="bPatNew" type="button">新規作成</button> <button id="bPatRen" type="button">名前変更</button> <button id="bPatDel" type="button">削除</button></span></div>
+        <div class="patform" id="patForm" hidden><input id="patName" maxlength="16" autocomplete="off" aria-label="パターンの名前"><button id="bPatOk" type="button">作成</button><button id="bPatNo" type="button">やめる</button></div>
+        <div class="bars" id="bars"></div>
+        <p class="machelp" id="macHelp" hidden>マスを押すと中身を変えられます。マスをドラッグすると入れ替えられます。ホットバー1は開始時のバー、ホットバー2は「本当」、ホットバー3は「嘘」を押したときに右のバーへ出る中身です。</p></div>
+      <div class="chat"><div class="chathead"><span>チャット</span><button id="bChatClr" type="button">消去</button></div><div class="log" id="chatlog" role="log" aria-live="polite"></div></div>
+    </div>
+  </div>
+  <div class="botrow">
+    <div class="dbbox"><div class="mithead"><span>デバフ</span></div><div id="mybar" class="mybar" aria-label="自分のデバフ"></div></div>
+    <div id="mitbar" class="mitbar"><div class="mithead"><span>軽減</span><b id="mitJob"></b><small id="mitWait">開始後に押せます</small></div><div id="mitlist"></div></div>
+  </div>
+  <p class="keys">WASD / 矢印で移動 ・ 左クリックで移動先指定 ・ 右クリックかQ/Eで向きを変える（向きは最後に動いた方向で固定）<br>Pキーかボタンで一時停止<br>左のマクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</p>
+</section>
+<aside>
+  <div class="panel" id="hintPanel"><h2>HINT</h2><div id="hint"></div>
+    <div class="nextbox"><span class="nl">次の処理まで</span><b id="sNext">-</b><span id="sTime">-</span></div>
+  </div>
+  <div class="panel" id="tlPanel"><h2>TIMELINE</h2><p class="tlleg"><b class="tg k">覚</b>覚える　<b class="tg p">処</b>処理</p><ol id="tl"></ol></div>
+  <div class="panel"><h2>パーティ</h2><div id="party"></div></div>
+</aside>
+</main>
+
+<section class="notes">
+<h2>真偽の早見表（野良主流）</h2>
+<p>球の色で真偽を見ます。青く光る球が「真」、赤い「？」の球が「偽」。偽のときは効果が逆になります。</p>
+<div class="scroll"><table>
+<thead><tr><th>デバフ・技</th><th>真（青い球）</th><th>偽（赤い？）</th><th>どこで処理</th></tr></thead>
+<tbody>
+<tr><td><i data-ic="fork"></i>フォークライトニング</td><td>円範囲（散開）</td><td>頭割り</td><td rowspan="2">早＝無の氾濫の後 / 遅＝ひろげるブリザガと同時</td></tr>
+<tr><td><i data-ic="comp"></i>水属性圧縮</td><td>頭割り</td><td>円範囲（散開）</td></tr>
+<tr><td><i data-ic="accel"></i>加速度爆弾</td><td>動かない</td><td>動く</td><td>早・遅デバフの着弾と同時</td></tr>
+<tr><td><i data-ic="gaze"></i>呪詛の叫声</td><td>見ない（外を向く）</td><td>見る（中を向く）</td><td>早＝サンダガ直後 / 遅＝ブリザガの後。持ち主はケフカのタゲサ内へ</td></tr>
+<tr><td><i data-ic="fire"></i>混沌の炎（必ず早）</td><td>円範囲（タケノコ：切れたらすぐ離れる）</td><td>ドーナツ（その場で待つ）</td><td>どきどきアルテマと同時。全員中央に集合</td></tr>
+<tr><td><i data-ic="water"></i>混沌の水（必ず遅）</td><td>ドーナツ（中で待つ）</td><td>円範囲（外へ出る）</td><td>マジックアウトと同時。全員中央に集合</td></tr>
+<tr><td><i data-ic="dead"></i>死者の傷</td><td colspan="2">傷の色は<b>青</b>（青い三角の側）。グランドクロス3回目で付き、その真偽は見なくてよい</td><td rowspan="4">無の氾濫（ビーム）で、青い三角の側と紫の玉の側のどちらで受けるかを決める。傷とアラガン／超越の2つを組み合わせて見る</td></tr>
+<tr><td><i data-ic="live"></i>生者の傷</td><td colspan="2">傷の色は<b>紫</b>（紫の玉の側）。グランドクロス3回目で付き、その真偽は見なくてよい</td></tr>
+<tr><td><i data-ic="aragan"></i>アラガンフィールド</td><td>無の氾濫が真：傷と<b>逆</b>の色の側で受ける</td><td>無の氾濫が偽：傷と<b>同じ</b>色の側で受ける</td></tr>
+<tr><td><i data-ic="trans"></i>死の超越</td><td>無の氾濫が真：傷と<b>同じ</b>色の側で受ける</td><td>無の氾濫が偽：傷と<b>逆</b>の色の側で受ける</td></tr>
+<tr><td>無の氾濫</td><td>アラガン＝傷と逆の色 / 超越＝傷と同じ色</td><td>アラガン＝傷と同じ色 / 超越＝傷と逆の色</td><td>グランドクロス3回目の真偽は見なくてよい。正面の直線は即死</td></tr>
+<tr><td>なぞなぞマジック（グランドクロス1〜3回目の詠唱中）</td><td>直線・扇を踏まない</td><td>直線・扇を踏む</td><td>サンダガ（直線）とブリザガ（扇）が同時に来る。ケフカの上で回る2つの球がサンダガ、下で回る2つがブリザガの真偽。その場で処理し、覚えなくてよい</td></tr>
+<tr><td>もりもりサンダガ（直線）</td><td>直線を踏まない</td><td>直線を踏む</td><td rowspan="2">それぞれの詠唱中にケフカの球で真偽を見る。マジックチャージの後なので、マジックアウトのために覚えておく</td></tr>
+<tr><td>ひろげるブリザガ（扇）</td><td>扇を踏まない</td><td>扇を踏む</td></tr>
+<tr><td>マジックアウト</td><td colspan="3">ケフカの上で回る2つの球がサンダガ、下で回る2つがブリザガ。サンダガ・ブリザガ詠唱時とアウト時の真偽が「同じ」なら踏まない、「違う」なら踏む</td></tr>
+</tbody></table></div>
+<p>マクロの初期設定は、Lodestone の日記 <a href="https://jp.finalfantasyxiv.com/lodestone/character/42122675/blog/5703577/" style="color:#ff9ab0">「絶妖星乱舞　P4マクロ　コンパクトにまとめました！」</a> のマクロを元にしています（/micon と /hotbar の行は省いています）。並びとアイコンは、ゲーム内のホットバーの画面に合わせています。グランドクロスの「本当」「嘘」のマクロを押すと、右のバーが本当用（ホットバー2）・嘘用（ホットバー3）に切り替わります。「1」「2」のマクロを押すか、戦闘を始め直すと元に戻ります。この初期マクロは「製作者用」というパターンです。「編集」→「新規作成」で、空のパターンを作って自分用のマクロを一から組めます。パターンは「パターン」の選択欄で切り替えられます。</p>
+</section>
+
+<div id="start" class="modal"><div class="card">
+  <h2>絶妖星乱舞 P4 シミュレーター</h2>
+  <p>グランドクロス1〜3回目とカオスのほのお・つなみで付くデバフの真偽を覚え、無の氾濫からマジックアウトまでを処理します。デバフと真偽は毎回ランダムです。</p>
+  <p>操作するロールを選んでください。</p>
+  <div class="roles" id="roles"></div>
+  <p id="jobLabel">ジョブを選んでください（フィールドの下に、そのジョブの軽減が並びます）。</p>
+  <div class="roles jobs" id="jobs"></div>
+  <label class="ck"><input type="checkbox" id="ckGuide" checked>ガイド（正解の位置とヒント）を表示する</label>
+  <label class="ck"><input type="checkbox" id="ckCont">ミスしても最後まで続ける</label>
+  <label class="ck"><input type="checkbox" id="ckSkip">冒頭のおちょくりソウルを飛ばす（なぞなぞマジック1回目の手前から始める）</label>
+  <button class="go" id="bStart" type="button">決定</button>
+</div></div>
+<div id="res" class="modal hide"><div class="card" id="resCard"></div></div>
+<div id="macEd" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="macEdT"><div class="card">
+  <h2 id="macEdT">マクロの編集</h2>
+  <p id="macEdWhere"></p>
+  <label class="fld">ボタンの名前（12文字まで）<input id="meName" maxlength="12" autocomplete="off"></label>
+  <div class="fld"><span id="meIconL">アイコン</span><div class="icongrid" id="meIconGrid" role="radiogroup" aria-labelledby="meIconL"></div><input type="hidden" id="meIcon"></div>
+  <label class="fld">中身<textarea id="meText" rows="9" spellcheck="false"></textarea></label>
+  <p class="small">「/p 」で始まる行はパーティチャット、「/e 」か「/echo 」で始まる行はエコー（自分にだけ見える）としてチャット欄に流れます。ほかの「/」で始まる行（/micon など）は何もしません。右のバーの切り替えは、下の「押したときに右のバーを切り替える」で決めます。</p>
+  <label class="fld">チャットの文字の色<select id="meColor"><option value="">既定（パーティは水色・エコーは白）</option><option value="#ffffff" style="color:#ffffff">白</option><option value="#ffe066" style="color:#ffe066">黄</option><option value="#ffb347" style="color:#ffb347">橙</option><option value="#ff6b6b" style="color:#ff6b6b">赤</option><option value="#ff9ecf" style="color:#ff9ecf">ピンク</option><option value="#c79bff" style="color:#c79bff">紫</option><option value="#6fa8ff" style="color:#6fa8ff">青</option><option value="#8fd8ff" style="color:#8fd8ff">水色</option><option value="#7dffa8" style="color:#7dffa8">緑</option></select></label>
+  <label class="fld">押したときに右のバーを切り替える<select id="meBar"><option value="0">切り替えない</option><option value="1">ホットバー1（左右とも開始時の並びに戻す）</option><option value="2">ホットバー2</option><option value="3">ホットバー3</option></select></label>
+  <label class="fld">置くマス（選んだマスと入れ替え）<select id="mePos"></select></label>
+  <div class="btns"><button id="meSave" type="button">保存</button><button id="meClear" type="button">このマスを空にする</button><button id="meCancel" type="button">キャンセル</button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const TH=['MT','ST','H1','H2'],DP=['D1','D2','D3','D4'],ROLES=[...TH,...DP];
+const isTH=r=>TH.includes(r);
+const roleCls=r=>r[0]==='M'||r[0]==='S'?'t':r[0]==='H'?'h':'d';
+const SPEED=0.3,RSP=0.33,RST=0.2,RFIRE=0.22,RDONUT=0.2,RTGT=0.14,BEAMW=0.07,STRIPE=0.32;
+/* 秒数は「おちょくりソウル」詠唱開始を0秒とした実際のタイムライン（cactbot のログ由来タイムラインとゲームデータの詠唱時間から） */
+const T0={soul:[0,5],gc1:[10.2,18.9],ch1:[15.2,23.9],gc2:[25,33.7],ch2:[30,38.7],gc3:[39.9,48.6],gc3Db:49.6,beam:[56,60.7],beamHit:61.1,charge:[66.5,69.2],set1:69.5,thunder:[72.8,77.5],gaze1:78.5,ult:[82.8,87.5],fireExp:85.2,fireLand:90.2,set2:94.4,bliz:[90.8,95.5],gaze2:102.4,out:[102.1,108.8],outShow:109.1,outRes:113.9,waterExp:108,waterLand:113,end:116,mm:[[9.8,14.5],[24.6,29.3],[39.7,44.4]]};
+const DB={fork:{n:'フォークライトニング',s:'雷',c:'#8f5cff'},comp:{n:'水属性圧縮',s:'圧',c:'#2f9fe8'},accel:{n:'加速度爆弾',s:'加',c:'#3fae86'},gaze:{n:'呪詛の叫声',s:'呪',c:'#e8742a'},fire:{n:'混沌の炎',s:'炎',c:'#e23b3b'},water:{n:'混沌の水',s:'水',c:'#1fa5a5'},dead:{n:'死者の傷',s:'死',c:'#2f6fe8'},live:{n:'生者の傷',s:'生',c:'#a63de0'},aragan:{n:'アラガンフィールド',s:'ア',c:'#c9a516'},trans:{n:'死の超越',s:'超',c:'#6b2b99'}};
+/* タイムライン：[開始秒, 内容, 種類]。種類 k=覚える（真偽などを覚える） p=処理（動いて処理する） */
+const TL=[[0,'おちょくりソウル',''],[9.8,'なぞなぞマジック1（14.5着弾）','p'],[10.2,'グランドクロス1（18.9着弾）','k'],[15.2,'ほのお/つなみ1（23.9着弾）','k'],[24.6,'なぞなぞマジック2（29.3着弾）','p'],[25,'グランドクロス2（33.7着弾）','k'],[30,'ほのお/つなみ2（38.7着弾）','k'],[39.7,'なぞなぞマジック3（44.4着弾）','p'],[39.9,'グランドクロス3（48.6着弾）',''],[56,'無の氾濫（61.1着弾）','p'],[66.5,'マジックチャージ（69.2）',''],[69.5,'早デバフ着弾','p'],[72.8,'もりもりサンダガ（77.5着弾）','kp'],[78.5,'早呪詛','p'],[82.8,'どきどきアルテマ（87.5着弾）','p'],[85.2,'混沌の炎（90.2着弾）','p'],[90.8,'ひろげるブリザガ（95.5着弾）','kp'],[94.4,'遅デバフ着弾','p'],[102.1,'マジックアウト（113.9着弾）','p'],[102.4,'遅呪詛','p'],[108,'混沌の水（113.0着弾）','p'],[116,'終了','']];
+
+const rb=()=>Math.random()<0.5;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const vec=d=>{const r=d*Math.PI/180;return{x:Math.sin(r),y:-Math.cos(r)}};
+const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y});
+const mul=(a,k)=>({x:a.x*k,y:a.y*k});
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const len=a=>Math.hypot(a.x,a.y);
+const tf=b=>b?'真':'偽';
+const dirName=d=>['北','北東','東','南東','南','南西','西','北西'][Math.round(((d%360)+360)%360/45)%8];
+
+let g=null,setting={role:'MT',guide:true,cont:false};
+try{const s=JSON.parse(localStorage.getItem('p4sim')||'{}');Object.assign(setting,s)}catch(e){}
+/* マクロ自動打ちは開くたびにOFFから始める（前回ONで保存されていてもOFF） */
+setting.autoMac=false;
+/* キャラガイド：自分のキャラの上に出す言葉（早炎・頭割り・サンダガ 踏む など）だけを出すか。ガイドONのときだけ効く */
+if(setting.charGuide===undefined)setting.charGuide=true;
+
+/* ---------- game setup ---------- */
+function newGame(){
+  const T={gc1:rb(),gc2:rb(),gc3:rb(),ch1:rb(),ch2:rb(),beam:rb(),cT:rb(),cB:rb(),oT:rb(),oB:rb()};
+  /* おちょくりソウルを飛ばすときは、その詠唱が終わった時点（T0.soul[1]）から始める */
+  g={T,role:setting.role,t:setting.skipSoul?T0.soul[1]:0,ch1:rb()?'fire':'water',fwEarly:rb()?1:2,ex:45,chaos:315,blue:rb()?1:-1,
+     th:{dir:rb()?45:135,flip:rb()?1:-1},bz:rb()?'NWSE':'NESW',oth:{dir:rb()?45:135,flip:rb()?1:-1},obz:rb()?'NWSE':'NESW',
+     mm:[0,1,2].map(()=>({th:{dir:rb()?45:135,flip:rb()?1:-1},bz:rb()?'NWSE':'NESW',tT:rb(),tB:rb()})),
+     m:{},misses:[],fx:[],cache:{},fireMarks:null,waterMarks:null,over:false,running:true,ev:[],click:null};
+  ROLES.forEach((r,i)=>{const v=vec(i*45);g.m[r]={r,i,x:v.x*0.22,y:v.y*0.22,face:i*45,db:[],lastMove:-9,jit:mul(vec(i*137+20),0.035)}});
+  for(const grp of [TH,DP]){
+    const fw=shuf(grp),ac=shuf(grp),gz=shuf(grp),ar=shuf(grp);
+    fw.forEach((r,k)=>{g.m[r].fw=k%2?'comp':'fork';g.m[r].fwGC=k<2?1:2});
+    ac.forEach((r,k)=>{g.m[r].accGC=k<2?1:2;g.m[r].accEarly=k%2===0});
+    grp.forEach(r=>g.m[r].gazeGC=0);g.m[gz[0]].gazeGC=1;g.m[gz[1]].gazeGC=2;
+    ar.forEach((r,k)=>{g.m[r].aragan=k<2;g.m[r].wound=rb()?'dead':'live'});
+  }
+  const me=g.m[g.role];g.me=me;
+  const E=(t,fn)=>g.ev.push({t,fn});
+  E(T0.gc1[1],()=>giveGC(1));E(T0.ch1[1]+0.7,()=>giveChaos(1));E(T0.gc2[1],()=>giveGC(2));E(T0.ch2[1]+0.7,()=>giveChaos(2));
+  T0.mm.forEach((w,i)=>E(w[1],()=>checkMM(i)));E(T0.gc3[1],()=>fx('cross',{},0.8));E(T0.gc3Db,giveGC3);E(T0.beamHit,checkBeam);E(T0.set1,()=>checkSet(1));E(T0.thunder[1],checkThunder);
+  E(T0.gaze1,()=>checkGaze(1));E(T0.fireExp,()=>{g.fireMarks=ROLES.map(r=>({x:g.m[r].x,y:g.m[r].y}));drop('fire')});
+  E(T0.ult[1],()=>fx('ult',{},0.6));E(T0.fireLand,()=>checkMark('fire'));E(T0.set2,()=>checkSet(2));E(T0.bliz[1],checkBliz);
+  E(T0.gaze2,()=>checkGaze(2));E(T0.waterExp,()=>{g.waterMarks=ROLES.map(r=>({x:g.m[r].x,y:g.m[r].y}));drop('water')});
+  E(T0.waterLand,()=>checkMark('water'));E(T0.outRes,checkOut);E(T0.end,finish);
+  g.ev.sort((a,b)=>a.t-b.t);
+  buildTL();
+}
+const gcT=n=>g.T['gc'+n];
+const fireTruth=()=>g.ch1==='fire'?g.T.ch1:g.T.ch2;
+const waterTruth=()=>g.ch1==='water'?g.T.ch1:g.T.ch2;
+const fireShape=()=>fireTruth()?'circle':'donut';
+const waterShape=()=>waterTruth()?'donut':'circle';
+/* 表示順は実際の画面（動画）に合わせる。左から
+   混沌の炎・混沌の水（付いた順）→ 加速度爆弾 → フォークライトニング・水属性圧縮 → 呪詛の叫声
+   → アラガンフィールド・死の超越 → 死者の傷・生者の傷（右端）。パーティ欄はこの逆順（傷が左端） */
+const DB_ORDER={fire:0,water:0,accel:1,fork:2,comp:2,gaze:3,aragan:4,trans:4,dead:5,live:5};
+const dbView=m=>m.db.map((d,i)=>({d,i})).sort((x,y)=>(DB_ORDER[x.d.key]-DB_ORDER[y.d.key])||(x.i-y.i)).map(o=>o.d);
+/* キャラクターの上の並びだけは、グランドクロス3回目のデバフを左端に置く：1番目に死者の傷・生者の傷、2番目にアラガンフィールド・死の超越。ほかは dbView と同じ順 */
+const HEAD_GC3=['dead','live','aragan','trans'];
+const dbHead=m=>{const v=dbView(m),k=d=>HEAD_GC3.indexOf(d.key);return[...v.filter(d=>k(d)>=0).sort((a,b)=>k(a)-k(b)),...v.filter(d=>k(d)<0)]};
+function addDb(m,key,exp,badge,truth){m.db.push({key,exp,badge,truth,from:g.t})}
+function drop(k){const m=g.m;ROLES.forEach(r=>m[r].db=m[r].db.filter(d=>d.key!==k))}
+function giveGC(n){
+  fx('cross',{},0.8);
+  for(const r of ROLES){const m=g.m[r];
+    if(m.fwGC===n){const early=n===g.fwEarly;addDb(m,m.fw,early?T0.set1:T0.set2,early?'早':'遅',gcT(n))}
+    if(m.accGC===n)addDb(m,'accel',m.accEarly?T0.set1:T0.set2,m.accEarly?'早':'遅',gcT(n));
+    if(m.gazeGC===n)addDb(m,'gaze',n===1?T0.gaze1:T0.gaze2,n===1?'早':'遅',gcT(n));
+  }
+}
+function giveChaos(n){
+  const el=n===1?g.ch1:(g.ch1==='fire'?'water':'fire');
+  fx('chaos',{el},0.8);
+  ROLES.forEach(r=>addDb(g.m[r],el,el==='fire'?T0.fireExp:T0.waterExp,null,g.T['ch'+n]));
+}
+function giveGC3(){ROLES.forEach(r=>{const m=g.m[r];addDb(m,m.wound,T0.gc3Db+15.3,null,g.T.gc3);addDb(m,m.aragan?'aragan':'trans',T0.gc3Db+15.3,null,g.T.gc3)})}
+
+/* ---------- geometry ---------- */
+/* ネオエクスデスの向き：無の氾濫の詠唱開始からは A（北・0°）に固定。それまでは北東 */
+const exDeg=()=>g.t>=T0.beam[0]?0:g.ex;
+const AX=()=>vec(exDeg()),PX=()=>vec(exDeg()+90);
+const lat=p=>{const P=PX();return p.x*P.x+p.y*P.y};
+const exW=(a,l)=>{const A=AX(),P=PX();return{x:A.x*a+P.x*l,y:A.y*a+P.y*l}};
+function beamWant(r){const m=g.m[r];const wc=m.wound==='dead'?'blue':'purple';const same=m.aragan?!g.T.beam:g.T.beam;return same?wc:(wc==='blue'?'purple':'blue')}
+const beamSide=r=>beamWant(r)==='blue'?g.blue:-g.blue;
+function stripeHit(pat,p){const n=vec(pat.dir+90);const off=(p.x*n.x+p.y*n.y)*pat.flip;return(Math.floor(off/STRIPE)&1)===0}
+function quadHit(bz,p){const q=(p.y<0?'N':'S')+(p.x<0?'W':'E');return bz==='NWSE'?(q==='NW'||q==='SE'):(q==='NE'||q==='SW')}
+const thunderOK=p=>stripeHit(g.th,p)!==g.T.cT;
+const blizOK=p=>quadHit(g.bz,p)!==g.T.cB;
+const outEffT=()=>g.T.cT===g.T.oT,outEffB=()=>g.T.cB===g.T.oB;
+const mmOK=(i,p)=>{const q=g.mm[i];return stripeHit(q.th,p)!==q.tT&&quadHit(q.bz,p)!==q.tB};
+const outOK=p=>stripeHit(g.oth,p)!==outEffT()&&quadHit(g.obz,p)!==outEffB();
+function okM(pred,p,m){if(!pred(p))return false;if(!m)return true;for(let k=0;k<8;k++){const a=k*Math.PI/4;if(!pred({x:p.x+Math.cos(a)*m,y:p.y+Math.sin(a)*m}))return false}return true}
+function solve(pref,pred,m=0.05,step=0.02){let best=null,bd=1e9;for(let x=-0.9;x<=0.9001;x+=step)for(let y=-0.9;y<=0.9001;y+=step){if(x*x+y*y>0.81)continue;const d=(x-pref.x)**2+(y-pref.y)**2;if(d>=bd)continue;const p={x,y};if(!okM(pred,p,m))continue;bd=d;best=p}return best||{...pref}}
+const cached=(k,fn)=>g.cache[k]||(g.cache[k]=fn());
+function setInfo(n){
+  const gc=n===1?g.fwEarly:3-g.fwEarly,tr=gcT(gc),res={gc,tr,spread:{},stack:{}};
+  for(const[k,grp]of[['TH',TH],['DPS',DP]]){
+    const fork=grp.find(r=>g.m[r].fwGC===gc&&g.m[r].fw==='fork'),comp=grp.find(r=>g.m[r].fwGC===gc&&g.m[r].fw==='comp');
+    res.spread[k]=tr?fork:comp;res.stack[k]=tr?comp:fork;
+  }
+  return res;
+}
+
+/* ---------- positions (the 野良主流 solution) ---------- */
+function modeAt(t){
+  /* 無の氾濫：青・紫のアイコンが出る詠唱開始（T0.beam[0]）までは中央付近で待ち、出てから左右へ動く */
+  if(t<T0.beam[0]){const i=T0.mm.findIndex(w=>t>=w[0]+0.4&&t<w[1]+0.3);return i>=0?'mm'+i:'idle'}if(t<61.3)return'beam';if(t<70)return'set1';if(t<73.3)return'gp1';if(t<78.7)return'gaze1';
+  if(t<85.3)return'center';if(t<90.3)return fireShape()==='circle'?'set2pre':'center';if(t<91.3)return'set2pre';
+  if(t<95.8)return'set2';if(t<102.6)return'gaze2';if(t<109.3)return'center';return'magicout';
+}
+function target(r,mode){
+  const m=g.m[r],th=isTH(r),j=m.jit,i=m.i;
+  switch(mode){
+  case'idle':return mul(vec(i*45),0.22);
+  case'mm0':case'mm1':case'mm2':{const n=+mode[2];return cached('mm'+n+r,()=>solve(mul(vec(i*45),0.22),p=>mmOK(n,p),0.05))}
+  case'beam':return exW((th?0.38:-0.38)+j.x*1.5,beamSide(r)*0.42+j.y*1.5);
+  case'set1':{const si=setInfo(1),k=th?'TH':'DPS';if(si.spread[k]===r)return exW(th?0.55:-0.55,beamSide(r)*0.55);return add(exW(th?0.3:-0.3,0),j)}
+  case'gp1':case'gaze1':case'gaze2':{
+    const n=mode==='gaze2'?2:1,holder=m.gazeGC===n;
+    const pref=holder?{x:0,y:th?-0.06:0.06}:mul(vec(i*45+22.5),0.34);
+    if(mode!=='gaze1')return pref;
+    return cached('g1'+r,()=>solve(pref,holder?(p=>thunderOK(p)&&len(p)<RTGT-0.03):thunderOK,holder?0.02:0.05));
+  }
+  case'center':return mul(j,1.1);
+  case'set2pre':case'set2':{
+    const si=setInfo(2),k=th?'TH':'DPS',sp=si.spread[k]===r;
+    const pref=sp?{x:th?-0.75:0.75,y:0}:{x:0,y:th?-0.32:0.32};
+    if(mode==='set2pre')return sp?pref:add(pref,j);
+    const base=cached('s2'+(sp?r:k),()=>solve(pref,blizOK,0.07));
+    if(sp)return base;const p=add(base,j);return blizOK(p)?p:base;
+  }
+  case'magicout':{
+    const marks=g.waterMarks;if(!marks)return mul(j,1.1);
+    if(waterShape()==='donut'){
+      const base=cached('mo',()=>solve({x:0,y:0},p=>outOK(p)&&marks.every(q=>dist(p,q)<RDONUT-0.035),0.015,0.01));
+      const p=add(base,mul(j,0.4));return outOK(p)&&marks.every(q=>dist(p,q)<RDONUT-0.02)?p:base;
+    }
+    return cached('mo'+r,()=>solve(mul(vec(i*45+22.5),0.42),p=>outOK(p)&&marks.every(q=>dist(p,q)>RFIRE+0.04),0.04));
+  }}
+}
+function gazeFace(r,n){
+  const m=g.m[r],tr=gcT(n),holder=m.gazeGC===n;
+  let tgt={x:0,y:0};
+  if(holder){const o=ROLES.find(x=>x!==r&&g.m[x].gazeGC===n);if(o)tgt=g.m[o]}
+  let d=Math.atan2(tgt.x-m.x,-(tgt.y-m.y))*180/Math.PI;
+  return tr?d+180:d;
+}
+
+/* ---------- checks ---------- */
+function miss(title,why){
+  g.misses.push({t:g.t,title,why});fx('miss',{x:g.me.x,y:g.me.y},1.2);
+  if(!setting.cont){g.over=true;g.running=false;setTimeout(()=>showResult(),500)}
+  else toast(title);
+}
+const meP=()=>({x:g.me.x,y:g.me.y});
+const moving=()=>g.t-g.me.lastMove<0.12;
+function checkBeam(){
+  fx('beam',{},0.9);const p=meP(),l=lat(p);
+  if(Math.abs(l)<BEAMW)return miss('無の氾濫：正面の直線に当たった','ネオエクスデスの正面の直線は、デバフに関係なく即死です。');
+  const side=Math.sign(l)===g.blue?'blue':'purple',want=beamWant(g.role),m=g.me;
+  if(side!==want)miss('無の氾濫：受ける色を間違えた',`${DB[m.wound].n}（${m.wound==='dead'?'青':'紫'}）＋${m.aragan?'アラガンフィールド':'死の超越'}。無の氾濫は${tf(g.T.beam)}なので、${want==='blue'?'青':'紫'}側で受けるのが正解でした。`);
+}
+function checkSet(n){
+  const si=setInfo(n),p=meP(),r=g.role,k=isTH(r)?'TH':'DPS';
+  const spreads=[si.spread.TH,si.spread.DPS],stacks=[{h:si.stack.TH,k:'TH'},{h:si.stack.DPS,k:'DPS'}];
+  fx('set',{spreads:spreads.map(x=>({x:g.m[x].x,y:g.m[x].y})),stacks:stacks.map(s=>({x:g.m[s.h].x,y:g.m[s.h].y}))},0.9);
+  const name=n===1?'早デバフ':'遅デバフ',gcs=`グランドクロス${si.gc}回目（${tf(si.tr)}）`;
+  const accel=g.me.db.find(d=>d.key==='accel'&&d.exp===(n===1?T0.set1:T0.set2));
+  if(accel){
+    const stay=accel.truth;
+    if(stay&&moving())return miss(`${name}：加速度爆弾で動いてしまった`,`あなたの加速度爆弾はグランドクロス${g.me.accGC}回目（${tf(accel.truth)}）で付いたので「動かない」が正解でした。`);
+    if(!stay&&!moving())return miss(`${name}：加速度爆弾で止まっていた`,`あなたの加速度爆弾はグランドクロス${g.me.accGC}回目（${tf(accel.truth)}）で付いたので「動く」が正解でした。着弾の瞬間に動き続けてください。`);
+  }
+  for(const s of spreads){if(s!==r&&dist(p,g.m[s])<RSP)return miss(`${name}：散開の円範囲に巻き込まれた`,`${s}の円範囲に入っていました。${gcs}なので、散開担当は${s}です。`)}
+  if(spreads.includes(r)){
+    const near=ROLES.filter(x=>x!==r&&dist(p,g.m[x])<RSP);
+    if(near.length)return miss(`${name}：散開で他の人を巻き込んだ`,`あなたは${gcs}で散開担当でした（${g.me.fw==='fork'?'フォークライトニング':'水属性圧縮'}）。${n===1?'ビームを受けた側の外周':'タンヒラは西、DPSは東'}へ離れてください。`);
+    return;
+  }
+  const inS=stacks.filter(s=>s.h===r||dist(p,g.m[s.h])<RST);
+  if(!inS.find(s=>s.k===k))return miss(`${name}：頭割りに入れていない`,`${gcs}なので、${k==='TH'?'タンヒラ':'DPS'}の頭割り対象は${si.stack[k]}です。${n===1?'ネオエクスデスを北として、ケフカの北でタンヒラ、南でDPS':'Aを北として、ケフカの北でタンヒラ、南でDPS'}が頭割りします。`);
+  if(inS.length>1)return miss(`${name}：頭割りが重なった`,'タンヒラとDPSの頭割りの両方に入っていました。');
+  if(si.stack[k]===r){const grp=(k==='TH'?TH:DP).filter(x=>x!==r&&!spreads.includes(x)&&dist(p,g.m[x])<RST);if(grp.length<2)return miss(`${name}：頭割りの人数が足りない`,`あなたが頭割り対象でした。${n===1?'ネオエクスデスを北として':'Aを北として'}、ケフカの${k==='TH'?'北':'南'}で仲間と重なってください。`)}
+}
+function checkThunder(){
+  fx('thunder',{},0.8);
+  if(!thunderOK(meP()))miss('もりもりサンダガ：安置を間違えた',`サンダガは${tf(g.T.cT)}（詠唱中のケフカの球）でした。${g.T.cT?'直線を踏まない':'直線を踏む'}が正解です。`);
+}
+function checkMM(i){const q=g.mm[i];fx('mm',{i},0.8);const p=meP();
+  if(stripeHit(q.th,p)===q.tT||quadHit(q.bz,p)===q.tB)miss(`なぞなぞマジック${i+1}回目：安置を間違えた`,`サンダガは${tf(q.tT)}（${q.tT?'直線を踏まない':'直線を踏む'}）、ブリザガは${tf(q.tB)}（${q.tB?'扇を踏まない':'扇を踏む'}）でした。両方を満たす場所が安置です。`);
+}
+function checkBliz(){
+  fx('bliz',{},0.8);
+  if(!blizOK(meP()))miss('ひろげるブリザガ：安置を間違えた',`ブリザガは${tf(g.T.cB)}（詠唱中のケフカの球）でした。${g.T.cB?'扇を踏まない':'扇を踏む'}が正解です。`);
+}
+function checkGaze(n){
+  const holders=ROLES.filter(r=>g.m[r].gazeGC===n),tr=gcT(n),p=meP();
+  fx('gaze',{pts:holders.map(r=>({x:g.m[r].x,y:g.m[r].y}))},0.9);
+  const nm=n===1?'早呪詛':'遅呪詛';
+  if(holders.includes(g.role)&&len(p)>RTGT)return miss(`${nm}：呪詛持ちがケフカのタゲサ内にいない`,'呪詛の叫声を持っている人はケフカのターゲットサークル内に入ります。');
+  const f=vec(g.me.face);
+  for(const h of holders){if(h===g.role)continue;const s=g.m[h],v={x:s.x-p.x,y:s.y-p.y},L=len(v);if(L<0.02)continue;
+    const ang=Math.acos(Math.max(-1,Math.min(1,(v.x*f.x+v.y*f.y)/L)))*180/Math.PI,look=ang<60;
+    if(tr&&look)return miss(`${nm}：視線を見てしまった`,`呪詛の叫声はグランドクロス${n}回目（真）で付いたので「見ない」が正解でした。中央から外を向きます。`);
+    if(!tr&&!look)return miss(`${nm}：視線を見ていなかった`,`呪詛の叫声はグランドクロス${n}回目（偽）で付いたので「見る」が正解でした。中央の呪詛持ちの方を向きます。`);
+  }
+}
+function checkMark(el){
+  const marks=el==='fire'?g.fireMarks:g.waterMarks,shape=el==='fire'?fireShape():waterShape(),p=meP(),nm=el==='fire'?'混沌の炎':'混沌の水';
+  fx('mark',{marks,shape},0.8);
+  const tr=el==='fire'?fireTruth():waterTruth();
+  if(shape==='circle'&&marks.some(q=>dist(p,q)<RFIRE))miss(`${nm}：円範囲（タケノコ）を避けていない`,`${nm}は${tf(tr)}なので円範囲でした。デバフが切れて足元に予兆が出たら、すぐ外へ離れます。`);
+  if(shape==='donut'&&marks.some(q=>dist(p,q)>RDONUT))miss(`${nm}：ドーナツの内側にいない`,`${nm}は${tf(tr)}なのでドーナツ範囲でした。全員中央に集まり、着弾までドーナツの穴の中で待ちます。`);
+}
+function checkOut(){
+  fx('out',{},0.9);const p=meP();
+  const t=stripeHit(g.oth,p)!==outEffT(),b=quadHit(g.obz,p)!==outEffB();
+  if(!t||!b)miss('マジックアウト：安置を間違えた',`サンダガ：詠唱時${tf(g.T.cT)}・アウト時の上の球${tf(g.T.oT)} →「${outEffT()?'踏まない':'踏む'}」。ブリザガ：詠唱時${tf(g.T.cB)}・アウト時の下の球${tf(g.T.oB)} →「${outEffB()?'踏まない':'踏む'}」。`);
+}
+/* 判定を通った（ミスが増えなかった）ら、自分のキャラのところに「CLEAR！」を出す */
+const judged=fn=>(...a)=>{const n=g.misses.length;fn(...a);if(g.misses.length===n&&!g.over)fx('clear',{},1.4)};
+checkMM=judged(checkMM);checkBeam=judged(checkBeam);checkSet=judged(checkSet);checkThunder=judged(checkThunder);checkGaze=judged(checkGaze);checkMark=judged(checkMark);checkBliz=judged(checkBliz);checkOut=judged(checkOut);
+function finish(){g.running=false;g.over=true;showResult()}
+
+/* ---------- update ---------- */
+const keys=new Set();
+function update(dt){
+  if(!g||!g.running)return;
+  g.t+=dt;
+  while(g.ev.length&&g.ev[0].t<=g.t){const e=g.ev.shift();if(!g.over||setting.cont)e.fn();if(!g.running)return}
+  for(const r of ROLES)g.m[r].db=g.m[r].db.filter(d=>d.exp>g.t);
+  const mode=modeAt(g.t);
+  for(const r of ROLES){if(r===g.role)continue;const m=g.m[r];
+    let d=target(r,mode);
+    const accT=m.accEarly?T0.set1:T0.set2;
+    if(!gcT(m.accGC)&&g.t>accT-0.9&&g.t<accT+0.3){const w=g.t*9;d={x:d.x+Math.cos(w)*0.03,y:d.y+Math.sin(w)*0.03}}
+    const v={x:d.x-m.x,y:d.y-m.y},L=len(v),st=SPEED*1.05*dt;
+    if(L>0.002){const k=Math.min(1,st/L);m.x+=v.x*k;m.y+=v.y*k;m.face=Math.atan2(v.x,-v.y)*180/Math.PI}
+    for(const n of[1,2]){const gt=n===1?T0.gaze1:T0.gaze2;if(g.t>gt-1&&g.t<gt+0.3)m.face=gazeFace(r,n)}
+  }
+  const me=g.me;let vx=0,vy=0;
+  if(keys.has('a')||keys.has('arrowleft'))vx--;if(keys.has('d')||keys.has('arrowright'))vx++;
+  if(keys.has('w')||keys.has('arrowup'))vy--;if(keys.has('s')||keys.has('arrowdown'))vy++;
+  const ox=me.x,oy=me.y;
+  if(vx||vy){g.click=null;const L=Math.hypot(vx,vy);me.x+=vx/L*SPEED*dt;me.y+=vy/L*SPEED*dt;me.face=Math.atan2(vx,-vy)*180/Math.PI}
+  else if(g.click){const v={x:g.click.x-me.x,y:g.click.y-me.y},L=len(v);if(L<0.004)g.click=null;else{const k=Math.min(1,SPEED*dt/L);me.x+=v.x*k;me.y+=v.y*k;me.face=Math.atan2(v.x,-v.y)*180/Math.PI}}
+  const R=len(me);if(R>0.95){me.x*=0.95/R;me.y*=0.95/R}
+  if(Math.hypot(me.x-ox,me.y-oy)>1e-6)me.lastMove=g.t;
+  g.fx=g.fx.filter(f=>f.until>g.t);
+}
+function fx(type,data,dur){g.fx.push({type,...data,from:g.t,until:g.t+dur})}
+
+/* ---------- drawing ---------- */
+/* UK：表示物の拡大率。マップが基準（832px）より大きいときは、キャラ・アイコン・文字もマップと同じ割合で大きく描く。
+   W・S・CX は拡大前の大きさ（論理座標）で持ち、描くときに UK 倍する */
+const MAP_BASE=832;let W=600,S=250,CX=300,CY=300,dpr=1,UK=1;
+function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;UK=Math.max(1,r.width/MAP_BASE);W=r.width/UK;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*dpr);S=W/2.45;CX=CY=W/2}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+const sx=p=>CX+p.x*S,sy=p=>CY+p.y*S;
+function circ(p,r,fill,stroke,lw=2){ctx.beginPath();ctx.arc(sx(p),sy(p),Math.max(0,r*S),0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+function clipArena(){ctx.beginPath();ctx.arc(CX,CY,S,0,Math.PI*2);ctx.clip()}
+function drawStripes(pat,col){
+  ctx.save();clipArena();const n=vec(pat.dir+90),u=vec(pat.dir);ctx.fillStyle=col;ctx.strokeStyle=TELE_EDGE;ctx.lineWidth=2.5;ctx.lineJoin='round';
+  for(let k=-6;k<=6;k+=2){const o1=k*STRIPE*pat.flip,o2=(k+1)*STRIPE*pat.flip;
+    const P=(o,s)=>({x:n.x*o+u.x*s,y:n.y*o+u.y*s});const a=P(o1,-2),b=P(o1,2),c=P(o2,2),d=P(o2,-2);
+    ctx.beginPath();ctx.moveTo(sx(a),sy(a));ctx.lineTo(sx(b),sy(b));ctx.lineTo(sx(c),sy(c));ctx.lineTo(sx(d),sy(d));ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.restore();
+}
+/* サンダガ・ブリザガの予兆：どちらも紫の塗りに金色の枠 */
+const TELE_EDGE='#f0c040',TELE_FILL='rgba(150,70,230,.32)',TELE_HIT='rgba(190,120,255,.55)';
+function drawQuads(bz,col){
+  ctx.save();clipArena();ctx.fillStyle=col;ctx.strokeStyle=TELE_EDGE;ctx.lineWidth=2.5;ctx.lineJoin='round';
+  const qs=bz==='NWSE'?[[-Math.PI,-Math.PI/2],[0,Math.PI/2]]:[[-Math.PI/2,0],[Math.PI/2,Math.PI]];
+  for(const[a,b]of qs){ctx.beginPath();ctx.moveTo(CX,CY);ctx.arc(CX,CY,S,a,b);ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.restore();
+}
+function drawMarks(marks,shape,alpha){
+  ctx.save();clipArena();
+  if(shape==='circle'){for(const q of marks)circ(q,RFIRE,`rgba(255,120,40,${alpha})`,`rgba(255,170,90,${alpha+0.3})`,1.5)}
+  else{const c={x:marks.reduce((s,q)=>s+q.x,0)/marks.length,y:marks.reduce((s,q)=>s+q.y,0)/marks.length};
+    const dev=Math.max(...marks.map(q=>dist(q,c)));const hole=Math.max(0.02,RDONUT-dev);
+    ctx.beginPath();ctx.arc(CX,CY,S,0,Math.PI*2);ctx.arc(sx(c),sy(c),hole*S,0,Math.PI*2,true);ctx.fillStyle=`rgba(255,210,60,${alpha})`;ctx.fill('evenodd');
+    circ(c,hole,null,`rgba(255,230,120,${alpha+0.4})`,2)}
+  ctx.restore();
+}
+/* 真偽の球を2つ並べる（ケフカの左右）。ラベルは右側の球の外 */
+/* ケフカの真偽の球。上の2つ（サンダガ）と下の2つ（ブリザガ）が、それぞれの高さで横にくるくる回る */
+function orbPair(x,y,truth,label){const a=g.t*3;const pts=[0,Math.PI].map(o=>({x:x+Math.cos(a+o)*34,y:y+Math.sin(a+o)*9,z:Math.sin(a+o)}));
+  pts.sort((p,q)=>p.z-q.z).forEach(p=>orb(p.x,p.y,truth));
+  ctx.fillStyle='#fff';ctx.font='700 11px "M PLUS 1p",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(label,x+54,y)}
+const UP=-60,DN=60;
+function orb(x,y,truth,label){
+  const r=13;
+  if(truth){const gr=ctx.createRadialGradient(x,y,1,x,y,r+6);gr.addColorStop(0,'#fff');gr.addColorStop(0.35,'#8fd0ff');gr.addColorStop(0.75,'#2a6fe0');gr.addColorStop(1,'rgba(42,111,224,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r+6,0,Math.PI*2);ctx.fill()}
+  else{ctx.fillStyle='#a3141e';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ff7a6a';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ffd34a';ctx.font=`800 ${r*1.5}px "M PLUS 1p",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',x,y+1)}
+  if(label){ctx.fillStyle='#fff';ctx.font='700 11px "M PLUS 1p",sans-serif';ctx.textAlign='center';ctx.fillText(label,x+(truth?0:0),y+r+12)}
+}
+/* ガイドの名前札：黒い札に緑の文字。フィールドからはみ出さないよう左右を寄せる */
+function tag(s,x,y){ctx.font='800 12px "M PLUS 1p",sans-serif';const w=ctx.measureText(s).width+14,h=20;x=Math.max(w/2+2,Math.min(W-w/2-2,x));
+  ctx.fillStyle='rgba(8,20,16,.82)';ctx.strokeStyle='#5fe0b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,5);ctx.fill();ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#7ff0c4';ctx.fillText(s,x,y+1)}
+/* ガイドの処理名：場面（modeAt）とロールから、その位置で何を処理するのかを返す */
+/* ガイドの円の上に出す短い答え。踏む範囲の組み合わせは「両方踏む」「サンダガのみ」「ブリザガのみ」「両方避ける」 */
+const stepTxt=(avoidT,avoidB)=>!avoidT&&!avoidB?'両方踏む':!avoidT?'サンダガのみ':!avoidB?'ブリザガのみ':'両方避ける';
+function guideName(mode,r,t){const m=g.m[r],k=isTH(r)?'TH':'DPS';
+  const sp=n=>setInfo(n).spread[k]===r?'散開':'頭割り';
+  switch(mode){
+  case'idle':return'待機';
+  case'mm0':case'mm1':case'mm2':{const q=g.mm[+mode[2]];return stepTxt(q.tT,q.tB)}
+  case'beam':return beamWant(r)==='blue'?'青側':'紫側';
+  case'set1':return sp(1);
+  case'gp1':return m.gazeGC===1?'タゲサ内':'待機';
+  case'gaze1':return m.gazeGC===1?'タゲサ内':g.T.cT?'サンダガ避ける':'サンダガ踏む';
+  case'center':return'中央';
+  case'set2pre':case'set2':return sp(2);
+  case'gaze2':return m.gazeGC===2?'タゲサ内':g.T.gc2?'見ない':'見る';
+  case'magicout':return stepTxt(outEffT(),outEffB());
+  }return''}
+function txt(s,x,y,size=12,col='#fff',w=700){ctx.font=`${w} ${size}px "M PLUS 1p",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
+function miniCast(x,y,name,pr,bw,bh){let by=y-74;if(by<16)by=y+66;const bx=x-bw/2;
+  ctx.fillStyle='rgba(10,6,20,.78)';ctx.beginPath();ctx.roundRect(bx-2,by-2,bw+4,bh+4,4);ctx.fill();
+  const gr=ctx.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'#ff8fa6');gr.addColorStop(1,'#ffc9d4');ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(bx,by,Math.max(1,bw*pr),bh,3);ctx.fill();
+  txt(name,x,by-9,11,'#fff',800)}
+function boss(p,name,col,r=16,hi){const x=sx(p),y=sy(p);if(hi){const gr=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);gr.addColorStop(0,hi);gr.addColorStop(1,col);ctx.fillStyle=gr}else ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=r>20?3:2;ctx.stroke();txt(name,x,y+r+11,r>20?13:12,'#fff',800)}
+function inWin(a,b){return g.t>=a&&g.t<b}
+
+/* 無の氾濫のビームの左右に出すアイコン（青い三角＝青側、紫の玉＝紫側） */
+const BEAM_IMG={blue:new Image(),purple:new Image()};BEAM_IMG.blue.src='icons/beam_blue.png';BEAM_IMG.purple.src='icons/beam_purple.png';
+let castRows=[];
+/* 左上の詠唱バー：上からケフカ・ネオエクスデス・カオスの3段に固定。詠唱していない段は見えなくするだけで、場所は空けたままにする */
+const CAST_SLOTS=['k','e','c'];
+function renderCast(){const box=$('castbox');
+  CAST_SLOTS.forEach((w,i)=>{let el=box.children[i];if(!el){el=document.createElement('div');el.className='castrow';el.append(document.createElement('b'),document.createElement('i'));box.appendChild(el)}
+    const r=castRows.filter(o=>o.w===w).pop();el.style.visibility=r?'visible':'hidden';if(!r)return;
+    if(el.firstChild.textContent!==r.label)el.firstChild.textContent=r.label;el.lastChild.style.width=(r.p*100).toFixed(1)+'%'})}
+function draw(){castRows.length=0;
+  ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);ctx.clearRect(0,0,W,W);
+  // arena
+  const gr=ctx.createRadialGradient(CX,CY,0,CX,CY,S);gr.addColorStop(0,'#2a2140');gr.addColorStop(1,'#151022');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(CX,CY,S,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(200,180,255,.10)';ctx.lineWidth=1;
+  for(let k=1;k<=4;k++){ctx.beginPath();ctx.arc(CX,CY,S*k/4,0,Math.PI*2);ctx.stroke()}
+  for(let a=0;a<360;a+=22.5){const v=vec(a);ctx.beginPath();ctx.moveTo(CX,CY);ctx.lineTo(CX+v.x*S,CY+v.y*S);ctx.stroke()}
+  ctx.strokeStyle='rgba(255,93,122,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,S,0,Math.PI*2);ctx.stroke();
+  // waymarks
+  const WM=[['A',0,'#ff5d6c'],['B',90,'#f0d040'],['C',180,'#4aa8ff'],['D',270,'#b67cff'],['1',315,'#ff5d6c'],['2',45,'#f0d040'],['3',135,'#4aa8ff'],['4',225,'#b67cff']];
+  for(const[l,a,c]of WM){const v=mul(vec(a),0.84);const x=sx(v),y=sy(v);ctx.globalAlpha=.85;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();
+    if(/\d/.test(l))ctx.rect(x-12,y-12,24,24);else ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=c+'33';ctx.fill();ctx.stroke();ctx.globalAlpha=1;txt(l,x,y,13,c,800)}
+  if(!g)return;
+  /* 無の氾濫（Aに固定）のあいだは、ネオエクスデスとビームマーカーが上で切れないよう少し内側（下）に置く */const t=g.t,exP=mul(vec(exDeg()),g.t>=T0.beam[0]?0.98:1.1),chP=mul(vec(g.chaos),1.1),C={x:0,y:0};
+  // telegraphs
+  if(inWin(T0.beam[0],T0.beam[1])||g.fx.some(f=>f.type==='beam')){
+    const a=g.fx.some(f=>f.type==='beam')?0.45:0.22;ctx.save();clipArena();
+    const P=PX(),A=AX();
+    for(const s of[1,-1]){const col=(s===g.blue)?`rgba(61,139,255,${a})`:`rgba(180,92,255,${a})`;ctx.fillStyle=col;
+      const p1=add(mul(A,2),mul(P,s*0.001)),p2=add(mul(A,-2),mul(P,s*0.001)),p3=add(mul(A,-2),mul(P,s*2)),p4=add(mul(A,2),mul(P,s*2));
+      ctx.beginPath();ctx.moveTo(sx(p1),sy(p1));ctx.lineTo(sx(p2),sy(p2));ctx.lineTo(sx(p3),sy(p3));ctx.lineTo(sx(p4),sy(p4));ctx.closePath();ctx.fill()}
+    ctx.fillStyle='rgba(230,20,30,.75)';const q=[add(mul(A,2),mul(P,BEAMW)),add(mul(A,-2),mul(P,BEAMW)),add(mul(A,-2),mul(P,-BEAMW)),add(mul(A,2),mul(P,-BEAMW))];
+    ctx.beginPath();q.forEach((p,k)=>k?ctx.lineTo(sx(p),sy(p)):ctx.moveTo(sx(p),sy(p)));ctx.closePath();ctx.fill();ctx.restore();
+  }
+  if(inWin(T0.thunder[0],T0.thunder[1]))drawStripes(g.th,TELE_FILL);
+  if(g.fx.some(f=>f.type==='thunder'))drawStripes(g.th,TELE_HIT);
+  if(inWin(T0.bliz[0],T0.bliz[1]))drawQuads(g.bz,TELE_FILL);
+  if(g.fx.some(f=>f.type==='bliz'))drawQuads(g.bz,TELE_HIT);
+  T0.mm.forEach((w,i)=>{if(inWin(w[0],w[1])){drawStripes(g.mm[i].th,TELE_FILL);drawQuads(g.mm[i].bz,TELE_FILL)}});
+  for(const f of g.fx)if(f.type==='mm'){drawStripes(g.mm[f.i].th,TELE_HIT);drawQuads(g.mm[f.i].bz,TELE_HIT)}
+  if(inWin(T0.outShow,T0.outRes)){drawQuads(g.obz,TELE_FILL);drawStripes(g.oth,TELE_FILL)}
+  if(g.fx.some(f=>f.type==='out')){drawQuads(g.obz,TELE_HIT);drawStripes(g.oth,TELE_HIT)}
+  if(g.fireMarks&&inWin(T0.fireExp,T0.fireLand))drawMarks(g.fireMarks,fireShape(),0.22);
+  if(g.waterMarks&&inWin(T0.waterExp,T0.waterLand))drawMarks(g.waterMarks,waterShape(),0.22);
+  for(const f of g.fx){
+    if(f.type==='mark')drawMarks(f.marks,f.shape,0.55);
+    if(f.type==='set'){f.spreads.forEach(p=>circ(p,RSP,'rgba(190,90,255,.35)','#d8a8ff'));f.stacks.forEach(p=>circ(p,RST,'rgba(60,230,200,.35)','#8ff5e0'))}
+    if(f.type==='gaze'){ctx.save();clipArena();ctx.fillStyle='rgba(255,140,40,.18)';ctx.fillRect(0,0,W,W);ctx.restore()}
+    if(f.type==='ult'||f.type==='cross'){ctx.save();clipArena();ctx.fillStyle=f.type==='ult'?'rgba(255,255,255,.25)':'rgba(255,215,120,.16)';ctx.fillRect(0,0,W,W);ctx.restore()}
+    if(f.type==='miss'){const k=(t-f.from)/1.2;circ(f,0.05+k*0.25,null,`rgba(255,60,80,${1-k})`,4)}
+  }
+  // kefka target circle
+  circ(C,RTGT,'rgba(255,80,110,.08)','rgba(255,80,110,.7)',2);
+  // bosses
+  /* カオスはほのお・つなみ2回目、ネオエクスデスは無の氾濫が終わったら、1秒かけて消える */
+  const fadeOut=end=>Math.max(0,Math.min(1,1-(t-end)));
+  boss(C,'ケフカ','#c33a62');
+  {const a=fadeOut(T0.beam[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(exP,'ネオエクスデス','#6a2fb8',30,'#c79bff');ctx.restore()}}
+  {const a=fadeOut(T0.ch2[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(chP,'カオス','#b8860b',30,'#ffe58a');ctx.restore()}}
+  // casts & orbs
+  const casts=[];
+  const add1=(w,s,e,name,orbs)=>{if(inWin(s,e))casts.push({w,s,e,name,orbs})};
+  add1('k',...T0.soul,'おちょくりソウル');T0.mm.forEach((w,i)=>add1('k',...w,'なぞなぞマジック','mm'+i));
+  add1('e',...T0.gc1,'グランドクロス',[g.T.gc1,g.T.gc1]);add1('e',...T0.gc2,'グランドクロス',[g.T.gc2,g.T.gc2]);add1('e',...T0.gc3,'グランドクロス',[g.T.gc3,g.T.gc3]);
+  add1('c',...T0.ch1,g.ch1==='fire'?'ほのお':'つなみ',[g.T.ch1,g.T.ch1]);add1('c',...T0.ch2,g.ch1==='fire'?'つなみ':'ほのお',[g.T.ch2,g.T.ch2]);
+  add1('e',...T0.beam,'無の氾濫',[g.T.beam,g.T.beam]);
+  add1('k',...T0.charge,'マジックチャージ');add1('k',...T0.thunder,'もりもりサンダガ','th');add1('k',...T0.ult,'どきどきアルテマ');
+  add1('k',...T0.bliz,'ひろげるブリザガ','bz');add1('k',...T0.out,'マジックアウト','oo');
+  const pos={k:C,e:exP,c:chP};
+  /* ケフカの真偽の球は、キャラ・範囲・マーカーなど全部の上に描くため、ここでは予約だけして最後に描く */
+  const topDraw=[];
+  casts.forEach((c,idx)=>{
+    const p=pos[c.w],x=sx(p),y=sy(p);
+    // 詠唱バー（左上の #castbox に出す）
+    castRows.push({w:c.w,label:`${c.w==='k'?'ケフカ':c.w==='e'?'ネオエクスデス':'カオス'}：${c.name}`,p:Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s)))});
+    /* ネオエクスデスとカオスは、マップ上の本体の上にも小さい詠唱バーを出す（上に余白がないときは名前の下） */
+    if(c.w!=='k'){const pr=Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s))),bw=96,bh=7;topDraw.push(()=>miniCast(x,y,c.name,pr,bw,bh))}
+    if(Array.isArray(c.orbs))c.orbs.forEach((tr,k)=>{const a=t*2.2+k*Math.PI;{const rr=c.w==='k'?30:46;orb(x+Math.cos(a)*rr,y+Math.sin(a)*rr,tr)}});
+    if(typeof c.orbs==='string'&&/^mm\d$/.test(c.orbs)){const q=g.mm[+c.orbs[2]];topDraw.push(()=>{orbPair(x,y+UP,q.tT,'上：サンダガ');orbPair(x,y+DN,q.tB,'下：ブリザガ')})}
+    if(c.orbs==='th')topDraw.push(()=>orbPair(x,y+UP,g.T.cT,'上：サンダガ'));
+    if(c.orbs==='bz')topDraw.push(()=>orbPair(x,y+DN,g.T.cB,'下：ブリザガ'));
+    if(c.orbs==='oo'&&t<T0.outShow)topDraw.push(()=>{orbPair(x,y+UP,g.T.oT,'上：サンダガ');orbPair(x,y+DN,g.T.oB,'下：ブリザガ')});
+    /* 無の氾濫のビームマーカー：大きくし、色の光と脈打つ輪で強調。ボスやキャラに隠れないよう最上部に描く */
+    if(c.name==='無の氾濫')topDraw.push(()=>{const P=PX(),pu=0.5+0.5*Math.sin(t*7);for(const s of[1,-1]){const q=add(exP,mul(P,s*0.3));const x2=sx(q),y2=sy(q),blue=s===g.blue,im=BEAM_IMG[blue?'blue':'purple'],R=30,col=blue?'61,139,255':'190,100,255';
+      ctx.save();const gl=ctx.createRadialGradient(x2,y2,R*0.6,x2,y2,R*1.9);gl.addColorStop(0,'rgba('+col+',.75)');gl.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x2,y2,R*1.9,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba('+col+','+(0.95-pu*0.6)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x2,y2,R+6+pu*10,0,Math.PI*2);ctx.stroke();
+      ctx.shadowColor='rgba('+col+',1)';ctx.shadowBlur=18;ctx.fillStyle='rgba(15,8,30,.85)';ctx.beginPath();ctx.arc(x2,y2,R+3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+      if(im.complete&&im.naturalWidth)ctx.drawImage(im,x2-R,y2-R,R*2,R*2);else{ctx.fillStyle=blue?'#3d8bff':'#b45cff';ctx.beginPath();ctx.arc(x2,y2,R*0.7,0,Math.PI*2);ctx.fill()}
+      ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x2,y2,R+3,0,Math.PI*2);ctx.stroke();ctx.restore()}});
+  });
+  // guide
+  let gName='',guideTag=null;if(setting.guide&&g.running){/* 円は0.3秒先の処理を出すが、マジックアウトの範囲が画面に出る前（T0.outShow）は先取りしない */const m0=modeAt(t+0.3),m=(m0==='magicout'&&t<T0.outShow)?modeAt(t):m0;/* 処理位置の円は、無の氾濫のアイコンが出てから（なぞなぞマジック中は除く） */if(t>=T0.beam[0]||/^mm/.test(m)){const p=target(g.role,m);gName=guideName(m,g.role,t+0.3);ctx.setLineDash([5,4]);circ(p,0.045,'rgba(95,224,176,.18)','#5fe0b0',2);ctx.setLineDash([]);guideTag=()=>tag(gName,sx(p),sy(p)-24)}}
+  // players
+  /* 自分のキャラクターはほかのキャラクターより上に重ねるため、最後に描く */
+  for(const r of [...ROLES.filter(q=>q!==g.role),g.role]){const m=g.m[r],x=sx(m),y=sy(m),me=r===g.role;
+    const col=roleCls(r)==='t'?'#3f7fe6':roleCls(r)==='h'?'#3cb067':'#d24848';
+    const f=vec(m.face);ctx.fillStyle=me?'#fff':'rgba(255,255,255,.8)';ctx.beginPath();ctx.moveTo(x+f.x*27,y+f.y*27);const pr=vec(m.face+90);ctx.lineTo(x+f.x*14+pr.x*9,y+f.y*14+pr.y*9);ctx.lineTo(x+f.x*14-pr.x*9,y+f.y*14-pr.y*9);ctx.closePath();ctx.fill();
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);ctx.fill();ctx.lineWidth=me?3:1.5;ctx.strokeStyle=me?'#fff':'rgba(0,0,0,.5)';ctx.stroke();
+    txt(r,x,y,12,'#fff',800);if(me)txt('YOU',x,y+27,11,'#7fe7ff',800);
+  }
+  // 自分のキャラクターの上にだけデバフアイコンと残り秒数を出す（ヒントと一緒に最上レイヤーで描く）
+  const drawHead=()=>{const m=g.m[g.role],x=sx(m),y=sy(m),sz=34,gap=3,n=m.db.length,iy=y-15-15-sz,guide=setting.guide&&setting.charGuide&&g.running,LF='900 12px "M PLUS 1p",sans-serif';
+    /* ガイドON：アイコンごとの言葉。言葉が広いときはそのアイコンの幅を広げて、となりと重ならないようにする */
+    const items=dbHead(m).map(d=>{const lb=guide?dbLabel(d):'';ctx.font=LF;const lw=lb?ctx.measureText(lb).width+8:0;return{d,lb,lw,cw:Math.max(sz,lw)}});
+    const w=items.reduce((a,o)=>a+o.cw,0)+Math.max(0,n-1)*gap;let ix=x-w/2;
+    for(const o of items){const d=o.d,cx=ix+o.cw/2,im=ICON_IMG[d.key];if(im&&im.complete&&im.naturalWidth){const ww=Math.min(sz,sz*im.naturalWidth/im.naturalHeight);ctx.drawImage(im,cx-ww/2,iy,ww,sz)}txt(remTxt(d.exp-t),cx,iy+sz+7,12,'#fff',800);
+      if(o.lb){ctx.fillStyle='rgba(20,16,40,.85)';ctx.beginPath();ctx.roundRect(cx-o.lw/2,iy-20,o.lw,17,5);ctx.fill();txt(o.lb,cx,iy-11.5,12,'#ffe066',900)}ix+=o.cw+gap}
+    const gaze=m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5);let top=n?iy-(items.some(o=>o.lb)?22:2):y-18;if(gaze){txt('視線',x,top-8,11,'#ffb070',800);top-=16}
+    /* ガイドON：デバフに付かない指示を、デバフの言葉のさらに上に短く（下から順に積む） */
+    if(guide){for(const s of overTxt().reverse()){ctx.font='900 15px "M PLUS 1p",sans-serif';const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(20,16,40,.82)';ctx.beginPath();ctx.roundRect(x-w/2,top-22,w,20,6);ctx.fill();txt(s,x,top-12,15,'#ffe066',900);top-=24}}
+    /* ターゲットマーカー：いちばん上に出す */
+    if(myMark){const im=MARK_IMG[myMark],sz=36;if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-sz/2,top-sz-2,sz,sz)}
+  }
+  // ほかのキャラの呪詛（視線）だけはキャラの上に出す
+  for(const r of ROLES){if(r===g.role)continue;const m=g.m[r];if(m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5))txt('視線',sx(m),sy(m)-24,11,'#ffb070',800)}
+  // ケフカの真偽の球（いちばん上のレイヤー）
+  topDraw.forEach(f=>f());
+  /* ヒント（処理位置の名前札と、自分の頭上のデバフ・言葉・指示）は最上レイヤー */
+  if(guideTag)guideTag();drawHead();
+  /* CLEAR！：頭上のデバフ表示と重ならないよう、自分のキャラのすぐ下に出して少し浮き上がりながら消える（いちばん上に描く） */
+  for(const f of g.fx){if(f.type!=='clear')continue;const k=(t-f.from)/(f.until-f.from),x=sx(g.me),y=sy(g.me)+58-k*12,a=k<0.7?1:Math.max(0,(1-k)/0.3);
+    ctx.save();ctx.globalAlpha=a;ctx.font='900 26px "M PLUS 1p",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='rgba(10,40,20,.9)';ctx.strokeText('CLEAR！',x,y);ctx.fillStyle='#7dffa8';ctx.fillText('CLEAR！',x,y);ctx.restore()}
+}
+
+/* ---------- side panels ---------- */
+/* デバフアイコン（ユーザー提供の画像。白背景は透過済み） */
+const ICON_IMG={};for(const k of ['fork','comp','accel','gaze','fire','water','dead','live','aragan','trans']){const im=new Image();im.src=`icons/${k}.png`;ICON_IMG[k]=im}
+function svgIcon(k){return `<img src="icons/${k}.png" alt="" draggable="false">`}
+/* 残り時間の表示：60秒以下は秒数、60秒を超えたら分（61〜119秒は「1m」） */
+const remTxt=(sec,unit)=>{const n=Math.max(0,Math.ceil(sec));return n>60?Math.floor(n/60)+'m':n+(unit||'')};
+function icon(d,small){const D=DB[d.key];const rem=Math.max(0,d.exp-g.t);return `<div class="${small?'one':'db'}" title="${D.n}"><div class="ic">${svgIcon(d.key)}${d.badge?`<b class="${d.badge==='遅'?'late':''}">${d.badge}</b>`:''}</div>${small?`<span class="sec">${remTxt(rem)}</span>`:`<span><em>${remTxt(rem,'s')}</em><br>${D.n}</span>`}</div>`}
+function panels(){
+  if(!g)return;
+  $('mybar').innerHTML=g.me.db.length?dbView(g.me).map(d=>icon(d)).join(''):'<span style="color:var(--mute);align-self:center">デバフなし</span>';
+  $('party').innerHTML=ROLES.map(r=>`<div class="row"><span class="chip ${roleCls(r)} ${r===g.role?'me':''}">${r}</span><div class="dbs">${dbView(g.m[r]).reverse().map(d=>icon(d,true)).join('')}</div></div>`).join('');
+  {const nx=nextMech(g.t);$('sNext').textContent=nx?nx[1]:'終了';$('sTime').textContent=nx?(nx[0]-g.t).toFixed(1)+'s':'-'}
+  const lis=$('tl').children;let cur=0;TL.forEach((x,k)=>{if(g.t>=x[0])cur=k});
+  [...lis].forEach((li,k)=>{li.className=k===cur?'on':k<cur?'past':'';const b=li.querySelector('.mine');if(b){const v=setting.guide?tlMine(TL[k][1]):'';if(b.textContent!==v){b.textContent=v;b.classList.toggle('q',v==='？')}}});
+  $('hint').innerHTML=hint();
+}
+const zen=n=>String(n).replace(/\d/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
+const tlTag=k=>k==='k'?'<b class="tg k" title="覚える">覚</b>':'<b class="tg p" title="処理">処</b>';
+/* タイムラインには秒数を出さない（開始秒は今の行の強調にだけ使う） */
+function buildTL(){$('tl').innerHTML=TL.map((x,k)=>`<li><span class="no">${zen(k+1)}．</span><span class="tgs">${[...x[2]].map(tlTag).join('')}</span><span class="tx">${x[1].replace(/（[\d.]+(着弾)?）/,'')}</span><b class="mine"></b></li>`).join('')}
+/* タイムラインの各行に、自分のデバフでやることを出す。答えを決める真偽が画面に出るまでは「？」（右のHINT欄の「記憶したもの」と同じ時点で埋まる） */
+function tlMine(name){const t=g.t,m=g.me,R=[];const gcOK=n=>t>=T0['gc'+n][1],chN=el=>g.ch1===el?1:2,num=+((name.match(/(\d)（/)||[])[1]||0);
+  /* 散開・頭割り：そのタイミングのフォーク・水属性圧縮を持っていなければ真偽に関係なく頭割り */
+  const fw=early=>{if((m.fwGC===g.fwEarly)===early)R.push(gcOK(m.fwGC)?fwAct(m.fw,gcT(m.fwGC)):'？');else R.push('頭割り')};
+  const acc=early=>{if(m.accEarly===early)R.push(gcOK(m.accGC)?(gcT(m.accGC)?'止まる':'動く'):'？')};
+  /* 呪詛：持ち主はタゲサ内、ほかの人も同じ真偽で見る・見ない */
+  const gz=n=>{const a=gcOK(n)?(gcT(n)?'見ない':'見る'):'？';R.push(m.gazeGC===n&&a!=='？'?'タゲサ内・'+a:a)};
+  if(/^なぞなぞマジック/.test(name)){const w=T0.mm[num-1],q=g.mm[num-1];R.push(t>=w[0]?stepTxt(q.tT,q.tB):'？')}
+  else if(/^グランドクロス3/.test(name))R.push('見なくてよい');
+  else if(/^グランドクロス/.test(name))R.push(t>=T0['gc'+num][0]?tf(gcT(num))+'を覚える':'？');
+  else if(/^ほのお\/つなみ/.test(name))R.push(t>=T0['ch'+num][0]?tf(g.T['ch'+num])+'を覚える':'？');
+  else if(/^無の氾濫/.test(name))R.push(t>=T0.beam[0]?(beamWant(g.role)==='blue'?'青側':'紫側'):'？');
+  else if(name==='早デバフ着弾'){fw(true);acc(true)}
+  else if(name==='遅デバフ着弾'){fw(false);acc(false)}
+  else if(/^もりもりサンダガ/.test(name))R.push(t>=T0.thunder[0]?(g.T.cT?'避ける':'踏む'):'？');
+  else if(/^ひろげるブリザガ/.test(name))R.push(t>=T0.bliz[0]?(g.T.cB?'避ける':'踏む'):'？');
+  else if(name==='早呪詛')gz(1);else if(name==='遅呪詛')gz(2);
+  else if(/^どきどきアルテマ/.test(name))R.push('中央');
+  else if(/^混沌の炎/.test(name)){const n=chN('fire');R.push(t>=T0['ch'+n][1]?fireAct(g.T['ch'+n]):'？')}
+  else if(/^混沌の水/.test(name)){const n=chN('water');R.push(t>=T0['ch'+n][1]?waterAct(g.T['ch'+n]):'？')}
+  else if(/^マジックアウト/.test(name))R.push(t>=T0.out[0]?stepTxt(outEffT(),outEffB()):'？');
+  if(R.length>1&&R.every(x=>x==='？'))return '？';return R.join('・')}
+/* ---------- HINT：いま選んでいるキャラクターがやることだけを短く。その下に「記憶したもの」を足していく ----------
+   1行＝ 左にアイコン、名前、右に大きく答え。ガイドOFFのときは真偽で決まる答えを「？」にする */
+const hIc=k=>k.startsWith('m')?'icons/macro/'+k+'.png':'icons/'+k+'.png';
+function hRow(ics,label,ans,secret,cls){const show=setting.guide||!secret;
+  return '<div class="hc'+(cls?' '+cls:'')+'"><span class="ics">'+ics.map(k=>'<img src="'+hIc(k)+'" alt="">').join('')+'</span><span class="n1">'+label+'</span><b class="act'+(show?'':' q')+'">'+(show?ans:'？')+'</b></div>'}
+const sideHtml=c=>'<span class="side '+c+'"><img src="icons/beam_'+c+'.png" alt="">'+(c==='blue'?'青側':'紫側')+'</span>';
+const fwAct=(key,truth)=>((key==='fork')===truth)?'散開':'頭割り';
+const fireAct=tr=>tr?'円：離れる':'ドーナツ：待つ';
+const waterAct=tr=>tr?'ドーナツ：中央':'円：外へ';
+/* 記憶したもの：解決した順に足していく［名前, 答え］ */
+function memList(){const t=g.t,m=g.me,L=[];
+  const chEl=n=>n===1?g.ch1:(g.ch1==='fire'?'water':'fire');
+  const gc=n=>{L.push(['GC'+n,tf(gcT(n))]);
+    if(m.fwGC===n){const e=n===g.fwEarly;L.push([DB[m.fw].n+'（'+(e?'早':'遅')+'）',fwAct(m.fw,gcT(n))])}
+    if(m.accGC===n)L.push(['加速度爆弾（'+(m.accEarly?'早':'遅')+'）',gcT(n)?'止まる':'動く']);
+    if(m.gazeGC===n)L.push(['呪詛の叫声（'+(n===1?'早':'遅')+'・持ち主）',gcT(n)?'見ない':'見る'])};
+  const ch=n=>{const el=chEl(n),tr=g.T['ch'+n];L.push([(el==='fire'?'ほのお':'つなみ')+n,tf(tr)]);L.push([el==='fire'?'混沌の炎':'混沌の水',el==='fire'?fireAct(tr):waterAct(tr)])};
+  if(t>=T0.gc1[1])gc(1);if(t>=T0.ch1[1])ch(1);if(t>=T0.gc2[1])gc(2);if(t>=T0.ch2[1])ch(2);
+  if(t>=T0.thunder[0])L.push(['サンダガ（アウト用）',tf(g.T.cT)]);
+  if(t>=T0.bliz[0])L.push(['ブリザガ（アウト用）',tf(g.T.cB)]);
+  return L}
+/* ガイドONのとき、自分のキャラの上のデバフアイコン1つ1つの上に出す短い名前（早/遅＋デバフ名）。
+   混沌の炎・混沌の水は、ほのお・つなみの1回目で付いた方を早、2回目を遅とする。水属性圧縮（水）と区別するため混沌の水は「津波」。傷・アラガン/超越には出さない */
+function dbLabel(d){const chOrd=el=>g.ch1===el?'早':'遅';switch(d.key){
+  case 'fork':return d.badge+'雷';
+  case 'comp':return d.badge+'水';
+  case 'accel':return d.badge+'加速';
+  case 'gaze':return d.badge+'呪詛';
+  case 'fire':return chOrd('fire')+'炎';
+  case 'water':return chOrd('water')+'津波';
+  default:return ''}}
+/* デバフに付かない指示（デバフアイコンの上の言葉のさらに上に積む）。デバフが切れたあとも処理が続くものはここで出す */
+function overTxt(){const t=g.t,m=g.me,L=[],has=(k,exp)=>m.db.some(d=>(Array.isArray(k)?k.includes(d.key):d.key===k)&&(exp==null||d.exp===exp));
+  /* 加速度爆弾：着弾する区間（右のHINT欄と同じ区間）だけ、止まるか動くかを出す */
+  const acc=b=>{const a=m.db.find(d=>d.key==='accel'&&d.badge===b);if(a)L.push(a.truth?'加速度 止まる':'加速度 動く')};
+  if(t<T0.gc3Db){const mmi=T0.mm.findIndex(w=>t>=w[0]&&t<w[1]+0.3);
+    if(mmi>=0){const q=g.mm[mmi];L.push(stepTxt(q.tT,q.tB))}
+  }else if(t<T0.beamHit+0.5){}
+  else if(t<T0.set1+0.4){if(!has(['fork','comp'],T0.set1))L.push('頭割り');acc('早')}
+  else if(t<T0.gaze1+0.3){if(t>=T0.thunder[0])L.push(g.T.cT?'サンダガ 避ける':'サンダガ 踏む');if(m.gazeGC!==1)L.push(g.T.gc1?'見ない':'見る')}
+  else if(t<T0.fireLand+0.1){if(!has('fire'))L.push(fireTruth()?'離れる':'中央')}
+  else if(t<T0.bliz[1]+0.3){if(t>=T0.bliz[0])L.push(g.T.cB?'ブリザガ 避ける':'ブリザガ 踏む');if(!has(['fork','comp'],T0.set2))L.push('頭割り');acc('遅')}
+  else if(t<T0.gaze2+0.3){if(m.gazeGC!==2)L.push(g.T.gc2?'見ない':'見る')}
+  else{if(!has('water'))L.push(waterTruth()?'中央':'外へ');if(t>=T0.out[0])L.push(stepTxt(outEffT(),outEffB()))}
+  return L}
+function hint(){
+  const t=g.t,m=g.me,r=g.role,th=isTH(r),R=[];let now='';
+  if(t<T0.gc3Db){
+    const in_=w=>t>=w[0]&&t<w[1],parts=[];
+    const mmi=T0.mm.findIndex(w=>t>=w[0]&&t<w[1]+0.3);
+    if(mmi>=0){const q=g.mm[mmi];parts.push('なぞなぞマジック'+(mmi+1));R.push(hRow(['mthunder','mblizzard'],'サンダガ・ブリザガ',stepTxt(q.tT,q.tB),true,'hot'))}
+    [1,2,3].forEach(n=>{if(!in_(T0['gc'+n]))return;parts.push('グランドクロス'+n);
+      R.push(n===3?hRow([],'GC3の球','見なくてよい',false):hRow([],'GC'+n+'の球を覚える',tf(gcT(n)),true))});
+    [1,2].forEach(n=>{if(!in_(T0['ch'+n]))return;const el=n===1?g.ch1:(g.ch1==='fire'?'water':'fire'),nm=(el==='fire'?'ほのお':'つなみ')+n;parts.push(nm);
+      R.push(hRow([el],nm+'の球を覚える',tf(g.T['ch'+n]),true))});
+    now=parts.length?parts.join('＋'):'待機';if(!parts.length)R.push(hRow([],'待機','―',false));
+  }else if(t<T0.beamHit+0.5){now='無の氾濫';
+    R.push(hRow([m.wound,m.aragan?'aragan':'trans'],'ビームを受ける',t>=T0.beam[0]?sideHtml(beamWant(r)):'球を待つ',t>=T0.beam[0],'hot'));
+    R.push(hRow([],'位置',th?'北の半分':'南の半分',false));
+  }else if(t<T0.set1+0.4){now='早デバフ着弾';const si=setInfo(1),k=th?'TH':'DPS',sp=si.spread[k]===r;
+    R.push(hRow([m.fwGC===si.gc?m.fw:(si.tr?'fork':'comp')],'早デバフ',sp?'散開（外周）':'頭割り（'+(th?'北':'南')+'）',true,'hot'));
+    const ac=m.db.find(d=>d.key==='accel'&&d.badge==='早');if(ac)R.push(hRow(['accel'],'加速度爆弾',ac.truth?'止まる':'動く',true));
+  }else if(t<T0.gaze1+0.3){now='もりもりサンダガ＋早呪詛';
+    R.push(hRow(['mthunder'],'サンダガ',t>=T0.thunder[0]?(g.T.cT?'避ける':'踏む'):'球を待つ',t>=T0.thunder[0],'hot'));
+    R.push(m.gazeGC===1?hRow(['gaze'],'早呪詛（持ち主）','タゲサ内・'+(g.T.gc1?'見ない':'見る'),true):hRow(['gaze'],'視線',g.T.gc1?'見ない':'見る',true));
+  }else if(t<T0.fireLand+0.1){now='どきどきアルテマ＋混沌の炎';
+    R.push(hRow([],'位置','中央',false));R.push(hRow(['fire'],'混沌の炎',fireAct(fireTruth()),true,'hot'));
+  }else if(t<T0.bliz[1]+0.3){now='ひろげるブリザガ＋遅デバフ';const si=setInfo(2),k=th?'TH':'DPS',sp=si.spread[k]===r;
+    R.push(hRow(['mblizzard'],'ブリザガ',t>=T0.bliz[0]?(g.T.cB?'避ける':'踏む'):'球を待つ',t>=T0.bliz[0],'hot'));
+    R.push(hRow([m.fwGC===si.gc?m.fw:(si.tr?'fork':'comp')],'遅デバフ',sp?'散開（'+(th?'西':'東')+'）':'頭割り（'+(th?'北':'南')+'）',true));
+    const ac=m.db.find(d=>d.key==='accel'&&d.badge==='遅');if(ac)R.push(hRow(['accel'],'加速度爆弾',ac.truth?'止まる':'動く',true));
+  }else if(t<T0.gaze2+0.3){now='遅呪詛';
+    R.push(m.gazeGC===2?hRow(['gaze'],'遅呪詛（持ち主）','タゲサ内・'+(g.T.gc2?'見ない':'見る'),true,'hot'):hRow(['gaze'],'視線',g.T.gc2?'見ない':'見る',true,'hot'));
+  }else{now='混沌の水＋マジックアウト';
+    R.push(hRow(['water'],'混沌の水',waterAct(waterTruth()),true));
+    R.push(hRow(['mthunder','mblizzard'],'マジックアウト',t>=T0.out[0]?stepTxt(outEffT(),outEffB()):'球を待つ',t>=T0.out[0],'hot'));
+  }
+  const ML=memList();
+  const memH='<div class="memh">記憶したもの</div>'+(ML.length?'<div class="meml">'+ML.map(([n,v])=>'<div><span>'+n+'</span><b class="'+(v==='真'?'vt':v==='偽'?'vf':'')+'">'+(setting.guide?v:'？')+'</b></div>').join('')+'</div>':'<div class="meml none">まだありません</div>');
+  /* 「記憶したもの」は出さない（memH は作るが使わない） */
+  return '<div class="now">'+now+'</div><div class="hcs">'+R.join('')+'</div>';
+}
+let toastEl=null;function toast(s){if(!toastEl){toastEl=document.createElement('div');/* ミスの表示：画面の右上に大きく。折り返さず必ず1行（入りきらないときは文字を小さくする） */toastEl.style.cssText='position:fixed;right:24px;top:16px;max-width:calc(100vw - 48px);white-space:nowrap;overflow:hidden;background:#c8364d;color:#fff;font-weight:900;font-size:24px;line-height:1.35;padding:14px 22px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5);z-index:9';toastEl.setAttribute('role','alert');document.body.append(toastEl)}toastEl.textContent='ミス：'+s;toastEl.style.display='block';/* 右端はHINT欄の右端にそろえる（HINT欄が見つからないときは画面の右から24px） */{const hp=$('hintPanel'),rr=hp&&hp.offsetParent?hp.getBoundingClientRect().right:0,rt=rr>0?Math.max(8,document.documentElement.clientWidth-rr):24;toastEl.style.right=rt+'px';toastEl.style.maxWidth='calc(100vw - '+(rt+24)+'px)'}let fs=24;toastEl.style.fontSize=fs+'px';while(fs>11&&toastEl.scrollWidth>toastEl.clientWidth){fs--;toastEl.style.fontSize=fs+'px'}clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.style.display='none',2200)}
+
+/* ---------- result ---------- */
+/* 結果画面のミス一覧：1件ずつカードにする。上に「時刻・ギミック名」、太字で「何を間違えたか」、下に説明（正解の文は緑で強調） */
+function missListHtml(){if(!g.misses.length)return '<p class="mnone">ミスはありませんでした</p>';
+  return '<div class="mlist">'+g.misses.map((x,i)=>{const k=x.title.indexOf('：'),name=k>=0?x.title.slice(0,k):'',what=k>=0?x.title.slice(k+1):x.title;
+    const why=x.why.replace(/([^。]*正解[^。]*。?)/g,'<b class="mok">$1</b>');
+    return '<div class="mc"><div class="mh"><span class="mi">'+(i+1)+'</span><span class="mt">'+x.t.toFixed(1)+'s</span>'+(name?'<span class="mn">'+name+'</span>':'')+'</div><div class="mw">'+what+'</div><p class="my">'+why+'</p></div>'}).join('')+'</div>'}
+function showResult(){
+  const T=g.T,ok=!g.misses.length,me=g.me;
+  const s1=setInfo(1),s2=setInfo(2);
+  const rows=[
+    ['グランドクロス1回目',`${tf(T.gc1)}（早呪詛：${T.gc1?'見ない':'見る'}）`],
+    [`${g.ch1==='fire'?'ほのお':'つなみ'}（1回目）`,tf(T.ch1)],
+    ['グランドクロス2回目',`${tf(T.gc2)}（遅呪詛：${T.gc2?'見ない':'見る'}）`],
+    [`${g.ch1==='fire'?'つなみ':'ほのお'}（2回目）`,tf(T.ch2)],
+    ['混沌の炎 / 混沌の水',`炎：${fireShape()==='circle'?'円範囲':'ドーナツ'} / 水：${waterShape()==='circle'?'円範囲':'ドーナツ'}`],
+    ['早デバフ（散開・頭割り）',`GC${s1.gc}（${tf(s1.tr)}）→ 散開 ${s1.spread.TH}・${s1.spread.DPS}`],
+    ['遅デバフ（散開・頭割り）',`GC${s2.gc}（${tf(s2.tr)}）→ 散開 ${s2.spread.TH}・${s2.spread.DPS}`],
+    ['無の氾濫',tf(T.beam)],
+    ['サンダガ / ブリザガ（チャージ分）',`サンダガ ${tf(T.cT)} / ブリザガ ${tf(T.cB)}`],
+    ['マジックアウト',`上の球 ${tf(T.oT)} → サンダガを${outEffT()?'踏まない':'踏む'} / 下の球 ${tf(T.oB)} → ブリザガを${outEffB()?'踏まない':'踏む'}`],
+    [`あなた（${g.role}）`,`${DB[me.fw].n}（GC${me.fwGC}）・加速度爆弾（GC${me.accGC}・${me.accEarly?'早':'遅'}：${gcT(me.accGC)?'動かない':'動く'}）${me.gazeGC?`・呪詛の叫声（GC${me.gazeGC}）`:''}・${DB[me.wound].n}＋${me.aragan?'アラガン':'超越'}（${beamWant(g.role)==='blue'?'青':'紫'}側）`]
+  ];
+  $('resCard').classList.add('res');
+  $('resCard').innerHTML=`<h2 class="${ok?'clear':'miss'}">${ok?'クリア！':g.over&&!setting.cont?'失敗':'終了（ミス '+g.misses.length+'回）'}</h2>
+  <div class="resgrid"><section><h3>ミス</h3>${missListHtml()}</section>
+  <section><h3>今回の真偽</h3><table class="rv"><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></section></div>
+  <div class="btns"><button id="bAgain" type="button" style="background:linear-gradient(90deg,#ff5d7a,#ff9a5d)">もう一度（${g.role}）</button><button id="bRole" type="button">ロールを変える</button><button id="bLook" type="button">フィールドを見る</button></div>`;
+  $('res').classList.remove('hide');
+  $('bAgain').onclick=()=>{$('res').classList.add('hide');start()};
+  $('bRole').onclick=()=>{$('res').classList.add('hide');$('start').classList.remove('hide')};
+  $('bLook').onclick=()=>$('res').classList.add('hide');
+}
+
+/* ---------- input ---------- */
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;if(!$('macEd').classList.contains('hide')){if(e.key==='Escape')closeMacEd();return}const k=e.key.toLowerCase();/* ゲームの操作キーを押したら、最後に押したボタンの白い枠（フォーカス枠）を消す */if(['w','a','s','d','q','e','p','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);if(document.activeElement===document.body||document.activeElement===cv)e.preventDefault()}
+  if(k==='p'&&!e.repeat&&g&&g.running){togglePause();e.preventDefault();return}
+  if(g&&g.running&&!paused&&(k==='q'||k==='e')){g.me.face+=k==='q'?-45:45}});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+const toWorld=e=>{const r=cv.getBoundingClientRect();return{x:((e.clientX-r.left)/UK-CX)/S,y:((e.clientY-r.top)/UK-CY)/S}};
+cv.addEventListener('pointerdown',e=>{if(!g||!g.running||paused)return;const p=toWorld(e);
+  if(e.button===2){g.me.face=Math.atan2(p.x-g.me.x,-(p.y-g.me.y))*180/Math.PI;return}
+  if(e.button===0){const L=len(p);g.click=L>0.95?mul(p,0.95/L):p}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+$('bGuide').onclick=()=>{setting.guide=!setting.guide;save();syncGuide()};
+$('bCharGuide').onclick=()=>{setting.charGuide=!setting.charGuide;save();syncGuide()};
+let paused=false;
+function setPause(v){paused=v;$('bPause').textContent=v?'再開':'一時停止';$('bPause').classList.toggle('on',v)}
+function togglePause(){if(g&&g.running)setPause(!paused)}
+$('bPause').onclick=()=>{togglePause();cv.focus?.()};
+/* リセット：ゲームを止めて、ロール選択の画面からやり直す */
+$('bReset').onclick=()=>{$('res').classList.add('hide');setPause(false);if(g){g.running=false;g.ready=false}$('bGo').hidden=true;selRole();$('start').classList.remove('hide')};
+/* ガイドOFFのときはHINT欄の中身を隠す */
+function syncGuide(){{const b=$('bCharGuide');b.textContent=setting.charGuide?'キャラガイドON':'キャラガイドOFF';b.style.background=setting.charGuide?'#2b8fb8':'#4a3566';b.disabled=!setting.guide;b.title=setting.guide?'キャラクターの上の言葉だけを出す・消す':'ガイドOFFのときは出ません'}$('hintPanel').classList.toggle('off',!setting.guide);$('tlPanel').classList.toggle('off',!setting.guide);$('bGuide').textContent=setting.guide?'ガイドON':'ガイドOFF';$('bGuide').style.background=setting.guide?'#2b8fb8':'#4a3566';$('ckGuide').checked=setting.guide}
+function save(){try{localStorage.setItem('p4sim',JSON.stringify(setting))}catch(e){}}
+/* ジョブ：ロールの種類ごとの一覧。MITにないジョブは軽減アイコンなし */
+const JOBS={tank:[['pld','ナイト'],['war','戦士'],['drk','暗黒騎士'],['gnb','ガンブレイカー']],healer:[['whm','白魔道士'],['sch','学者'],['ast','占星術師'],['sge','賢者']],
+  melee:[['mnk','モンク'],['drg','竜騎士'],['nin','忍者'],['sam','侍'],['rpr','リーパー'],['vpr','ヴァイパー']],prange:[['brd','吟遊詩人'],['mch','機工士'],['dnc','踊り子']],
+  caster:[['blm','黒魔道士'],['smn','召喚士'],['rdm','赤魔道士'],['pct','ピクトマンサー']]};
+const roleKind=r=>r==='MT'||r==='ST'?'tank':r[0]==='H'?'healer':r==='D3'?'prange':r==='D4'?'caster':'melee';
+const JOB_DEF={MT:'pld',ST:'war',H1:'whm',H2:'sch',D1:'mnk',D2:'mnk',D3:'brd',D4:'rdm'};
+const jobOf=r=>{const j=(setting.jobs||{})[r];return JOBS[roleKind(r)].some(x=>x[0]===j)?j:JOB_DEF[r]};
+const jobName=id=>Object.values(JOBS).flat().find(x=>x[0]===id)?.[1]||'';
+$('roles').innerHTML=[...ROLES,'ランダム'].map(r=>`<button type="button" data-r="${r}">${r}</button>`).join('');
+const selRole=()=>{[...$('roles').children].forEach(b=>b.classList.toggle('sel',b.dataset.r===(setting.rand?'ランダム':setting.role)));renderJobs()};
+/* ジョブ選択：ロールの種類に合うジョブを並べる。選んだジョブはロールごとに覚える */
+function renderJobs(){const box=$('jobs');if(setting.rand){box.innerHTML='';$('jobLabel').textContent='ランダムのときは、ロールごとに前に選んだジョブ（選んでいなければ初めのジョブ）になります。';return}
+  $('jobLabel').textContent='ジョブを選んでください（フィールドの下に、そのジョブの軽減が並びます）。';const r=setting.role,cur=jobOf(r);
+  box.innerHTML=JOBS[roleKind(r)].map(([id,n])=>'<button type="button" data-j="'+id+'" class="'+(id===cur?'sel':'')+'">'+n+'</button>').join('');}
+$('jobs').onclick=e=>{const b=e.target.closest('button');if(!b)return;setting.jobs={...(setting.jobs||{}),[setting.role]:b.dataset.j};save();renderJobs();renderMit()};
+$('roles').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r==='ランダム')setting.rand=true;else{setting.rand=false;setting.role=b.dataset.r}selRole();save()};
+$('ckCont').checked=setting.cont;$('ckSkip').checked=!!setting.skipSoul;
+$('bStart').onclick=()=>{setting.guide=$('ckGuide').checked;setting.cont=$('ckCont').checked;setting.skipSoul=$('ckSkip').checked;save();syncGuide();$('start').classList.add('hide');start()};
+/* 新しく始めるとき：フィールドを用意して止めておき、真ん中の「開始」を押すまで時間を進めない */
+/* ターゲットマーカー（攻撃1〜3・足止め1〜3・禁止1〜2）。自分のキャラクターに1つだけ付けられる */
+const MARKS=[['attack1','攻撃1'],['attack2','攻撃2'],['attack3','攻撃3'],['bind1','足止め1'],['bind2','足止め2'],['bind3','足止め3'],['ignore1','禁止1'],['ignore2','禁止2']];
+const MARK_IMG={};MARKS.forEach(([k])=>{MARK_IMG[k]=new Image();MARK_IMG[k].src='icons/mark/'+k+'.png'});
+let myMark=null;
+function renderMarks(){$('markgrid').innerHTML=MARKS.map(([k,n])=>`<button type="button" data-k="${k}" title="${n}" aria-label="${n}" aria-pressed="${myMark===k}" class="${myMark===k?'on':''}"><img src="icons/mark/${k}.png" alt=""></button>`).join('')+'<button type="button" class="clr" data-k="" title="マーカーを外す" aria-label="マーカーを外す">×</button>'}
+$('markgrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;myMark=(!k||myMark===k)?null:k;renderMarks();cv.focus?.()};
+renderMarks();
+/* 次の処理（着弾・判定の時刻と名前）。HINTの「次の処理まで」に使う */
+function nextMech(t){const c1=g.ch1==='fire'?'ほのお':'つなみ',c2=g.ch1==='fire'?'つなみ':'ほのお';
+  const L=[[T0.mm[0][1],'なぞなぞマジック1'],[T0.gc1[1],'グランドクロス1'],[T0.ch1[1],c1+'1'],[T0.mm[1][1],'なぞなぞマジック2'],[T0.gc2[1],'グランドクロス2'],[T0.ch2[1],c2+'2'],[T0.mm[2][1],'なぞなぞマジック3'],[T0.gc3[1],'グランドクロス3'],
+    [T0.beamHit,'無の氾濫'],[T0.set1,'早デバフ着弾'],[T0.thunder[1],'もりもりサンダガ'],[T0.gaze1,'早呪詛'],[T0.ult[1],'どきどきアルテマ'],[T0.fireLand,'混沌の炎'],[T0.set2,'遅デバフ着弾'],[T0.bliz[1],'ひろげるブリザガ'],[T0.gaze2,'遅呪詛'],[T0.waterLand,'混沌の水'],[T0.outRes,'マジックアウト']];
+  return L.find(x=>x[0]>t)||null}
+function start(){setPause(false);myMark=null;renderMarks();mitCd={};if(setting.rand)setting.role=ROLES[Math.random()*8|0];newGame();renderMit();g.running=false;g.ready=true;$('bGo').hidden=false;$('bGo').focus()}
+$('bGo').onclick=()=>{if(!g||!g.ready)return;/* 開始したらマクロの編集モードを解除する */if(macEditing){if(macEdIdx>=0)closeMacEd();$('bMacEdit').click()}g.ready=false;g.running=true;$('bGo').hidden=true;cv.focus?.()};
+cv.tabIndex=0;
+selRole();syncGuide();
+document.querySelectorAll("i[data-ic]").forEach(e=>e.innerHTML=svgIcon(e.dataset.ic));
+
+/* ---------- loop ---------- */
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();renderCast();if(paused&&g&&g.running){ctx.save();ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,W,W);txt('一時停止中',W/2,W/2-12,28,'#fff',800);txt('Pキーか「再開」ボタンで続ける',W/2,W/2+22,13,'#ddd',700);ctx.restore()}tickMit();acc+=dt;if(acc>0.1){acc=0;panels()}requestAnimationFrame(loop)}
+
+/* ---------- 軽減アイコン：押すとアイコンの上にリキャストの残り秒数を出す ----------
+   並べるスキルは利用者から受け取った軽減表の画像にあるもの。アイコン画像・名前・リキャスト（秒）は公式ジョブガイド（Lv100時点）から */
+/* 軽減・バリアスキル：公式ジョブガイド（jp.finalfantasyxiv.com/jobguide）の説明文に、被ダメージ軽減・バリア・与ダメージ低下・無効化のあるアクションを全部。
+   [アイコン, 名前, リキャスト秒, 最大チャージ数（2以上のときだけ）]。アイコンは icons/mit/<アイコン>.png */
+const MIT={
+  pld:{n:'ナイト',l:[['e622516a93','シェルトロン',5],['913eb4344b','センチネル',120],['249bf48c39','インビンシブル',420],['495faab613','ディヴァインヴェール',90],['fdb9b8347b','インターベンション',10],['b570dfda79','パッセージ・オブ・アームズ',120],['14b024e300','ホーリーシェルトロン',5],['1550b2df3b','エクストリームガード',120],['37546679ae','ランパート',90],['6b83d93686','リプライザル',60]]},
+  war:{n:'戦士',l:[['72a939d001','ヴェンジェンス',120],['91b5673b1d','ホルムギャング',240],['1d9a63cc19','原初の直感',25],['f71e2c4651','シェイクオフ',90],['0a4356e369','原初の猛り',25],['439c677f7c','原初の血気',25],['a4f5302a16','ダムネーション',120],['37546679ae','ランパート',90],['6b83d93686','リプライザル',60]]},
+  drk:{n:'暗黒騎士',l:[['7ea7904a9e','シャドウウォール',120],['adb1f756a8','ダークマインド',60],['968fc4ccd8','リビングデッド',300],['1dc1a1d830','ダークミッショナリー',90],['f82c8fbcd6','ブラックナイト',15],['5a42ca000e','オブレーション',60,2],['093f2ddb0a','シャドウヴィジル',120],['37546679ae','ランパート',90],['6b83d93686','リプライザル',60]]},
+  gnb:{n:'ガンブレイカー',l:[['729d76d516','ブルータルシェル',2.5],['62855107ef','カモフラージュ',90],['d16438334b','ネビュラ',120],['58257f726f','ボーライド',360],['04bbce4afc','ハート・オブ・ライト',90],['059baae88d','ハート・オブ・ストーン',25],['493de7202c','ハート・オブ・コランダム',25],['c6aa9ac9d9','グレートネビュラ',120],['37546679ae','ランパート',90],['6b83d93686','リプライザル',60]]},
+  whm:{n:'白魔道士',l:[['065d9df351','ディヴァインベニゾン',30,2],['2144617daa','インドゥルゲンティア',60],['78e099cba5','テンパランス',120],['f87f8e1828','アクアヴェール',60],['94e9cc4b56','ディヴァインカレス',1]]},
+  sch:{n:'学者',l:[['07beea4eb1','鼓舞激励の策',2.5],['59ca7d9f20','士気高揚の策',2.5],['6ed1ace8e3','フェイイルミネーション',120],['4c47bdf94d','野戦治療の陣',30],['307e3a65ff','展開戦術',90],['86ce583931','コンソレイション',30,2],['023d8827b7','疾風怒濤の計',120],['f124b01882','意気軒昂の策',2.5],['3660e0317e','セラフィズム',180],['7244131eba','マニフェステーション',2.5],['c859b1042c','アクセッション',2.5]]},
+  ast:{n:'占星術師',l:[['8c6c1d8dd2','運命の輪',60],['5ee8bc24d9','星天交差',30,2],['5a81be793f','ニュートラルセクト',120],['6b48700e10','エクザルテーション',60],['9b0527d5ad','サンサイン',1],['a367b1927b','ビエルゴの塔',1],['15cd4aec7d','世界樹の幹',1]]},
+  sge:{n:'賢者',l:[['0a00858289','エウクラシア・ディアグノシス',1.5],['723cccd2fe','エウクラシア・プログノシス',1.5],['b49859cbf6','ケーラコレ',30],['958000045b','ゾーエ',90],['ece8fe6d91','ピュシスII',60],['fe3b0d2ce9','タウロコレ',45],['31657e2f5e','ハイマ',120],['849030dfa9','ホーリズム',120],['62887c572b','パンハイマ',120],['dc49cdcdfa','エウクラシア・プログノシスII',1.5],['a3dd5ff88e','フィロソフィア',180]]},
+  mnk:{n:'モンク',l:[['576fee5671','マントラ',90],['9297680db2','金剛の極意',120],['84c26a86cb','牽制',90]]},
+  drg:{n:'竜騎士',l:[['84c26a86cb','牽制',90]]},
+  nin:{n:'忍者',l:[['cad6fe9181','残影',120],['84c26a86cb','牽制',90]]},
+  sam:{n:'侍',l:[['3c97e963e9','心眼',15],['e19cabdcde','天眼通',15],['84c26a86cb','牽制',90]]},
+  rpr:{n:'リーパー',l:[['9977fdbbf7','アルケインクレスト',30],['84c26a86cb','牽制',90]]},
+  vpr:{n:'ヴァイパー',l:[['84c26a86cb','牽制',90]]},
+  brd:{n:'吟遊詩人',l:[['6618d7a1a2','トルバドゥール',90],['03c3c2cabc','地神のミンネ',120]]},
+  mch:{n:'機工士',l:[['570cc0bbf4','タクティシャン',90],['94eaa7aadf','ウェポンブレイク',120]]},
+  dnc:{n:'踊り子',l:[['f9692ff39e','守りのサンバ',90],['778e3634d9','インプロビゼーション・フィニッシュ',1.5]]},
+  blm:{n:'黒魔道士',l:[['75ed92265d','マバリア',120],['b45e688d81','アドル',90]]},
+  smn:{n:'召喚士',l:[['a116b86110','守りの光',60,2],['b45e688d81','アドル',90]]},
+  rdm:{n:'赤魔道士',l:[['5c95999b64','バマジク',120],['b45e688d81','アドル',90]]},
+  pct:{n:'ピクトマンサー',l:[['615ab65c73','テンペラコート',120],['ed684b4308','テンペラグラッサ',1],['b45e688d81','アドル',90]]}
+};
+/* 軽減の説明（アイコンにマウスを当てると出る）：公式ジョブガイドの説明文を短くまとめたもの。自＝自身、PT＝周囲のパーティメンバー、1人＝自身かパーティメンバーひとり、敵＝対象の敵 */
+const MIT_DESC={"シェルトロン":"自：被ダメージ15％軽減（6秒）","センチネル":"自：被ダメージ30％軽減（15秒）","インビンシブル":"自：ダメージ無効（10秒）","ディヴァインヴェール":"自＋PT：ナイトの最大HPの10％分のバリア（30秒）","インターベンション":"1人：被ダメージ10％軽減（8秒）＋さらに10％軽減（4秒）。ランパートかエクストリームガード中は効果10％上昇","パッセージ・オブ・アームズ":"後方扇のPT：被ダメージ15％軽減（18秒・動くと解除）","ホーリーシェルトロン":"自：被ダメージ15％軽減（8秒）＋さらに15％軽減（4秒）","エクストリームガード":"自：被ダメージ40％軽減（15秒）＋回復力1000相当のバリア","ランパート":"自：被ダメージ20％軽減（20秒）","リプライザル":"周囲の敵：与ダメージ10％減少（15秒）","ヴェンジェンス":"自：被ダメージ30％軽減（15秒）","ホルムギャング":"自：HPが1より減らない（10秒）","原初の直感":"自：被ダメージ10％軽減（6秒）","シェイクオフ":"自＋PT：最大HPの15％分のバリア（30秒）","原初の猛り":"1人：被ダメージ10％軽減（8秒）＋さらに10％軽減（4秒）＋回復力400相当のバリア","原初の血気":"自：被ダメージ10％軽減（8秒）＋さらに10％軽減（4秒）＋回復力400相当のバリア","ダムネーション":"自：被ダメージ40％軽減（15秒）","シャドウウォール":"自：被ダメージ30％軽減（15秒）","ダークマインド":"自：被物理10％・被魔法20％軽減（10秒）","リビングデッド":"自：戦闘不能にならずHP1で耐える（10秒＋ウォーキングデッド10秒）","ダークミッショナリー":"自＋PT：被物理5％・被魔法10％軽減（15秒）","ブラックナイト":"1人：最大HPの25％分のバリア（7秒）","オブレーション":"1人：被ダメージ10％軽減（10秒）","シャドウヴィジル":"自：被ダメージ40％軽減（15秒）","ブルータルシェル":"自：回復量の100％分のバリア（30秒）","カモフラージュ":"自：被ダメージ10％軽減・受け流し50％上昇（20秒）","ネビュラ":"自：被ダメージ30％軽減（15秒）","ボーライド":"自：HPを50％に下げてダメージ無効（10秒）","ハート・オブ・ライト":"自＋PT：被物理5％・被魔法10％軽減（15秒）","ハート・オブ・ストーン":"1人：被ダメージ15％軽減（7秒）","ハート・オブ・コランダム":"1人：被ダメージ15％軽減（8秒）＋さらに15％軽減（4秒）","グレートネビュラ":"自：被ダメージ40％軽減・最大HP20％上昇（15秒）","ディヴァインベニゾン":"1人：回復力500相当のバリア（15秒）","インドゥルゲンティア":"自＋PT：被ダメージ10％軽減（10秒）","テンパランス":"自＋PT：被ダメージ10％軽減（20秒）","アクアヴェール":"1人：被ダメージ15％軽減（8秒）","ディヴァインカレス":"自＋PT：回復力400相当のバリア（10秒）","鼓舞激励の策":"1人：回復量の180％分のバリア（30秒）","士気高揚の策":"自＋PT：回復量の160％分のバリア（30秒）","フェイイルミネーション":"PT：被魔法5％軽減（20秒）","野戦治療の陣":"範囲内のPT：被ダメージ10％軽減（15秒）","展開戦術":"1人の鼓舞（回復量の180％分のバリア）を周囲のPTに広げる","コンソレイション":"PT：回復量の100％分のバリア（30秒）","疾風怒濤の計":"自＋PT：被ダメージ10％軽減（20秒）","意気軒昂の策":"自＋PT：回復量の180％分のバリア（30秒）","セラフィズム":"自＋PT：継続回復（20秒）。鼓舞激励の策がマニフェステーション、意気軒昂の策がアクセッションに変わる","マニフェステーション":"1人：回復量の180％分のバリア（30秒）","アクセッション":"自＋PT：回復量の180％分のバリア（30秒）","運命の輪":"自＋PT：被ダメージ10％軽減（10秒）","星天交差":"1人：回復量の200％分のバリア（30秒）","ニュートラルセクト":"回復魔法20％上昇（20秒）。ヘリオスで回復量の125％分、ベネフィクで250％分のバリア","エクザルテーション":"1人：被ダメージ10％軽減（8秒）","サンサイン":"自＋PT：被ダメージ10％軽減（15秒）","ビエルゴの塔":"1人：回復力400相当のバリア（30秒）","世界樹の幹":"1人：被ダメージ10％軽減（15秒）","エウクラシア・ディアグノシス":"1人：回復量の180％分のバリア（30秒）","エウクラシア・プログノシス":"自＋PT：回復量の320％分のバリア（30秒）","ケーラコレ":"自＋PT：被ダメージ10％軽減（15秒）","ゾーエ":"次の回復魔法1回の回復量1.5倍（30秒）","ピュシスII":"自＋PT：継続回復・受ける回復10％上昇（15秒）","タウロコレ":"1人：被ダメージ10％軽減（15秒）","ハイマ":"1人：回復力300相当のバリア×最大5回張りなおし（15秒）","ホーリズム":"自＋PT：被ダメージ10％軽減（20秒）＋回復量の100％分のバリア","パンハイマ":"自＋PT：回復力200相当のバリア×最大5回張りなおし（15秒）","エウクラシア・プログノシスII":"自＋PT：回復量の360％分のバリア（30秒）","フィロソフィア":"回復魔法20％上昇・魔法命中でPT回復（20秒）","マントラ":"自＋PT：受ける回復10％上昇（15秒）","金剛の極意":"自：被ダメージ20％軽減（10秒）","牽制":"敵：与物理10％・与魔法5％減少（15秒）","残影":"自：最大HPの20％分までダメージ無効（20秒）","心眼":"自：次の1回の攻撃を10％軽減（4秒）","天眼通":"自：次の1回の攻撃を10％軽減（4秒）。成功で被ダメージ10％軽減（9秒）","アルケインクレスト":"自：最大HPの10％分のバリア（5秒）","トルバドゥール":"自＋PT：被ダメージ15％軽減（15秒）","地神のミンネ":"自＋PT：受ける回復15％上昇（15秒）","タクティシャン":"自＋PT：被ダメージ15％軽減（15秒）","ウェポンブレイク":"敵：与ダメージ10％減少（10秒）","守りのサンバ":"自＋PT：被ダメージ15％軽減（15秒）","インプロビゼーション・フィニッシュ":"自＋PT：最大HPの5〜10％分のバリア（30秒・踊りの熱情の数で変わる）","マバリア":"自：最大HPの30％分のダメージ無効（20秒）","アドル":"敵：与物理5％・与魔法10％減少（15秒）","守りの光":"自：最大HPの20％分のバリア（30秒）","バマジク":"自＋PT：被魔法10％軽減・受ける回復5％上昇（10秒）","テンペラコート":"自：最大HPの20％分のバリア（10秒）","テンペラグラッサ":"自＋PT：最大HPの10％分のバリア（10秒）"};
+const mitGrp=()=>jobOf((g&&g.role)||setting.role);
+let mitCd={};
+const mitNow=()=>g?g.t:0;
+function renderMit(){const job=mitGrp(),box=$('mitlist');$('mitJob').textContent=jobName(job);box.innerHTML='';
+  if(!MIT[job]){box.innerHTML='<p class="mitnone">このジョブの軽減アイコンはありません</p>';return}
+  for(const[id,n,rc,ch=1]of MIT[job].l){const b=document.createElement('button');b.type='button';b.className='mi';b.dataset.id=id;b.dataset.rc=rc;b.dataset.ch=ch;b.title=n+'（リキャスト'+rc+'秒'+(ch>1?'・最大チャージ'+ch:'')+'）'+(MIT_DESC[n]?'\n'+MIT_DESC[n]:'');b.setAttribute('aria-label',n);
+    b.innerHTML='<img src="icons/mit/'+id+'.png" alt=""><span class="cd"></span>'+(ch>1?'<span class="ch"></span>':'');
+    b.onclick=()=>{if(!mitLive())return;const now=mitNow(),full=Math.max(now,mitCd[id]||0);if(full-now>rc*(ch-1)+1e-6){b.classList.remove('ng');void b.offsetWidth;b.classList.add('ng');return}mitCd[id]=full+rc;tickMit()};box.append(b)}
+  tickMit()}
+const mitLive=()=>!!(g&&g.running);
+function tickMit(){$('mitbar').classList.toggle('wait',!mitLive());const now=mitNow();for(const b of $('mitlist').children){if(!b.dataset.id)continue;const rc=+b.dataset.rc,ch=+b.dataset.ch,over=Math.max(0,(mitCd[b.dataset.id]||0)-now),cd=b.querySelector('.cd'),cn=b.querySelector('.ch');
+  const used=Math.ceil(over/rc-1e-6),left=ch-used,rem=over-(used-1)*rc;if(cn)cn.textContent=left;
+  if(over>0){cd.style.setProperty('--p',(rem/rc*360).toFixed(1)+'deg');cd.textContent=Math.ceil(rem);b.classList.toggle('on',left<=0);b.classList.toggle('part',left>0)}else if(cd.textContent){b.classList.remove('on','part');cd.textContent=''}}}
+renderMit();
+resize();requestAnimationFrame(loop);window.claude?.hot?.snapshot?.(()=>({setting}));
+
+/* ===== マクロ（横3マス×縦4段のホットバー2つ）とチャット欄 =====
+   左のバー＝マス0〜11、右のバー＝マス12〜23。どちらも左上から横に数える。
+   ホットバー1＝開始時の並び、ホットバー2＝本当用、ホットバー3＝嘘用。
+   マクロの bar（1〜3）を設定すると、押したときに右のバーへそのホットバーを出す（1 は左右とも開始時の並びに戻す）。
+   中身は自分で変えられる。保存先は、使えれば Claude のデータ保存（本人だけが読める場所）、なければ この端末のブラウザ。 */
+const MAC_SETS_DEF={"1":[{"name":"1","icon":"m1","text":"","bar":1},{"name":"GC1本当","icon":"mex","text":"/p ーーーーーーーーーーーーーーーーーーーーーー\n/p １回目　　　　　　　┃２回目\n/p 早　　｜視線１｜炎　┃遅　　｜視線２｜津波\n/p ーーーーーーーーーーーーーーーーーーーーーー\n/p 止まる｜見ない｜　　┃止まる｜　　　｜","bar":2},{"name":"GC1嘘","icon":"mq","text":"/p ーーーーーーーーーーーーーーーーーーーーーー\n/p １回目　　　　　　　┃２回目\n/p 早　　｜視線１｜炎　┃遅　　｜視線２｜津波\n/p ーーーーーーーーーーーーーーーーーーーーーー\n/p 動く　｜見る　｜　　┃動く　｜　　　｜　　","bar":3},{"name":"2","icon":"m2","text":"","bar":1},{"name":"GC2本当","icon":"mex","text":"/p 止まる｜　　　｜　　┃止まる｜見ない｜　　","bar":2},{"name":"GC2嘘","icon":"mq","text":"/p 動く　｜　　　｜　　┃動く　｜見る　｜　　","bar":3},null,{"name":"ほのお本当","icon":"mfire","text":"/p 　　　｜　　　｜ﾀｹﾉｺ┃　　　｜　　　｜　　"},{"name":"ほのお嘘","icon":"mfiraga","text":"/p 　　　｜　　　｜中央┃　　　｜　　　｜　　"},null,{"name":"つなみ本当","icon":"mtsunami","text":"/p 　　　｜　　　｜　　┃　　　｜　　　｜中央"},{"name":"つなみ嘘","icon":"mblizzaja","text":"/p 　　　｜　　　｜　　┃　　　｜　　　｜ﾀｹﾉｺ"},{"name":"早水雷本当","icon":"mthunder","text":"/p 雷　外｜　　　｜　　┃　　　｜　　　｜　　"},{"name":"早水雷嘘","icon":"mthunder","text":"/p 水　外｜　　　｜　　┃　　　｜　　　｜　　"},{"name":"加速度本当","icon":"mex","text":"/e 　　　　　加速度：止まる｜　　　｜　　┃止まる｜　　　｜　　"},{"name":"遅水雷本当","icon":"mthundara","text":"/p 　　　｜　　　｜　　┃雷　外｜　　　｜　　"},{"name":"遅水雷嘘","icon":"mthundara","text":"/p 　　　｜　　　｜　　┃水　外｜　　　｜　　"},{"name":"加速度嘘","icon":"mq","text":"/e 　　　　　加速度：動く　｜　　　｜　　┃動く　｜　　　｜　　"},{"name":"サンダー本当","icon":"mhthunder","text":"/p ーーーーーーーーーーーーーーーーーーーーーー\n/p サンダー直線：踏まない　〇"},{"name":"サンダー嘘","icon":"mhthundara","text":"/p ーーーーーーーーーーーーーーーーーーーーーー\n/p サンダー直線：踏む　　　？"},null,{"name":"ブリザガ本当","icon":"mblizzard","text":"/p ブリザガ扇　：踏まない　〇"},{"name":"ブリザガ嘘","icon":"mhblizzara","text":"/p ブリザガ扇　：踏む　　　？"},null],"2":[null,null,null,null,null,null,null,null,null,null,null,null,{"name":"早水雷本当","icon":"mthunder","text":"/p 雷　外｜　　　｜　　┃　　　｜　　　｜　　"},null,{"name":"加速度本当","icon":"mex","text":"/e 　　　　　加速度：止まる｜　　　｜　　┃止まる｜　　　｜　　"},{"name":"遅水雷本当","icon":"mthundara","text":"/p 　　　｜　　　｜　　┃雷　外｜　　　｜　　"},null,null,{"name":"サンダー本当","icon":"mhthunder","text":"/p ーーーーーーーーーーーーーーーーーーーーーー\n/p サンダー直線：踏まない　〇"},{"name":"サンダー嘘","icon":"mhthundara","text":"/p ーーーーーーーーーーーーーーーーーーーーーー\n/p サンダー直線：踏む　　　？"},null,{"name":"ブリザガ本当","icon":"mblizzard","text":"/p ブリザガ扇　：踏まない　〇"},{"name":"ブリザガ嘘","icon":"mhblizzara","text":"/p ブリザガ扇　：踏む　　　？"},null],"3":[null,null,null,null,null,null,null,null,null,null,null,null,null,{"name":"早水雷嘘","icon":"mthunder","text":"/p 水　外｜　　　｜　　┃　　　｜　　　｜　　"},null,null,{"name":"遅水雷嘘","icon":"mthundara","text":"/p 　　　｜　　　｜　　┃水　外｜　　　｜　　"},{"name":"加速度嘘","icon":"mq","text":"/e 　　　　　加速度：動く　｜　　　｜　　┃動く　｜　　　｜　　"},{"name":"サンダー本当","icon":"mhthunder","text":"/p ーーーーーーーーーーーーーーーーーーーーーー\n/p サンダー直線：踏まない　〇"},{"name":"サンダー嘘","icon":"mhthundara","text":"/p ーーーーーーーーーーーーーーーーーーーーーー\n/p サンダー直線：踏む　　　？"},null,{"name":"ブリザガ本当","icon":"mblizzard","text":"/p ブリザガ扇　：踏まない　〇"},{"name":"ブリザガ嘘","icon":"mhblizzara","text":"/p ブリザガ扇　：踏む　　　？"},null]};
+const MAC_SET_LABEL={'1':'ホットバー1','2':'ホットバー2','3':'ホットバー3'};
+const MAC_SET_OLD={'1':'モンク','2':'ナイト','3':'ガンブレイカー'};
+const MAC_ICONS={m1:'1',m2:'2',mex:'！',mq:'？',mfire:'炎（ほのお本当）',mfiraga:'炎の渦（ほのお嘘）',mtsunami:'青い渦（つなみ本当）',mblizzaja:'氷の結晶（つなみ嘘）',
+  mthunder:'黄色の雷（早水雷）',mthundara:'青い雷（遅水雷）',mhthunder:'紫の雷（サンダー本当）',mhthundara:'紫の雷と玉（サンダー嘘）',mblizzard:'雪の結晶（ブリザガ本当）',mhblizzara:'氷山（ブリザガ嘘）'};
+const iconSrc=k=>MAC_ICONS[k]?'icons/macro/'+k+'.png':DB[k]?'icons/'+k+'.png':'';
+const MAC_KEY='p4sim.macros.v2';
+const JOB_BAR={'モンク':1,'ナイト':2,'ガンブレイカー':3};
+const cleanSlot=v=>{if(!v||typeof v!=='object')return null;const name=String(v.name??'').slice(0,12),icon=iconSrc(v.icon)?v.icon:'';let bar=[1,2,3].includes(+v.bar)?+v.bar:0;
+  const text=String(v.text??'').slice(0,4000).split('\n').filter(l=>{const t=l.match(/^\/hotbar\s+copy\s+(\S+)\s+\d+\s+\S+\s+\d+\s*$/i);if(t){if(!bar&&JOB_BAR[t[1]])bar=JOB_BAR[t[1]];return false}return true}).join('\n');
+  if(!(name||text||icon||bar))return null;const o={name,icon,text};if(bar)o.bar=bar;
+  /* マクロごとのチャットの文字色（#rrggbb）。無ければ種類ごとの既定の色 */if(/^#[0-9a-f]{6}$/i.test(v.color||''))o.color=v.color.toLowerCase();return o};
+const cleanSlots=a=>Array.from({length:24},(_,i)=>cleanSlot(Array.isArray(a)?a[i]:null));
+const cleanSets=o=>{const r={};for(const k of Object.keys(MAC_SETS_DEF))r[k]=cleanSlots(o&&(o[k]??o[MAC_SET_OLD[k]]));return r};
+const cloneSlots=a=>a.map(x=>x?{...x}:null);
+/* パターン：マクロ一式（ホットバー1〜3）を丸ごと切り替える。「製作者用」は初期マクロで、消せない。新しいパターンは空から作る。 */
+const MAKER='maker',MAKER_NAME='製作者用',PAT_MAX=11;
+const newPatId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const emptySets=()=>{const r={};for(const k of Object.keys(MAC_SETS_DEF))r[k]=Array(24).fill(null);return r};
+/* 以前の版は保存やチャットで行末の全角スペースを消していた。製作者用で、行末の空白を除けば初期の中身と同じマスは、初期の中身（全角スペース付き）に戻す */
+const trimEnds=t=>String(t||'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n');
+function fixMakerSp(sets){const def=cleanSets(MAC_SETS_DEF);for(const k of Object.keys(def))def[k].forEach((d,i)=>{const v=sets[k][i];if(d&&v&&v.text!==d.text&&trimEnds(v.text)===trimEnds(d.text))v.text=d.text})}
+const cleanPats=a=>{const out=[],seen=new Set();
+  for(const p of Array.isArray(a)?a:[]){if(!p||typeof p!=='object')continue;const id=p.id===MAKER?MAKER:(String(p.id??'').replace(/[^\w-]/g,'').slice(0,24)||newPatId());if(seen.has(id))continue;seen.add(id);
+    const sets=cleanSets(p.sets);if(id===MAKER)fixMakerSp(sets);
+    out.push({id,name:id===MAKER?MAKER_NAME:(String(p.name??'').trim().slice(0,16)||'無題'),sets})}
+  if(!seen.has(MAKER))out.unshift({id:MAKER,name:MAKER_NAME,sets:cleanSets(MAC_SETS_DEF)});return out.slice(0,PAT_MAX)};
+/* 初めて開いたとき（保存データなし）は、空のパターン「新規」を選んだ状態にする。「製作者用」はプルダウンから選べる */
+let macPats=[{id:MAKER,name:MAKER_NAME,sets:cleanSets(MAC_SETS_DEF)},{id:'mine',name:'新規',sets:emptySets()}],macPatId='mine';
+const curPat=()=>macPats.find(p=>p.id===macPatId)||macPats[0];
+let macSets=macPats[0].sets;
+/* 空のパターン「新規」（id 'mine'）を必ず用意し、デフォルトにする。v4 より前の保存データは「新規」を選んだ状態に移す。v4 以降は最後に選んだパターンを使う */
+function loadMacData(d){if(!d||typeof d!=='object')return false;
+  if(Array.isArray(d.pats)){macPats=cleanPats(d.pats);macPatId=macPats.some(p=>p.id===d.cur)?d.cur:'mine'}
+  else if(d.sets){macPats=[{id:MAKER,name:MAKER_NAME,sets:cleanSets(d.sets)}];macPatId='mine'}else return false;
+  if(!macPats.some(p=>p.id==='mine'))macPats.splice(1,0,{id:'mine',name:'新規',sets:emptySets()});
+  if(!(d.v>=4))macPatId='mine';
+  macSets=curPat().sets;return true}
+const macData=()=>({v:4,pats:macPats,cur:macPatId});
+try{const raw=localStorage.getItem(MAC_KEY);if(raw)loadMacData(JSON.parse(raw))}catch(e){}
+let macCur=cloneSlots(macSets['1']);
+let macDoc=null,macSaveT=0,macEditing=false,macEdIdx=-1,dragFrom=-1,editSet='1';
+function macResetBars(){macCur=cloneSlots(macSets['1']);if(!macEditing)renderMacros()}
+function saveMacros(){try{localStorage.setItem(MAC_KEY,JSON.stringify(macData()))}catch(e){}
+  if(macDoc){clearTimeout(macSaveT);macSaveT=setTimeout(()=>{macDoc.set(macData()).catch(()=>{})},400)}}
+(async()=>{try{if(!window.claude?.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;const doc=db.doc('data/users/'+id+'/macros2');const snap=await doc.get();
+  if(snap.exists&&loadMacData(snap.data())){try{localStorage.setItem(MAC_KEY,JSON.stringify(macData()))}catch(e){}renderPatUi();if(!macEditing)macResetBars();else renderMacros()}
+  macDoc=doc}catch(e){}})();
+
+const slotWhere=i=>`${i<12?'左':'右'}のバー・${Math.floor(i%12/3)+1}段目・${i%3+1}番目`;
+const shownSlots=()=>macEditing?macSets[editSet]:macCur;
+function renderMacros(){hideTip?.();const box=$('bars'),list=shownSlots();box.textContent='';
+  for(let b=0;b<2;b++){const bar=document.createElement('div');bar.className='bar';bar.setAttribute('aria-label',(b?'右':'左')+'のホットバー');
+    for(let j=0;j<12;j++){const i=b*12+j,m=list[i],el=document.createElement('button');el.type='button';el.className='slot';el.dataset.i=i;
+      if(m){const src=iconSrc(m.icon);if(src){const im=document.createElement('img');im.src=src;im.alt='';if(MAC_ICONS[m.icon])im.className='mi';el.appendChild(im);el.classList.add('hasimg')}else el.classList.add('noimg');
+        const sp=document.createElement('span');sp.textContent=m.name||'（名前なし）';el.appendChild(sp);el.dataset.name=m.name||'（名前なし）';el.setAttribute('aria-label','マクロ：'+(m.name||'名前なし'))}
+      else{el.classList.add('empty');el.setAttribute('aria-label','空きマス（'+slotWhere(i)+'）')}
+      el.draggable=macEditing;bar.appendChild(el)}
+    box.appendChild(bar)}
+  $('macwrap').classList.toggle('editing',macEditing)}
+$('bars').addEventListener('click',e=>{const el=e.target.closest('.slot');if(!el)return;const i=+el.dataset.i;
+  if(macEditing){openMacEd(i);return}
+  el.blur();if(!macCur[i])return;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),180);runMacro(macCur[i])});
+/* マウスを乗せたマスのマクロ名を、マスの上にすぐ出す */
+const macTip=document.createElement('div');macTip.id='macTip';macTip.hidden=true;document.body.appendChild(macTip);
+const hideTip=()=>{macTip.hidden=true};
+$('bars').addEventListener('mouseover',e=>{const el=e.target.closest('.slot');if(!el||!el.dataset.name){hideTip();return}const r=el.getBoundingClientRect();macTip.textContent=el.dataset.name;macTip.style.left=(r.left+r.width/2)+'px';macTip.style.top=(r.top-4)+'px';macTip.hidden=false});
+$('bars').addEventListener('mouseleave',hideTip);window.addEventListener('scroll',hideTip,{passive:true});
+$('bars').addEventListener('dragstart',e=>{hideTip();const el=e.target.closest('.slot');if(!macEditing||!el)return;dragFrom=+el.dataset.i;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragFrom))}catch(_){}});
+$('bars').addEventListener('dragover',e=>{const el=e.target.closest('.slot');if(!macEditing||!el||dragFrom<0)return;e.preventDefault();document.querySelectorAll('.slot.over').forEach(x=>x!==el&&x.classList.remove('over'));el.classList.add('over')});
+$('bars').addEventListener('dragleave',e=>{const el=e.target.closest('.slot');if(el)el.classList.remove('over')});
+$('bars').addEventListener('drop',e=>{const el=e.target.closest('.slot');if(!macEditing||!el||dragFrom<0)return;e.preventDefault();const to=+el.dataset.i,a=macSets[editSet];
+  if(to!==dragFrom){[a[to],a[dragFrom]]=[a[dragFrom],a[to]];saveMacros()}dragFrom=-1;renderMacros()});
+$('bars').addEventListener('dragend',()=>{dragFrom=-1;document.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'))});
+$('macSet').innerHTML=Object.keys(MAC_SETS_DEF).map(k=>`<option value="${k}">${MAC_SET_LABEL[k]}</option>`).join('');
+$('macSet').onchange=()=>{editSet=$('macSet').value;renderMacros()};
+$('bMacEdit').onclick=()=>{macEditing=!macEditing;$('bMacEdit').textContent=macEditing?'編集を終える':'編集';$('bMacEdit').classList.toggle('on',macEditing);
+  $('bMacReset').hidden=!macEditing;$('macHelp').hidden=!macEditing;$('macSet').hidden=!macEditing;$('patBtns').hidden=!macEditing;closePatForm();resetArmed=false;delArmed=false;renderPatUi();
+  if(macEditing){editSet='1';$('macSet').value=editSet;renderMacros()}else macResetBars()};
+let resetArmed=false;
+$('bMacReset').onclick=()=>{const maker=macPatId===MAKER;
+  if(!resetArmed){resetArmed=true;$('bMacReset').textContent=maker?'もう一度押すと戻す':'もう一度押すと空にする';return}
+  resetArmed=false;const p=curPat();p.sets=maker?cleanSets(MAC_SETS_DEF):emptySets();macSets=p.sets;saveMacros();renderPatUi();renderMacros();
+  chatAdd('sys',maker?'「'+MAKER_NAME+'」のマクロを初期設定に戻しました。':'「'+p.name+'」のマクロを全部空にしました。')};
+
+/* パターンの選択・新規作成・名前変更・削除 */
+let delArmed=false,patMode='';
+function renderPatUi(){const sel=$('macPat');sel.textContent='';
+  for(const p of macPats){const o=document.createElement('option');o.value=p.id;o.textContent=p.name;sel.appendChild(o)}sel.value=macPatId;
+  const maker=macPatId===MAKER;$('bPatRen').disabled=maker;$('bPatDel').disabled=maker;$('bPatNew').disabled=macPats.length>=PAT_MAX;
+  $('bPatNew').title=macPats.length>=PAT_MAX?'パターンは'+(PAT_MAX-1)+'個まで作れます':'';
+  $('bPatDel').textContent=delArmed?'もう一度押すと削除':'削除';if(!resetArmed)$('bMacReset').textContent=maker?'初期設定':'全部空にする'}
+function usePat(id){macPatId=id;macSets=curPat().sets;resetArmed=false;delArmed=false;saveMacros();renderPatUi();if(macEditing)renderMacros();else macResetBars()}
+$('macPat').onchange=()=>{closePatForm();usePat($('macPat').value);$('macPat').blur()};
+function openPatForm(mode){patMode=mode;delArmed=false;renderPatUi();$('patForm').hidden=false;$('bPatOk').textContent=mode==='new'?'作成':'変更';
+  let n=macPats.length;const names=new Set(macPats.map(p=>p.name));while(names.has('パターン'+n))n++;
+  $('patName').value=mode==='new'?'パターン'+n:curPat().name;$('patName').focus();$('patName').select()}
+function closePatForm(){patMode='';$('patForm').hidden=true}
+$('bPatNew').onclick=()=>openPatForm('new');
+$('bPatRen').onclick=()=>{if(macPatId!==MAKER)openPatForm('ren')};
+$('bPatNo').onclick=closePatForm;
+$('bPatOk').onclick=()=>{const name=$('patName').value.trim().slice(0,16);if(!name){$('patName').focus();return}
+  if(patMode==='new'){if(macPats.length>=PAT_MAX)return;const id=newPatId();macPats.push({id,name,sets:emptySets()});closePatForm();usePat(id);chatAdd('sys','新しいパターン「'+name+'」を作りました。マスを押してマクロを入れてください。')}
+  else if(patMode==='ren'&&macPatId!==MAKER){curPat().name=name;closePatForm();saveMacros();renderPatUi()}};
+$('patName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bPatOk').click()}else if(e.key==='Escape'){e.preventDefault();closePatForm()}});
+$('bPatDel').onclick=()=>{if(macPatId===MAKER)return;if(!delArmed){delArmed=true;renderPatUi();return}
+  const name=curPat().name;macPats=macPats.filter(p=>p.id!==macPatId);delArmed=false;usePat(macPats.some(p=>p.id==='mine')?'mine':MAKER);chatAdd('sys','パターン「'+name+'」を削除しました。')};
+renderPatUi();
+
+/* 編集ダイアログ */
+/* アイコンは画像を並べて選ぶ（先頭の点線の枠＝アイコンなし） */
+{const grid=$('meIconGrid');const keys=['',...Object.keys(MAC_ICONS),...Object.keys(DB)];
+  for(const k of keys){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('role','radio');
+    b.setAttribute('aria-label',k?(MAC_ICONS[k]||DB[k].n):'アイコンなし');
+    if(k){const im=document.createElement('img');im.src=iconSrc(k);im.alt='';if(MAC_ICONS[k])im.className='mi';b.appendChild(im)}else b.classList.add('none');
+    grid.appendChild(b)}
+  grid.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setIconSel(b.dataset.k)})}
+function setIconSel(k){$('meIcon').value=k||'';for(const b of $('meIconGrid').children){const on=b.dataset.k===(k||'');b.classList.toggle('sel',on);b.setAttribute('aria-checked',on?'true':'false')}}
+$('mePos').innerHTML=Array.from({length:24},(_,i)=>`<option value="${i}">${slotWhere(i)}</option>`).join('');
+let macEdReturn=null;
+function openMacEd(i){macEdIdx=i;const m=macSets[editSet][i]||{name:'',icon:'',text:'',bar:0};macEdReturn=document.activeElement;
+  $('macEdWhere').textContent=curPat().name+'・'+MAC_SET_LABEL[editSet]+'：'+slotWhere(i)+'のマス'+(m.name||m.text?'':'（空き）');$('meName').value=m.name;setIconSel(m.icon);$('meText').value=m.text;$('meBar').value=String(m.bar||0);$('meColor').value=m.color||'';if($('meColor').value!==(m.color||''))$('meColor').value='';$('mePos').value=String(i);
+  $('macEd').classList.remove('hide');$('meName').focus()}
+function closeMacEd(){$('macEd').classList.add('hide');macEdIdx=-1;macEdReturn?.focus?.()}
+$('meCancel').onclick=closeMacEd;
+$('macEd').addEventListener('click',e=>{if(e.target===$('macEd'))closeMacEd()});
+$('meSave').onclick=()=>{const i=macEdIdx;if(i<0)return;const to=+$('mePos').value,a=macSets[editSet];
+  a[i]=cleanSlot({name:$('meName').value.trim(),icon:$('meIcon').value,text:$('meText').value.replace(/[ \t\r\n]+$/,''),bar:+$('meBar').value,color:$('meColor').value});
+  if(to!==i)[a[to],a[i]]=[a[i],a[to]];saveMacros();renderMacros();closeMacEd()};
+$('meClear').onclick=()=>{const i=macEdIdx;if(i<0)return;macSets[editSet][i]=null;saveMacros();renderMacros();closeMacEd()};
+
+/* チャット欄：/p はパーティ、/e・/echo はエコー、/ で始まるほかの行は何もしない、/ のない行は発言（say）。bar があれば最後に右のバーを切り替える */
+/* パーティ発言：名前の部分を半角18文字分の幅にそろえる。マクロのエコー行（/e）は全角スペースでこの幅に合わせて書かれているので、列がずれない */
+function chatAddP(who,text,color){chatAdd('p','',color);const d=$('chatlog').lastElementChild,pre=document.createElement('span');pre.className='pre';pre.textContent='(★'+who+')';d.append(pre,document.createTextNode(text))}
+function chatAdd(cls,text,color){const log=$('chatlog'),d=document.createElement('div');d.className=cls;d.textContent=text;if(color)d.style.color=color;log.appendChild(d);
+  while(log.childElementCount>300)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
+function switchBar(n){const set=macSets[String(n)];if(!set)return;if(n===1){macResetBars();return}
+  for(let k=12;k<24;k++){const v=set[k];macCur[k]=v?{...v}:null}if(!macEditing)renderMacros()}
+function runMacro(m){if(!m)return;const who=(g&&g.role)||setting.role||'あなた';
+  for(let line of m.text.split('\n')){line=line.replace(/<(se|wait)\.\d+>/g,'').replace(/[ \t\r]+$/,'');if(!line.trim())continue;
+    let mt;
+    if((mt=line.match(/^\/(?:p|party)(?:\s(.*))?$/i))){if(mt[1]!=null&&mt[1]!=='')chatAddP(who,mt[1],m.color)}
+    else if((mt=line.match(/^\/(?:e|echo)(?:\s(.*))?$/i))){if(mt[1]!=null&&mt[1]!=='')chatAdd('e',mt[1].replace(/^　{1,5}/,''),m.color)}
+    else if(line.startsWith('/'))continue;
+    else chatAdd('s',`${who}：${line}`,m.color)}
+  if(m.bar)switchBar(m.bar)}
+$('bChatClr').onclick=()=>{$('chatlog').textContent=''};
+/* 戦闘を始め直すたびに、表示中のバーを開始時（ホットバー1）の並びに戻し、チャット欄を空にする */
+/* マクロ自動打ちモード：ONのとき、真偽がわかった時点で、その真偽に合う名前のマクロを自動で押す。
+   いま選んでいるパターンのホットバー1〜3から、名前が同じマクロを探して使う（自分で中身を変えたマクロもそのまま使われる） */
+function findMacro(name){for(const k of ['1','2','3']){const m=(macSets[k]||[]).find(x=>x&&x.name===name);if(m)return m}return null}
+function autoPress(name){if(!setting.autoMac)return;const m=findMacro(name);
+  if(!m){chatAdd('auto','（自動打ち）「'+name+'」という名前のマクロが見つかりません');return}
+  runMacro(m)}
+const tv=b=>b?'本当':'嘘';
+function autoSchedule(){const E=(t,fn)=>g.ev.push({t,fn});const chN=n=>{const el=n===1?g.ch1:(g.ch1==='fire'?'water':'fire');return el==='fire'?'ほのお':'つなみ'};
+  /* 真偽の球が見えたらすぐ押す（詠唱開始の0.3秒後）。早水雷・遅水雷・加速度は、GC1とGC2の真偽がそろった時点で0.3秒おきに続けて押す */
+  E(T0.gc1[0]+0.3,()=>autoPress('GC1'+tv(gcT(1))));
+  E(T0.ch1[0]+0.3,()=>autoPress(chN(1)+tv(g.T.ch1)));
+  E(T0.gc2[0]+0.3,()=>autoPress('GC2'+tv(gcT(2))));
+  E(T0.gc2[0]+0.6,()=>autoPress('早水雷'+tv(gcT(g.fwEarly))));
+  E(T0.gc2[0]+0.9,()=>autoPress('遅水雷'+tv(gcT(3-g.fwEarly))));
+  E(T0.gc2[0]+1.2,()=>autoPress('加速度'+tv(gcT(g.me.accGC))));
+  E(T0.ch2[0]+0.3,()=>autoPress(chN(2)+tv(g.T.ch2)));
+  E(T0.thunder[0]+0.3,()=>autoPress('サンダー'+tv(g.T.cT)));
+  E(T0.bliz[0]+0.3,()=>autoPress('ブリザガ'+tv(g.T.cB)));
+  g.ev.sort((a,b)=>a.t-b.t)}
+function syncAuto(){const b=$('bMacAuto');b.textContent=setting.autoMac?'自動打ち ON':'自動打ち OFF';b.classList.toggle('on',!!setting.autoMac);b.setAttribute('aria-pressed',String(!!setting.autoMac))}
+$('bMacAuto').onclick=()=>{setting.autoMac=!setting.autoMac;save();syncAuto();cv.focus?.()};syncAuto();
+{const ng0=newGame;newGame=function(...a){const r=ng0.apply(this,a);macResetBars();$('chatlog').textContent='';autoSchedule();return r}}
+renderMacros();chatAdd('sys','マクロのボタンを押すと、ここにチャットが流れます。');
+
+}
+</script>
+</body>
+</html>
