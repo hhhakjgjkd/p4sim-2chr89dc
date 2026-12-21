@@ -800,11 +800,12 @@ const ICON_IMG={};for(const k of ['fork','comp','accel','gaze','fire','water','d
 function svgIcon(k){return `<img src="icons/${k}.png" alt="" draggable="false">`}
 /* 残り時間の表示：60秒以下は秒数、60秒を超えたら分（61〜119秒は「1m」） */
 const remTxt=(sec,unit)=>{const n=Math.max(0,Math.ceil(sec));return n>60?Math.floor(n/60)+'m':n+(unit||'')};
-function icon(d,small){const D=DB[d.key];const rem=Math.max(0,d.exp-g.t);return `<div class="${small?'one':'db'}" title="${D.n}"><div class="ic">${svgIcon(d.key)}${d.badge?`<b class="${d.badge==='遅'?'late':''}">${d.badge}</b>`:''}</div>${small?`<span class="sec">${remTxt(rem)}</span>`:`<span><em>${remTxt(rem,'s')}</em><br>${D.n}</span>`}</div>`}
+/* noBadge：早・遅の札を出さない（ガイドOFFのときの自分のデバフ欄とパーティ一覧） */
+function icon(d,small,noBadge){const D=DB[d.key];const rem=Math.max(0,d.exp-g.t);return `<div class="${small?'one':'db'}" title="${D.n}"><div class="ic">${svgIcon(d.key)}${d.badge&&!noBadge?`<b class="${d.badge==='遅'?'late':''}">${d.badge}</b>`:''}</div>${small?`<span class="sec">${remTxt(rem)}</span>`:`<span><em>${remTxt(rem,'s')}</em><br>${D.n}</span>`}</div>`}
 function panels(){
   if(!g)return;
-  $('mybar').innerHTML=g.me.db.length?dbView(g.me).map(d=>icon(d)).join(''):'<span style="color:var(--mute);align-self:center">デバフなし</span>';
-  $('party').innerHTML=ROLES.map(r=>`<div class="row"><span class="chip ${roleCls(r)} ${r===g.role?'me':''}">${r}</span><div class="dbs">${dbView(g.m[r]).reverse().map(d=>icon(d,true)).join('')}</div></div>`).join('');
+  $('mybar').innerHTML=g.me.db.length?dbView(g.me).map(d=>icon(d,false,!setting.guide)).join(''):'<span style="color:var(--mute);align-self:center">デバフなし</span>';
+  /* パーティ一覧：自分のロールを一番上に。ほかはいつもの順（MT→ST→H1→H2→D1〜D4） */$('party').innerHTML=[g.role,...ROLES.filter(r=>r!==g.role)].map(r=>`<div class="row"><span class="chip ${roleCls(r)} ${r===g.role?'me':''}">${r}</span><div class="dbs">${dbView(g.m[r]).reverse().map(d=>icon(d,true,!setting.guide)).join('')}</div></div>`).join('');
   {const nx=nextMech(g.t);$('sNext').textContent=nx?nx[1]:'終了';$('sTime').textContent=nx?(nx[0]-g.t).toFixed(1)+'s':'-'}
   const lis=$('tl').children;let cur=0;TL.forEach((x,k)=>{if(g.t>=x[0])cur=k});
   [...lis].forEach((li,k)=>{li.className=k===cur?'on':k<cur?'past':'';const b=li.querySelector('.mine');if(b){const v=setting.guide?tlMine(TL[k][1]):'';if(b.textContent!==v){b.textContent=v;b.classList.toggle('q',v==='？')}}});
