@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>絶妖星乱舞 P4 シミュレーター</title>
 <meta name="claude:search" content="FF14の絶妖星乱舞フェーズ4（ネオエクスデス・カオス）の真偽ギミックを、野良主流の処理法でイメトレする練習用シミュレーター。グランドクロスやほのお・つなみの真偽を覚え、無の氾濫、早・遅デバフの散開と頭割り、加速度爆弾、呪詛の叫声、混沌の炎と水、マジックアウトを自キャラを動かして処理する。暗い円形フィールドを上から見下ろす2D表示で、ミスすると理由と正解を表示する。">
@@ -80,13 +81,22 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 @media(max-width:1500px){.fieldbox{grid-template-columns:minmax(0,1fr)}.hud{order:0;flex-direction:row;align-items:stretch}.hud .sp{display:none}#macwrap{flex:none}.hud .chat{flex:1;height:auto;min-height:220px}}
 @media(max-width:760px){.hud{flex-direction:column}.hud .chat{height:200px}}
 /* マップは列の幅と、画面の縦（上の見出しの分を引く）の小さい方まで大きくする */
-canvas{display:block;width:min(100%,max(320px,calc(100vh - 160px)));aspect-ratio:1;margin:0 auto;touch-action:none;cursor:crosshair}
-.ctrls{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px}
+canvas{display:block;width:min(100%,max(320px,calc(100vh - 220px)));aspect-ratio:1;margin:0 auto;touch-action:none;cursor:crosshair}
+/* ミスの表示：マップのすぐ下の段。折り返さず1行（入りきらないときは文字を小さくする）。消えても段の高さは残し、マップが動かないようにする */
+#missbar{height:52px;margin:6px auto 0;display:flex;justify-content:center;align-items:flex-start;pointer-events:none}
+#missbar .m{visibility:hidden;max-width:100%;white-space:nowrap;overflow:hidden;background:#c8364d;color:#fff;font-weight:900;font-size:24px;line-height:1.35;padding:7px 22px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#missbar .m.on{visibility:visible}
+/* ボタン類：タイトルの右に横並び */
+header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px}
+/* パーティ：マップの右下に重ねる（ミス表示の段の上） */
+#partyPanel{position:absolute;right:14px;bottom:72px;z-index:3;background:rgba(20,13,28,.82);padding:8px 10px;width:max-content;max-width:300px}
+#partyPanel h2{margin-bottom:4px}
 /* 開始ボタン：フィールドの真ん中。押すまで時間は進まない */
 #bGo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;min-width:180px;padding:16px 40px;font-size:24px;font-weight:800;border-radius:14px;background:linear-gradient(90deg,#ff5d7a,#ff9a5d);box-shadow:0 6px 24px rgba(0,0,0,.55)}
 #bGo[hidden]{display:none}
 /* ターゲットマーカー：マップの左下。押すと自分のキャラクターの上に出る（もう一度押すと消える） */
-#markbox{position:absolute;left:14px;bottom:14px;z-index:3;background:rgba(20,13,28,.78);border:1px solid var(--line);border-radius:10px;padding:6px}
+#markbox{position:absolute;left:14px;bottom:72px;z-index:3;background:rgba(20,13,28,.78);border:1px solid var(--line);border-radius:10px;padding:6px}
 #markbox .mh{font-size:11px;font-weight:700;color:var(--mute);margin:0 0 4px 2px}
 #markgrid{display:grid;grid-template-columns:repeat(3,40px);gap:4px}
 #markgrid button{width:40px;height:40px;padding:2px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid transparent;display:grid;place-items:center}
@@ -227,19 +237,19 @@ label.ck input{width:20px;height:20px}
 </style>
 </head>
 <body>
-<header><div class="in">
+<header><div class="in"><div class="ttl">
 <h1>絶妖星乱舞 P4 シミュレーター</h1>
 <p>ネオエクスデス・カオスの真偽ギミックを、野良主流の処理法でイメトレするためのシミュレーターです。</p>
-</div></header>
+</div><div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bGuide" type="button">ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bReset" type="button">リセット</button></div></div></header>
 
 <main>
 <section class="stage">
   <div class="fieldbox">
     <div id="castbox" aria-live="off"></div>
-    <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas>
+    <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="missbar" role="alert"></div>
     <button id="bGo" type="button" hidden>開始</button>
     <div id="markbox"><div class="mh">マーカー</div><div id="markgrid"></div></div>
-    <div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bGuide" type="button">ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bReset" type="button">リセット</button></div></div>
+    <div class="panel" id="partyPanel"><h2>パーティ</h2><div id="party"></div></div></div>
     <div class="hud">
       <div class="sp"></div>
       <div id="macwrap"><div class="machead"><span>マクロ</span><span><select id="macSet" hidden aria-label="編集するホットバー"></select> <button id="bMacReset" type="button" hidden>初期設定</button> <button id="bMacAuto" type="button" aria-pressed="false" title="ギミックの真偽に合わせて、マクロを自動で押します">自動打ち OFF</button> <button id="bMacEdit" type="button">編集</button></span></div>
@@ -261,7 +271,6 @@ label.ck input{width:20px;height:20px}
     <div class="nextbox"><span class="nl">次の処理まで</span><b id="sNext">-</b><span id="sTime">-</span></div>
   </div>
   <div class="panel" id="tlPanel"><h2>TIMELINE</h2><p class="tlleg"><b class="tg k">覚</b>覚える　<b class="tg p">処</b>処理</p><ol id="tl"></ol></div>
-  <div class="panel"><h2>パーティ</h2><div id="party"></div></div>
 </aside>
 </main>
 
@@ -902,7 +911,9 @@ function hint(){
   /* 「記憶したもの」は出さない（memH は作るが使わない） */
   return '<div class="now">'+now+'</div><div class="hcs">'+R.join('')+'</div>';
 }
-let toastEl=null;function toast(s){if(!toastEl){toastEl=document.createElement('div');/* ミスの表示：画面の右上に大きく。折り返さず必ず1行（入りきらないときは文字を小さくする） */toastEl.style.cssText='position:fixed;right:24px;top:16px;max-width:calc(100vw - 48px);white-space:nowrap;overflow:hidden;background:#c8364d;color:#fff;font-weight:900;font-size:24px;line-height:1.35;padding:14px 22px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5);z-index:9';toastEl.setAttribute('role','alert');document.body.append(toastEl)}toastEl.textContent='ミス：'+s;toastEl.style.display='block';/* 右端はHINT欄の右端にそろえる（HINT欄が見つからないときは画面の右から24px） */{const hp=$('hintPanel'),rr=hp&&hp.offsetParent?hp.getBoundingClientRect().right:0,rt=rr>0?Math.max(8,document.documentElement.clientWidth-rr):24;toastEl.style.right=rt+'px';toastEl.style.maxWidth='calc(100vw - '+(rt+24)+'px)'}let fs=24;toastEl.style.fontSize=fs+'px';while(fs>11&&toastEl.scrollWidth>toastEl.clientWidth){fs--;toastEl.style.fontSize=fs+'px'}clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.style.display='none',2200)}
+let toastEl=null;function toast(s){const bar=$('missbar');if(!toastEl){toastEl=document.createElement('div');toastEl.className='m';bar.append(toastEl)}
+  /* 段の幅はマップの幅にそろえる */bar.style.width=cv.getBoundingClientRect().width+'px';
+  toastEl.textContent='ミス：'+s;toastEl.classList.add('on');let fs=24;toastEl.style.fontSize=fs+'px';while(fs>11&&toastEl.scrollWidth>toastEl.clientWidth){fs--;toastEl.style.fontSize=fs+'px'}clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('on'),2200)}
 
 /* ---------- result ---------- */
 /* 結果画面のミス一覧：1件ずつカードにする。上に「時刻・ギミック名」、太字で「何を間違えたか」、下に説明（正解の文は緑で強調） */
