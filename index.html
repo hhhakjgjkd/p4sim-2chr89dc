@@ -13,13 +13,16 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip}
 header{background:linear-gradient(180deg,#2b1638,#140d1c);padding:22px 16px 18px;border-bottom:1px solid var(--line)}
-header .in,main,.notes{max-width:2300px;margin:0 auto}
+header .in,main,.notes{max-width:2600px;margin:0 auto}
 h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:800}
 header p{margin:6px 0 0;color:var(--mute)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px}
 @media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
 .stage{display:flex;flex-direction:column;gap:10px}
-.fieldbox{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-columns:352px minmax(0,1fr);gap:10px}
+.fieldbox{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-columns:500px minmax(0,1fr) 348px;gap:10px}
+/* マクロ・チャット・マーカー・パーティは一回り（1.2倍）大きく表示する。右の列は幅も1.2倍、左の列はチャットを広く見せるためさらに広げてある */
+.hud,.fside{zoom:1.2;min-width:0}
+.fside{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:10px;min-width:0}
 .cvwrap{position:relative;min-width:0}
 /* 詠唱バー：フィールド枠の左上に重ねる（横長の画面ではマクロ列の上の空き、狭い画面ではフィールドの左上） */
 #castbox{position:absolute;left:20px;top:20px;width:320px;display:flex;flex-direction:column;gap:8px;pointer-events:none;z-index:3}
@@ -78,25 +81,25 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 .small{font-size:12px}
 #meClear{background:#6b4a8a}#meCancel{background:#3a2a52}
 /* 画面が狭いとき（横1500px未満）はフィールドを小さくしないよう、マクロとチャットをフィールドの下に横並びで置く */
-@media(max-width:1500px){.fieldbox{grid-template-columns:minmax(0,1fr)}.hud{order:0;flex-direction:row;align-items:stretch}.hud .sp{display:none}#macwrap{flex:none}.hud .chat{flex:1;height:auto;min-height:220px}}
+@media(max-width:1500px){.fieldbox{grid-template-columns:minmax(0,1fr)}.fside{flex-direction:row;justify-content:center;align-items:flex-end;flex-wrap:wrap}#partyPanel{width:300px}.hud{order:0;flex-direction:row;align-items:stretch}.hud .sp{display:none}#macwrap{flex:none}.hud .chat{flex:1;height:auto;min-height:220px}}
 @media(max-width:760px){.hud{flex-direction:column}.hud .chat{height:200px}}
 /* マップは列の幅と、画面の縦（上の見出しの分を引く）の小さい方まで大きくする */
-canvas{display:block;width:min(100%,max(320px,calc(100vh - 220px)));aspect-ratio:1;margin:0 auto;touch-action:none;cursor:crosshair}
-/* ミスの表示：マップのすぐ下の段。折り返さず1行（入りきらないときは文字を小さくする）。消えても段の高さは残し、マップが動かないようにする */
-#missbar{height:52px;margin:6px auto 0;display:flex;justify-content:center;align-items:flex-start;pointer-events:none}
+canvas{display:block;width:min(100%,max(320px,calc(100vh - 150px)));aspect-ratio:1;margin:0 auto;touch-action:none;cursor:crosshair}
+/* ミスの表示：マップの右上に重ねる。右端はフィールドの枠の右端にそろえる。折り返さず1行（入りきらないときは文字を小さくする） */
+#missbar{position:absolute;top:10px;right:0;display:flex;justify-content:flex-end;pointer-events:none;z-index:4}
 #missbar .m{visibility:hidden;max-width:100%;white-space:nowrap;overflow:hidden;background:#c8364d;color:#fff;font-weight:900;font-size:24px;line-height:1.35;padding:7px 22px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 #missbar .m.on{visibility:visible}
 /* ボタン類：タイトルの右に横並び */
 header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ctrls{display:flex;flex-wrap:wrap;gap:8px}
 /* パーティ：マップの右下に重ねる（ミス表示の段の上） */
-#partyPanel{position:absolute;right:14px;bottom:72px;z-index:3;background:rgba(20,13,28,.82);padding:8px 10px;width:max-content;max-width:300px}
+#partyPanel{padding:8px 10px}
 #partyPanel h2{margin-bottom:4px}
 /* 開始ボタン：フィールドの真ん中。押すまで時間は進まない */
 #bGo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;min-width:180px;padding:16px 40px;font-size:24px;font-weight:800;border-radius:14px;background:linear-gradient(90deg,#ff5d7a,#ff9a5d);box-shadow:0 6px 24px rgba(0,0,0,.55)}
 #bGo[hidden]{display:none}
 /* ターゲットマーカー：マップの左下。押すと自分のキャラクターの上に出る（もう一度押すと消える） */
-#markbox{position:absolute;left:14px;bottom:72px;z-index:3;background:rgba(20,13,28,.78);border:1px solid var(--line);border-radius:10px;padding:6px}
+#markbox{align-self:flex-start;background:rgba(20,13,28,.78);border:1px solid var(--line);border-radius:10px;padding:6px}
 #markbox .mh{font-size:11px;font-weight:700;color:var(--mute);margin:0 0 4px 2px}
 #markgrid{display:grid;grid-template-columns:repeat(3,40px);gap:4px}
 #markgrid button{width:40px;height:40px;padding:2px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid transparent;display:grid;place-items:center}
@@ -188,6 +191,8 @@ ol#tl{list-style:none;margin:0;padding:0;font-size:12px}
 #tl li.past .mine{color:var(--mute)}
 #tl li.past{opacity:.55}
 .notes{padding:0 16px 40px}
+/* 著作権表記：画面の右下に常に小さく出す（クリックの邪魔をしない） */
+#copy{position:fixed;right:10px;bottom:8px;z-index:8;font-size:12px;color:#d9cfe6;background:rgba(20,13,28,.72);padding:2px 8px;border-radius:6px;pointer-events:none}
 .notes h2{font-size:22px;margin:18px 0 8px}
 .notes p{max-width:70ch;color:var(--mute)}
 table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel);border-radius:12px;overflow:hidden}
@@ -248,7 +253,8 @@ label.ck input{width:20px;height:20px}
     <div id="castbox" aria-live="off"></div>
     <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="missbar" role="alert"></div>
     <button id="bGo" type="button" hidden>開始</button>
-    <div id="markbox"><div class="mh">マーカー</div><div id="markgrid"></div></div>
+</div>
+    <div class="fside"><div id="markbox"><div class="mh">マーカー</div><div id="markgrid"></div></div>
     <div class="panel" id="partyPanel"><h2>パーティ</h2><div id="party"></div></div></div>
     <div class="hud">
       <div class="sp"></div>
@@ -273,6 +279,7 @@ label.ck input{width:20px;height:20px}
   <div class="panel" id="tlPanel"><h2>TIMELINE</h2><p class="tlleg"><b class="tg k">覚</b>覚える　<b class="tg p">処</b>処理</p><ol id="tl"></ol></div>
 </aside>
 </main>
+<div id="copy">&copy; SQUARE ENIX</div>
 
 <section class="notes">
 <h2>真偽の早見表（野良主流）</h2>
@@ -912,7 +919,7 @@ function hint(){
   return '<div class="now">'+now+'</div><div class="hcs">'+R.join('')+'</div>';
 }
 let toastEl=null;function toast(s){const bar=$('missbar');if(!toastEl){toastEl=document.createElement('div');toastEl.className='m';bar.append(toastEl)}
-  /* 段の幅はマップの幅にそろえる */bar.style.width=cv.getBoundingClientRect().width+'px';
+  /* フィールドの枠の右端から10px内側にそろえる（マップ右の列の上の空き）。幅はマップの幅まで */{const w=cv.parentElement.getBoundingClientRect(),c=cv.getBoundingClientRect(),fb=cv.closest('.fieldbox').getBoundingClientRect();bar.style.right=(w.right-fb.right+10)+'px';bar.style.maxWidth=(c.width-20)+'px';bar.style.top=(c.top-w.top+2)+'px'}
   toastEl.textContent='ミス：'+s;toastEl.classList.add('on');let fs=24;toastEl.style.fontSize=fs+'px';while(fs>11&&toastEl.scrollWidth>toastEl.clientWidth){fs--;toastEl.style.fontSize=fs+'px'}clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('on'),2200)}
 
 /* ---------- result ---------- */
@@ -1009,7 +1016,7 @@ document.querySelectorAll("i[data-ic]").forEach(e=>e.innerHTML=svgIcon(e.dataset
 
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0;
-function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();renderCast();if(paused&&g&&g.running){ctx.save();ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,W,W);txt('一時停止中',W/2,W/2-12,28,'#fff',800);txt('Pキーか「再開」ボタンで続ける',W/2,W/2+22,13,'#ddd',700);ctx.restore()}tickMit();acc+=dt;if(acc>0.1){acc=0;panels()}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();renderCast();if(paused&&g&&g.running){ctx.save();ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);/* 一時停止中は闘技場の円の中だけを暗くする（四角い下敷きを出さない） */ctx.save();clipArena();ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,W,W);ctx.restore();txt('一時停止中',W/2,W/2-12,28,'#fff',800);txt('Pキーか「再開」ボタンで続ける',W/2,W/2+22,13,'#ddd',700);ctx.restore()}tickMit();acc+=dt;if(acc>0.1){acc=0;panels()}requestAnimationFrame(loop)}
 
 /* ---------- 軽減アイコン：押すとアイコンの上にリキャストの残り秒数を出す ----------
    並べるスキルは利用者から受け取った軽減表の画像にあるもの。アイコン画像・名前・リキャスト（秒）は公式ジョブガイド（Lv100時点）から */
