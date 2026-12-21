@@ -237,49 +237,94 @@ label.ck input{width:20px;height:20px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .btns button{flex:1}
 .rv td:first-child{color:var(--mute);white-space:nowrap}
-/* スマートフォン（横760px以下）：マップを画面の幅いっぱいにし、すぐ下に自分のデバフとマクロ、続いてチャット・HINT・軽減・マーカーとパーティ・タイムラインを1列に並べる。パソコンの見た目は変えない */
-@media(max-width:760px){
-header{padding:8px}
-header .in{gap:6px}
-h1{font-size:20px}
-header p{display:none}
-.ctrls{gap:6px}
-.ctrls button{min-height:34px;padding:4px 10px;font-size:12px}
-main{display:flex;flex-direction:column;gap:8px;padding:6px}
-.stage,.fieldbox,.botrow,aside{display:contents}
+/* スマートフォン（横画面専用）：遊ぶ画面を 960×420 の大きさで組み、画面の大きさに合わせて全体を縮めて1画面に収める（縮める割合は head の fitPhone() が html の zoom に入れる）。
+   列：左＝詠唱バー・チャット・マクロ／マップ／ボタン・マーカー／パーティ。HINT・タイムライン・早見表は下へスクロールした所。パソコンの見た目は変えない */
+@media (orientation:landscape) and (max-height:500px){
+body{display:grid;grid-template-columns:218px 412px 110px minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto;gap:6px;padding:4px;width:960px}
+main,.stage,.fieldbox,.botrow,aside{display:contents}
 .hud,.fside{zoom:1}
-#castbox{position:static;order:0;width:100%;gap:3px}
-.castrow{height:20px}
+/* 3列目：上からボタン（縦に4つ）・マーカー */
+header{grid-column:3;grid-row:1;padding:0;background:none;border:0}
+header .in{display:block;max-width:none}
+header .ttl{display:none}
+.ctrls{display:grid;grid-template-columns:1fr;gap:4px}
+.ctrls button{min-height:26px;height:26px;padding:0 2px;font-size:10.5px;white-space:nowrap;border-radius:7px}
+.fside{display:contents}
+#markbox{grid-column:3;grid-row:2;align-self:start;justify-self:center;padding:3px}
+#partyPanel h2{margin-bottom:2px}
+#markbox .mh{display:none}
+#markgrid{grid-template-columns:repeat(3,30px);gap:3px}
+#markgrid button{width:30px;height:30px;min-height:0;padding:1px;border-radius:6px}
+#markgrid button img{width:26px;height:26px}
+/* HINT とタイムライン：遊ぶ画面の下（スクロールして見る） */
+#hintPanel{grid-column:1/3;grid-row:5;align-self:start}
+#tlPanel{grid-column:3/5;grid-row:5;align-self:start}
+#hintPanel.off,#tlPanel.off{display:none}
+/* 1列目：上に詠唱バー（3段）、その下にマクロ、いちばん下にチャット（残りの高さ） */
+#castbox{grid-column:1;grid-row:1/4;align-self:start;position:relative;left:0;top:0;width:100%;gap:3px}
+.castrow{height:18px}
 .castrow b{left:6px;height:15px;line-height:15px;font-size:12px}
 .castrow i{height:5px}
-.cvwrap{order:1}
-.dbbox{order:2;padding:6px 8px}
-.hud{order:3;flex-direction:column;gap:8px}
-#hintPanel{order:4}
-#mitbar{display:none}
-.fside{order:6;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;gap:8px}
-#partyPanel{width:100%}
-#tlPanel{order:7}
-.keys{order:8}
-#hintPanel.off,#tlPanel.off{display:none}
-.hud .chat{flex:none;height:170px;min-height:0}
-.machead{flex-wrap:wrap}
-.bar{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(4,44px)}
-.slot{width:44px;height:44px}
-/* デバフと軽減：見出しを上に置き、デバフは1行に収める */
-.dbbox,.mitbar{flex-direction:column;align-items:stretch;gap:4px}
-.dbbox .mithead,.mitbar .mithead{flex-direction:row;align-items:baseline;gap:8px}
-.mybar{min-height:0;gap:4px;flex-wrap:nowrap}
-.db{width:auto;flex:1 1 0;font-size:10px}
+.hud{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;align-items:stretch;gap:4px;height:412px;min-height:0;order:0;padding-top:63px}
+.hud .sp{display:none}
+.hud .chat{order:1;flex:1 1 auto;height:auto;min-height:0;padding:4px 6px}
+#macwrap{flex:none}
+.machead,.patrow{font-size:11px;margin-bottom:3px}
+/* 「マクロ」の見出し・パターンの選択・自動打ち・編集を1行に並べる（パターンで1行使わない） */
+#macwrap{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px}
+#macwrap .machead{display:contents}
+#macwrap .machead>span:first-child{order:1}
+#macwrap .patrow{order:2;margin:0}
+#macwrap .patrow label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#macwrap .machead>span:last-child{order:3;margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px}
+#macwrap .patform{order:4;flex-basis:100%;margin:0}
+#macwrap .bars{order:5;flex-basis:100%}
+#macwrap .machelp{order:6;flex-basis:100%}
+#macPat{max-width:60px}
+.machead button,.patrow button{min-height:22px;padding:1px 4px;font-size:10px}
+#macPat,#macSet{font-size:11px;padding:1px 2px}
+.bars{gap:6px}
+.bar{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(4,30px);gap:3px;padding:4px}
+.slot{width:30px;height:30px}
+/* 2列目：マップ（412px四方） */
+.cvwrap{grid-column:2;grid-row:1/4}
+canvas{width:412px;max-width:none}
+/* 4列目：パーティ（1人1行で、スクロールせずに8人が入る大きさ） */
+#party .dbs{flex-wrap:nowrap}
+#partyPanel{grid-column:4;grid-row:1/4;width:auto;height:412px;overflow:hidden;padding:6px 8px;border-radius:10px}
+#party .row{gap:3px;padding:2px 0}
+#party .chip{width:28px;font-size:10px;padding:1px 0}
+#party .ic{width:18px;height:18px}
+#party .ic b{font-size:7px;top:-4px;right:-5px}
+#party .sec{font-size:8px;width:18px}
+#party .dbs{gap:2px}
+/* 出さないもの：自分のデバフの枠・軽減の枠・操作説明・ミスの赤い帯 */
+.dbbox,#mitbar,.keys,#missbar{display:none}
+/* 早見表：遊ぶ画面の下 */
+.notes{grid-column:1/-1;grid-row:6;padding:8px 4px 40px}
+/* 結果画面：1列にして、全体を縦にスクロールして読む */
+.card.res{overflow:auto;max-height:94vh;padding:12px}
+.resgrid{grid-template-columns:1fr;flex:none}
+.resgrid>section{overflow:visible}
+.res .mlist{grid-template-columns:1fr}
+}
+/* スマートフォンを縦に持っているときは、横画面にするよう案内する（遊んでいる途中なら一時停止する） */
+#rotateMsg{display:none}
+@media (orientation:portrait) and (max-width:540px){
+/* 案内のほかは出さない（ほかの部分が画面より広いと、案内が画面の外にはみ出す） */
+body>*:not(#rotateMsg){display:none!important}
+#rotateMsg{display:grid;position:fixed;inset:0;z-index:100;place-items:center;padding:24px;background:var(--bg);color:var(--ink);text-align:center;font-size:20px;font-weight:800;line-height:1.6}
+#rotateMsg small{display:block;margin-top:8px;font-size:13px;font-weight:400;color:var(--mute)}
 }
 /* タッチ操作の端末（スマートフォン・タブレット）：マップ左下に移動用のスティックを出す・マクロの名前を常に出す・操作説明をタッチ用にする */
-#stick{display:none;position:absolute;left:6px;bottom:6px;z-index:4;width:84px;height:84px;border-radius:50%;background:rgba(74,53,102,.45);border:2px solid rgba(154,127,208,.8);touch-action:none}
-#stick i{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(241,235,247,.85);box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none}
-#stick.on{background:rgba(74,53,102,.65)}
+.stick{display:none;position:absolute;bottom:6px;z-index:4;width:84px;height:84px;border-radius:50%;background:rgba(74,53,102,.45);border:2px solid rgba(154,127,208,.8);touch-action:none}
+.stick i{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(241,235,247,.85);box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none}
+.stick.on{background:rgba(74,53,102,.65)}
+#stickL{left:6px}#stickR{right:6px}
 .k-sp{display:none}
 button{touch-action:manipulation}
-@media(max-width:760px),(hover:none) and (pointer:coarse){
-#stick{display:block}
+@media (orientation:landscape) and (max-height:500px),(hover:none) and (pointer:coarse){
+.stick{display:block}
 .slot.hasimg span{display:block}
 .slot span{font-size:8px}
 #macTip{display:none!important}
@@ -288,6 +333,9 @@ button{touch-action:manipulation}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script>/* 横画面のスマートフォン：遊ぶ画面（960×420）が画面にちょうど収まるよう、ページ全体を縮める。本文を組む前に決めて、ページが画面より横に広がらないようにする（広がると画面の大きさを正しく測れなくなる） */
+function fitPhone(){var on=matchMedia("(orientation:landscape) and (max-height:500px)").matches,sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height),w=Math.min(innerWidth,sw),h=Math.min(innerHeight,sh);document.documentElement.style.zoom=on?String(Math.min(w/960,h/420).toFixed(4)):""}
+fitPhone();addEventListener("resize",fitPhone);</script>
 </head>
 <body>
 <header><div class="in"><div class="ttl">
@@ -300,7 +348,7 @@ button{touch-action:manipulation}
   <div class="fieldbox">
     <div id="castbox" aria-live="off"></div>
     <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="missbar" role="alert"></div>
-    <div id="stick" role="application" aria-label="移動用のスティック（倒した方向へ動く）"><i></i></div>
+    <div id="stickL" class="stick" role="application" aria-label="移動用のスティック（左）。倒した方向へ動く"><i></i></div><div id="stickR" class="stick" role="application" aria-label="移動用のスティック（右）。倒した方向へ動く"><i></i></div>
     <button id="bGo" type="button" hidden>開始</button>
 </div>
     <div class="fside"><div id="markbox"><div class="mh">マーカー</div><div id="markgrid"></div></div>
@@ -319,7 +367,7 @@ button{touch-action:manipulation}
     <div class="dbbox"><div class="mithead"><span>デバフ</span></div><div id="mybar" class="mybar" aria-label="自分のデバフ"></div></div>
     <div id="mitbar" class="mitbar"><div class="mithead"><span>軽減</span><b id="mitJob"></b><small id="mitWait">開始後に押せます</small></div><div id="mitlist"></div></div>
   </div>
-  <p class="keys"><span class="k-pc">WASD / 矢印で移動 ・ 左クリックで移動先指定 ・ 右クリックかQ/Eで向きを変える（向きは最後に動いた方向で固定）<br>Pキーかボタンで一時停止<br>左のマクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</span><span class="k-sp">マップ左下のスティックを倒した方向へ移動 ・ マップをタップした所へ移動（指を付けたまま動かすと移動先も動く）（向きは最後に動いた方向で固定）<br>一時停止は上のボタン<br>マクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</span></p>
+  <p class="keys"><span class="k-pc">WASD / 矢印で移動 ・ 左クリックで移動先指定 ・ 右クリックかQ/Eで向きを変える（向きは最後に動いた方向で固定）<br>Pキーかボタンで一時停止<br>左のマクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</span><span class="k-sp">マップ左下か右下のスティックを倒した方向へ移動 ・ マップをタップした所へ移動（指を付けたまま動かすと移動先も動く）（向きは最後に動いた方向で固定）<br>一時停止は上のボタン<br>マクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</span></p>
 </section>
 <aside>
   <div class="panel" id="hintPanel"><h2>HINT</h2><div id="hint"></div>
@@ -329,6 +377,7 @@ button{touch-action:manipulation}
 </aside>
 </main>
 <div id="copy">&copy; SQUARE ENIX</div>
+<div id="rotateMsg" role="alert"><div>スマートフォンを<br>横向きにしてください<small>スマートフォンでは横画面専用です</small></div></div>
 
 <section class="notes">
 <h2>真偽の早見表（野良主流）</h2>
@@ -388,7 +437,7 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 const TH=['MT','ST','H1','H2'],DP=['D1','D2','D3','D4'],ROLES=[...TH,...DP];
 const isTH=r=>TH.includes(r);
 const roleCls=r=>r[0]==='M'||r[0]==='S'?'t':r[0]==='H'?'h':'d';
-const SPEED=0.3,RSP=0.33,RST=0.2,RFIRE=0.22,RDONUT=0.2,RTGT=0.14,BEAMW=0.07,STRIPE=0.32;
+const SPEED=0.3,TOUCH_SPD=1.5,RSP=0.33,RST=0.2,RFIRE=0.22,RDONUT=0.2,RTGT=0.14,BEAMW=0.07,STRIPE=0.32;
 /* 秒数は「おちょくりソウル」詠唱開始を0秒とした実際のタイムライン（cactbot のログ由来タイムラインとゲームデータの詠唱時間から） */
 const T0={soul:[0,5],gc1:[10.2,18.9],ch1:[15.2,23.9],gc2:[25,33.7],ch2:[30,38.7],gc3:[39.9,48.6],gc3Db:49.6,beam:[56,60.7],beamHit:61.1,charge:[66.5,69.2],set1:69.5,thunder:[72.8,77.5],gaze1:78.5,ult:[82.8,87.5],fireExp:85.2,fireLand:90.2,set2:94.4,bliz:[90.8,95.5],gaze2:102.4,out:[102.1,108.8],outShow:109.1,outRes:113.9,waterExp:108,waterLand:113,end:116,mm:[[9.8,14.5],[24.6,29.3],[39.7,44.4]]};
 const DB={fork:{n:'フォークライトニング',s:'雷',c:'#8f5cff'},comp:{n:'水属性圧縮',s:'圧',c:'#2f9fe8'},accel:{n:'加速度爆弾',s:'加',c:'#3fae86'},gaze:{n:'呪詛の叫声',s:'呪',c:'#e8742a'},fire:{n:'混沌の炎',s:'炎',c:'#e23b3b'},water:{n:'混沌の水',s:'水',c:'#1fa5a5'},dead:{n:'死者の傷',s:'死',c:'#2f6fe8'},live:{n:'生者の傷',s:'生',c:'#a63de0'},aragan:{n:'アラガンフィールド',s:'ア',c:'#c9a516'},trans:{n:'死の超越',s:'超',c:'#6b2b99'}};
@@ -636,10 +685,10 @@ function update(dt){
   const me=g.me;let vx=0,vy=0;
   if(keys.has('a')||keys.has('arrowleft'))vx--;if(keys.has('d')||keys.has('arrowright'))vx++;
   if(keys.has('w')||keys.has('arrowup'))vy--;if(keys.has('s')||keys.has('arrowdown'))vy++;
-  if(!vx&&!vy&&stick.on){vx=stick.x;vy=stick.y}
+  let sp=SPEED;if(!vx&&!vy&&stick.on){vx=stick.x;vy=stick.y;sp=SPEED*TOUCH_SPD}
   const ox=me.x,oy=me.y;
-  if(vx||vy){g.click=null;const L=Math.hypot(vx,vy);me.x+=vx/L*SPEED*dt;me.y+=vy/L*SPEED*dt;me.face=Math.atan2(vx,-vy)*180/Math.PI}
-  else if(g.click){const v={x:g.click.x-me.x,y:g.click.y-me.y},L=len(v);if(L<0.004)g.click=null;else{const k=Math.min(1,SPEED*dt/L);me.x+=v.x*k;me.y+=v.y*k;me.face=Math.atan2(v.x,-v.y)*180/Math.PI}}
+  if(vx||vy){g.click=null;const L=Math.hypot(vx,vy);me.x+=vx/L*sp*dt;me.y+=vy/L*sp*dt;me.face=Math.atan2(vx,-vy)*180/Math.PI}
+  else if(g.click){const v={x:g.click.x-me.x,y:g.click.y-me.y},L=len(v);if(L<0.004)g.click=null;else{const k=Math.min(1,SPEED*(g.clickTouch?TOUCH_SPD:1)*dt/L);me.x+=v.x*k;me.y+=v.y*k;me.face=Math.atan2(v.x,-v.y)*180/Math.PI}}
   const R=len(me);if(R>0.95){me.x*=0.95/R;me.y*=0.95/R}
   if(Math.hypot(me.x-ox,me.y-oy)>1e-6)me.lastMove=g.t;
   g.fx=g.fx.filter(f=>f.until>g.t);
@@ -730,7 +779,7 @@ let castRows=[];
 const CAST_SLOTS=['k','e','c'];
 function renderCast(){const box=$('castbox');
   CAST_SLOTS.forEach((w,i)=>{let el=box.children[i];if(!el){el=document.createElement('div');el.className='castrow';el.append(document.createElement('b'),document.createElement('i'));box.appendChild(el)}
-    const r=castRows.filter(o=>o.w===w).pop();el.style.visibility=r?'visible':'hidden';if(!r)return;
+    const r=castRows.filter(o=>o.w===w).pop();el.style.visibility=r?'visible':'hidden';el.classList.toggle('idle',!r);if(!r)return;
     if(el.firstChild.textContent!==r.label)el.firstChild.textContent=r.label;el.lastChild.style.width=(r.p*100).toFixed(1)+'%'})}
 function draw(){castRows.length=0;
   ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);ctx.clearRect(0,0,W,W);
@@ -862,6 +911,7 @@ function panels(){
   /* パーティ一覧：自分のロールを一番上に。ほかはいつもの順（MT→ST→H1→H2→D1〜D4） */$('party').innerHTML=[g.role,...ROLES.filter(r=>r!==g.role)].map(r=>`<div class="row"><span class="chip ${roleCls(r)} ${r===g.role?'me':''}">${r}</span><div class="dbs">${dbView(g.m[r]).reverse().map(d=>icon(d,true,!setting.guide)).join('')}</div></div>`).join('');
   {const nx=nextMech(g.t);$('sNext').textContent=nx?nx[1]:'終了';$('sTime').textContent=nx?(nx[0]-g.t).toFixed(1)+'s':'-'}
   const lis=$('tl').children;let cur=0;TL.forEach((x,k)=>{if(g.t>=x[0])cur=k});
+  {const p=$('tlPanel');if(p.scrollHeight>p.clientHeight+2&&p._cur!==cur&&lis[cur]){p._cur=cur;p.scrollTop=Math.max(0,lis[cur].offsetTop-24)}}
   [...lis].forEach((li,k)=>{li.className=k===cur?'on':k<cur?'past':'';const b=li.querySelector('.mine');if(b){const v=setting.guide?tlMine(TL[k][1]):'';if(b.textContent!==v){b.textContent=v;b.classList.toggle('q',v==='？')}}});
   $('hint').innerHTML=hint();
 }
@@ -1019,20 +1069,23 @@ addEventListener('blur',()=>keys.clear());
 const toWorld=e=>{const r=cv.getBoundingClientRect();return{x:((e.clientX-r.left)/UK-CX)/S,y:((e.clientY-r.top)/UK-CY)/S}};
 cv.addEventListener('pointerdown',e=>{if(!g||!g.running||paused)return;const p=toWorld(e);
   if(e.button===2){g.me.face=Math.atan2(p.x-g.me.x,-(p.y-g.me.y))*180/Math.PI;return}
-  if(e.button===0){const L=len(p);g.click=L>0.95?mul(p,0.95/L):p}});
+  if(e.button===0){const L=len(p);g.click=L>0.95?mul(p,0.95/L):p;g.clickTouch=e.pointerType!=='mouse'}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 /* タッチ：指を付けたまま動かすと、移動先も指の位置に付いていく */
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||!e.buttons||!g||!g.running||paused)return;const p=toWorld(e),L=len(p);g.click=L>0.95?mul(p,0.95/L):p});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||!e.buttons||!g||!g.running||paused)return;const p=toWorld(e),L=len(p);g.click=L>0.95?mul(p,0.95/L):p;g.clickTouch=true});
 /* 移動用のスティック：倒した方向へ、キー移動と同じ速さで動く（向きも倒した方向になる）。離すと止まる */
-const stick={on:false,x:0,y:0,id:null};
-{const el=$('stick'),knob=el.firstElementChild,MAXR=30;
-  const upd=e=>{const r=el.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy);if(L>MAXR){dx*=MAXR/L;dy*=MAXR/L}knob.style.transform='translate('+dx+'px,'+dy+'px)';const m=Math.min(L,MAXR)/MAXR;if(m>0.25){stick.x=dx/MAXR;stick.y=dy/MAXR;stick.on=true}else{stick.x=stick.y=0;stick.on=false}};
-  const end=e=>{if(stick.id!==e.pointerId)return;stick.id=null;stick.on=false;stick.x=stick.y=0;knob.style.transform='';el.classList.remove('on')};
-  el.addEventListener('pointerdown',e=>{e.preventDefault();stick.id=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');upd(e)});
-  el.addEventListener('pointermove',e=>{if(stick.id===e.pointerId)upd(e)});
+/* stick：いま倒しているスティックの向き（左右どちらのスティックでもよい。両方なら後から触った方） */
+const stick={on:false,x:0,y:0};const sticks=[];
+function syncStick(){const st=[...sticks].reverse().find(o=>o.on);stick.on=!!st;stick.x=st?st.x:0;stick.y=st?st.y:0}
+for(const sid of ['stickL','stickR']){const el=$(sid),knob=el.firstElementChild,MAXR=30,o={on:false,x:0,y:0,id:null,t:0};sticks.push(o);
+  const reset=()=>{o.id=null;o.on=false;o.x=o.y=0;knob.style.transform='';el.classList.remove('on');syncStick()};
+  const upd=e=>{const r=el.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy);if(L>MAXR){dx*=MAXR/L;dy*=MAXR/L}knob.style.transform='translate('+dx+'px,'+dy+'px)';if(Math.min(L,MAXR)/MAXR>0.25){o.x=dx/MAXR;o.y=dy/MAXR;o.on=true}else{o.x=o.y=0;o.on=false}syncStick()};
+  const end=e=>{if(o.id===e.pointerId)reset()};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();o.id=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');sticks.push(sticks.splice(sticks.indexOf(o),1)[0]);upd(e)});
+  el.addEventListener('pointermove',e=>{if(o.id===e.pointerId)upd(e)});
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
   el.addEventListener('contextmenu',e=>e.preventDefault());
-  addEventListener('blur',()=>{stick.on=false;stick.x=stick.y=0;knob.style.transform='';stick.id=null;el.classList.remove('on')})}
+  addEventListener('blur',reset)}
 $('bGuide').onclick=()=>{setting.guide=!setting.guide;save();syncGuide()};
 $('bCharGuide').onclick=()=>{setting.charGuide=!setting.charGuide;save();syncGuide()};
 let paused=false;
@@ -1128,7 +1181,10 @@ function tickMit(){$('mitbar').classList.toggle('wait',!mitLive());const now=mit
   const used=Math.ceil(over/rc-1e-6),left=ch-used,rem=over-(used-1)*rc;if(cn)cn.textContent=left;
   if(over>0){cd.style.setProperty('--p',(rem/rc*360).toFixed(1)+'deg');cd.textContent=Math.ceil(rem);b.classList.toggle('on',left<=0);b.classList.toggle('part',left>0)}else if(cd.textContent){b.classList.remove('on','part');cd.textContent=''}}}
 renderMit();
-resize();requestAnimationFrame(loop);window.claude?.hot?.snapshot?.(()=>({setting}));
+resize();requestAnimationFrame(loop);
+/* スマートフォンを縦にしたら、遊んでいる途中なら一時停止する */
+{const mq=matchMedia('(orientation:portrait) and (max-width:540px)');const chk=()=>{if(mq.matches&&g&&g.running&&!paused)togglePause()};mq.addEventListener('change',chk)}
+window.claude?.hot?.snapshot?.(()=>({setting}));
 
 /* ===== マクロ（横3マス×縦4段のホットバー2つ）とチャット欄 =====
    左のバー＝マス0〜11、右のバー＝マス12〜23。どちらも左上から横に数える。
