@@ -82,7 +82,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 #meClear{background:#6b4a8a}#meCancel{background:#3a2a52}
 /* 画面が狭いとき（横1500px未満）はフィールドを小さくしないよう、マクロとチャットをフィールドの下に横並びで置く */
 @media(max-width:1500px){.fieldbox{grid-template-columns:minmax(0,1fr)}.fside{flex-direction:row;justify-content:center;align-items:flex-end;flex-wrap:wrap}#partyPanel{width:300px}.hud{order:0;flex-direction:row;align-items:stretch}.hud .sp{display:none}#macwrap{flex:none}.hud .chat{flex:1;height:auto;min-height:220px}}
-@media(max-width:760px){.hud{flex-direction:column}.hud .chat{height:200px}}
 /* マップは列の幅と、画面の縦（上の見出しの分を引く）の小さい方まで大きくする */
 canvas{display:block;width:min(100%,max(320px,calc(100vh - 150px)));aspect-ratio:1;margin:0 auto;touch-action:none;cursor:crosshair}
 /* ミスの表示：マップの右上に重ねる。右端はフィールドの枠の右端にそろえる。折り返さず1行（入りきらないときは文字を小さくする） */
@@ -238,6 +237,55 @@ label.ck input{width:20px;height:20px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .btns button{flex:1}
 .rv td:first-child{color:var(--mute);white-space:nowrap}
+/* スマートフォン（横760px以下）：マップを画面の幅いっぱいにし、すぐ下に自分のデバフとマクロ、続いてチャット・HINT・軽減・マーカーとパーティ・タイムラインを1列に並べる。パソコンの見た目は変えない */
+@media(max-width:760px){
+header{padding:8px}
+header .in{gap:6px}
+h1{font-size:20px}
+header p{display:none}
+.ctrls{gap:6px}
+.ctrls button{min-height:34px;padding:4px 10px;font-size:12px}
+main{display:flex;flex-direction:column;gap:8px;padding:6px}
+.stage,.fieldbox,.botrow,aside{display:contents}
+.hud,.fside{zoom:1}
+#castbox{position:static;order:0;width:100%;gap:3px}
+.castrow{height:20px}
+.castrow b{left:6px;height:15px;line-height:15px;font-size:12px}
+.castrow i{height:5px}
+.cvwrap{order:1}
+.dbbox{order:2;padding:6px 8px}
+.hud{order:3;flex-direction:column;gap:8px}
+#hintPanel{order:4}
+#mitbar{display:none}
+.fside{order:6;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;gap:8px}
+#partyPanel{width:100%}
+#tlPanel{order:7}
+.keys{order:8}
+#hintPanel.off,#tlPanel.off{display:none}
+.hud .chat{flex:none;height:170px;min-height:0}
+.machead{flex-wrap:wrap}
+.bar{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(4,44px)}
+.slot{width:44px;height:44px}
+/* デバフと軽減：見出しを上に置き、デバフは1行に収める */
+.dbbox,.mitbar{flex-direction:column;align-items:stretch;gap:4px}
+.dbbox .mithead,.mitbar .mithead{flex-direction:row;align-items:baseline;gap:8px}
+.mybar{min-height:0;gap:4px;flex-wrap:nowrap}
+.db{width:auto;flex:1 1 0;font-size:10px}
+}
+/* タッチ操作の端末（スマートフォン・タブレット）：マップ左下に移動用のスティックを出す・マクロの名前を常に出す・操作説明をタッチ用にする */
+#stick{display:none;position:absolute;left:6px;bottom:6px;z-index:4;width:84px;height:84px;border-radius:50%;background:rgba(74,53,102,.45);border:2px solid rgba(154,127,208,.8);touch-action:none}
+#stick i{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(241,235,247,.85);box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none}
+#stick.on{background:rgba(74,53,102,.65)}
+.k-sp{display:none}
+button{touch-action:manipulation}
+@media(max-width:760px),(hover:none) and (pointer:coarse){
+#stick{display:block}
+.slot.hasimg span{display:block}
+.slot span{font-size:8px}
+#macTip{display:none!important}
+.k-pc{display:none}
+.k-sp{display:inline}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -252,6 +300,7 @@ label.ck input{width:20px;height:20px}
   <div class="fieldbox">
     <div id="castbox" aria-live="off"></div>
     <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="missbar" role="alert"></div>
+    <div id="stick" role="application" aria-label="移動用のスティック（倒した方向へ動く）"><i></i></div>
     <button id="bGo" type="button" hidden>開始</button>
 </div>
     <div class="fside"><div id="markbox"><div class="mh">マーカー</div><div id="markgrid"></div></div>
@@ -270,7 +319,7 @@ label.ck input{width:20px;height:20px}
     <div class="dbbox"><div class="mithead"><span>デバフ</span></div><div id="mybar" class="mybar" aria-label="自分のデバフ"></div></div>
     <div id="mitbar" class="mitbar"><div class="mithead"><span>軽減</span><b id="mitJob"></b><small id="mitWait">開始後に押せます</small></div><div id="mitlist"></div></div>
   </div>
-  <p class="keys">WASD / 矢印で移動 ・ 左クリックで移動先指定 ・ 右クリックかQ/Eで向きを変える（向きは最後に動いた方向で固定）<br>Pキーかボタンで一時停止<br>左のマクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</p>
+  <p class="keys"><span class="k-pc">WASD / 矢印で移動 ・ 左クリックで移動先指定 ・ 右クリックかQ/Eで向きを変える（向きは最後に動いた方向で固定）<br>Pキーかボタンで一時停止<br>左のマクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</span><span class="k-sp">マップ左下のスティックを倒した方向へ移動 ・ マップをタップした所へ移動（指を付けたまま動かすと移動先も動く）（向きは最後に動いた方向で固定）<br>一時停止は上のボタン<br>マクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</span></p>
 </section>
 <aside>
   <div class="panel" id="hintPanel"><h2>HINT</h2><div id="hint"></div>
@@ -587,6 +636,7 @@ function update(dt){
   const me=g.me;let vx=0,vy=0;
   if(keys.has('a')||keys.has('arrowleft'))vx--;if(keys.has('d')||keys.has('arrowright'))vx++;
   if(keys.has('w')||keys.has('arrowup'))vy--;if(keys.has('s')||keys.has('arrowdown'))vy++;
+  if(!vx&&!vy&&stick.on){vx=stick.x;vy=stick.y}
   const ox=me.x,oy=me.y;
   if(vx||vy){g.click=null;const L=Math.hypot(vx,vy);me.x+=vx/L*SPEED*dt;me.y+=vy/L*SPEED*dt;me.face=Math.atan2(vx,-vy)*180/Math.PI}
   else if(g.click){const v={x:g.click.x-me.x,y:g.click.y-me.y},L=len(v);if(L<0.004)g.click=null;else{const k=Math.min(1,SPEED*dt/L);me.x+=v.x*k;me.y+=v.y*k;me.face=Math.atan2(v.x,-v.y)*180/Math.PI}}
@@ -600,7 +650,10 @@ function fx(type,data,dur){g.fx.push({type,...data,from:g.t,until:g.t+dur})}
 /* UK：表示物の拡大率。マップが基準（832px）より大きいときは、キャラ・アイコン・文字もマップと同じ割合で大きく描く。
    W・S・CX は拡大前の大きさ（論理座標）で持ち、描くときに UK 倍する */
 const MAP_BASE=832;let W=600,S=250,CX=300,CY=300,dpr=1,UK=1;
-function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;UK=Math.max(1,r.width/MAP_BASE);W=r.width/UK;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*dpr);S=W/2.45;CX=CY=W/2}
+/* 小さいマップ（スマートフォン）では、カオス・ネオエクスデス・キャラクターを小さく描く。SK＝本体の縮小率、SKH＝自分の頭上のデバフ表示の縮小率（文字が読めるよう控えめ） */
+let SK=1,SKH=1;
+function scl(x,y,k,fn){if(k===1)return fn();ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);fn();ctx.restore()}
+function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;UK=Math.max(1,r.width/MAP_BASE);W=r.width/UK;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*dpr);S=W/2.45;CX=CY=W/2;SK=Math.min(1,Math.max(0.65,W/520));SKH=(1+SK)/2}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 const sx=p=>CX+p.x*S,sy=p=>CY+p.y*S;
 function circ(p,r,fill,stroke,lw=2){ctx.beginPath();ctx.arc(sx(p),sy(p),Math.max(0,r*S),0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
@@ -663,11 +716,11 @@ function guideName(mode,r,t){const m=g.m[r],k=isTH(r)?'TH':'DPS';
   case'magicout':return stepTxt(outEffT(),outEffB());
   }return''}
 function txt(s,x,y,size=12,col='#fff',w=700){ctx.font=`${w} ${size}px "M PLUS 1p",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
-function miniCast(x,y,name,pr,bw,bh){let by=y-74;if(by<16)by=y+66;const bx=x-bw/2;
+function miniCast(x,y,name,pr,bw,bh){let by=y-30*SK-44;if(by<16)by=y+30*SK+36;const bx=x-bw/2;
   ctx.fillStyle='rgba(10,6,20,.78)';ctx.beginPath();ctx.roundRect(bx-2,by-2,bw+4,bh+4,4);ctx.fill();
   const gr=ctx.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'#ff8fa6');gr.addColorStop(1,'#ffc9d4');ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(bx,by,Math.max(1,bw*pr),bh,3);ctx.fill();
   txt(name,x,by-9,11,'#fff',800)}
-function boss(p,name,col,r=16,hi){const x=sx(p),y=sy(p);if(hi){const gr=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);gr.addColorStop(0,hi);gr.addColorStop(1,col);ctx.fillStyle=gr}else ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=r>20?3:2;ctx.stroke();txt(name,x,y+r+11,r>20?13:12,'#fff',800)}
+function boss(p,name,col,r=16,hi,k=1){const x=sx(p),y=sy(p);scl(x,y,k,()=>{if(hi){const gr=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);gr.addColorStop(0,hi);gr.addColorStop(1,col);ctx.fillStyle=gr}else ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=r>20?3:2;ctx.stroke();txt(name,x,y+r+11,r>20?13:12,'#fff',800)})}
 function inWin(a,b){return g.t>=a&&g.t<b}
 
 /* 無の氾濫のビームの左右に出すアイコン（青い三角＝青側、紫の玉＝紫側） */
@@ -727,8 +780,8 @@ function draw(){castRows.length=0;
   /* カオスはほのお・つなみ2回目、ネオエクスデスは無の氾濫が終わったら、1秒かけて消える */
   const fadeOut=end=>Math.max(0,Math.min(1,1-(t-end)));
   boss(C,'ケフカ','#c33a62');
-  {const a=fadeOut(T0.beam[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(exP,'ネオエクスデス','#6a2fb8',30,'#c79bff');ctx.restore()}}
-  {const a=fadeOut(T0.ch2[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(chP,'カオス','#b8860b',30,'#ffe58a');ctx.restore()}}
+  {const a=fadeOut(T0.beam[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(exP,'ネオエクスデス','#6a2fb8',30,'#c79bff',SK);ctx.restore()}}
+  {const a=fadeOut(T0.ch2[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(chP,'カオス','#b8860b',30,'#ffe58a',SK);ctx.restore()}}
   // casts & orbs
   const casts=[];
   const add1=(w,s,e,name,orbs)=>{if(inWin(s,e))casts.push({w,s,e,name,orbs})};
@@ -747,13 +800,13 @@ function draw(){castRows.length=0;
     castRows.push({w:c.w,label:`${c.w==='k'?'ケフカ':c.w==='e'?'ネオエクスデス':'カオス'}：${c.name}`,p:Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s)))});
     /* ネオエクスデスとカオスは、マップ上の本体の上にも小さい詠唱バーを出す（上に余白がないときは名前の下） */
     if(c.w!=='k'){const pr=Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s))),bw=96,bh=7;topDraw.push(()=>miniCast(x,y,c.name,pr,bw,bh))}
-    if(Array.isArray(c.orbs))c.orbs.forEach((tr,k)=>{const a=t*2.2+k*Math.PI;{const rr=c.w==='k'?30:46;orb(x+Math.cos(a)*rr,y+Math.sin(a)*rr,tr)}});
+    if(Array.isArray(c.orbs))c.orbs.forEach((tr,k)=>{const a=t*2.2+k*Math.PI;{const rr=c.w==='k'?30:46*SK,ox=x+Math.cos(a)*rr,oy=y+Math.sin(a)*rr;scl(ox,oy,c.w==='k'?1:SK,()=>orb(ox,oy,tr))}});
     if(typeof c.orbs==='string'&&/^mm\d$/.test(c.orbs)){const q=g.mm[+c.orbs[2]];topDraw.push(()=>{orbPair(x,y+UP,q.tT,'上：サンダガ');orbPair(x,y+DN,q.tB,'下：ブリザガ')})}
     if(c.orbs==='th')topDraw.push(()=>orbPair(x,y+UP,g.T.cT,'上：サンダガ'));
     if(c.orbs==='bz')topDraw.push(()=>orbPair(x,y+DN,g.T.cB,'下：ブリザガ'));
     if(c.orbs==='oo'&&t<T0.outShow)topDraw.push(()=>{orbPair(x,y+UP,g.T.oT,'上：サンダガ');orbPair(x,y+DN,g.T.oB,'下：ブリザガ')});
     /* 無の氾濫のビームマーカー：大きくし、色の光と脈打つ輪で強調。ボスやキャラに隠れないよう最上部に描く */
-    if(c.name==='無の氾濫')topDraw.push(()=>{const P=PX(),pu=0.5+0.5*Math.sin(t*7);for(const s of[1,-1]){const q=add(exP,mul(P,s*0.3));const x2=sx(q),y2=sy(q),blue=s===g.blue,im=BEAM_IMG[blue?'blue':'purple'],R=30,col=blue?'61,139,255':'190,100,255';
+    if(c.name==='無の氾濫')topDraw.push(()=>{const P=PX(),pu=0.5+0.5*Math.sin(t*7);for(const s of[1,-1]){const q=add(exP,mul(P,s*0.3));const x2=sx(q),y2=sy(q),blue=s===g.blue,im=BEAM_IMG[blue?'blue':'purple'],R=30*SK,col=blue?'61,139,255':'190,100,255';
       ctx.save();const gl=ctx.createRadialGradient(x2,y2,R*0.6,x2,y2,R*1.9);gl.addColorStop(0,'rgba('+col+',.75)');gl.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x2,y2,R*1.9,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle='rgba('+col+','+(0.95-pu*0.6)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x2,y2,R+6+pu*10,0,Math.PI*2);ctx.stroke();
       ctx.shadowColor='rgba('+col+',1)';ctx.shadowBlur=18;ctx.fillStyle='rgba(15,8,30,.85)';ctx.beginPath();ctx.arc(x2,y2,R+3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
@@ -766,25 +819,26 @@ function draw(){castRows.length=0;
   /* 自分のキャラクターはほかのキャラクターより上に重ねるため、最後に描く */
   for(const r of [...ROLES.filter(q=>q!==g.role),g.role]){const m=g.m[r],x=sx(m),y=sy(m),me=r===g.role;
     const col=roleCls(r)==='t'?'#3f7fe6':roleCls(r)==='h'?'#3cb067':'#d24848';
-    const f=vec(m.face);ctx.fillStyle=me?'#fff':'rgba(255,255,255,.8)';ctx.beginPath();ctx.moveTo(x+f.x*27,y+f.y*27);const pr=vec(m.face+90);ctx.lineTo(x+f.x*14+pr.x*9,y+f.y*14+pr.y*9);ctx.lineTo(x+f.x*14-pr.x*9,y+f.y*14-pr.y*9);ctx.closePath();ctx.fill();
+    scl(x,y,SK,()=>{const f=vec(m.face);ctx.fillStyle=me?'#fff':'rgba(255,255,255,.8)';ctx.beginPath();ctx.moveTo(x+f.x*27,y+f.y*27);const pr=vec(m.face+90);ctx.lineTo(x+f.x*14+pr.x*9,y+f.y*14+pr.y*9);ctx.lineTo(x+f.x*14-pr.x*9,y+f.y*14-pr.y*9);ctx.closePath();ctx.fill();
     ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);ctx.fill();ctx.lineWidth=me?3:1.5;ctx.strokeStyle=me?'#fff':'rgba(0,0,0,.5)';ctx.stroke();
-    txt(r,x,y,12,'#fff',800);if(me)txt('YOU',x,y+27,11,'#7fe7ff',800);
+    txt(r,x,y,12,'#fff',800);if(me)txt('YOU',x,y+27,11,'#7fe7ff',800)});
   }
   // 自分のキャラクターの上にだけデバフアイコンと残り秒数を出す（ヒントと一緒に最上レイヤーで描く）
-  const drawHead=()=>{const m=g.m[g.role],x=sx(m),y=sy(m),sz=34,gap=3,n=m.db.length,iy=y-15-15-sz,guide=setting.guide&&setting.charGuide&&g.running,LF='900 12px "M PLUS 1p",sans-serif';
+  const drawHead=()=>{const m0=g.m[g.role];scl(sx(m0),sy(m0),SKH,drawHead1)};
+    const drawHead1=()=>{const m=g.m[g.role],x=sx(m),y=sy(m),sz=34,gap=3,n=m.db.length,iy=y-30*SK/SKH-sz,guide=setting.guide&&setting.charGuide&&g.running,LF='900 12px "M PLUS 1p",sans-serif';
     /* ガイドON：アイコンごとの言葉。言葉が広いときはそのアイコンの幅を広げて、となりと重ならないようにする */
     const items=dbHead(m).map(d=>{const lb=guide?dbLabel(d):'';ctx.font=LF;const lw=lb?ctx.measureText(lb).width+8:0;return{d,lb,lw,cw:Math.max(sz,lw)}});
     const w=items.reduce((a,o)=>a+o.cw,0)+Math.max(0,n-1)*gap;let ix=x-w/2;
     for(const o of items){const d=o.d,cx=ix+o.cw/2,im=ICON_IMG[d.key];if(im&&im.complete&&im.naturalWidth){const ww=Math.min(sz,sz*im.naturalWidth/im.naturalHeight);ctx.drawImage(im,cx-ww/2,iy,ww,sz)}txt(remTxt(d.exp-t),cx,iy+sz+7,12,'#fff',800);
       if(o.lb){ctx.fillStyle='rgba(20,16,40,.85)';ctx.beginPath();ctx.roundRect(cx-o.lw/2,iy-20,o.lw,17,5);ctx.fill();txt(o.lb,cx,iy-11.5,12,'#ffe066',900)}ix+=o.cw+gap}
-    const gaze=m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5);let top=n?iy-(items.some(o=>o.lb)?22:2):y-18;if(gaze){txt('視線',x,top-8,11,'#ffb070',800);top-=16}
+    const gaze=m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5);let top=n?iy-(items.some(o=>o.lb)?22:2):y-15*SK/SKH-3;if(gaze){txt('視線',x,top-8,11,'#ffb070',800);top-=16}
     /* ガイドON：デバフに付かない指示を、デバフの言葉のさらに上に短く（下から順に積む） */
     if(guide){for(const s of overTxt().reverse()){ctx.font='900 15px "M PLUS 1p",sans-serif';const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(20,16,40,.82)';ctx.beginPath();ctx.roundRect(x-w/2,top-22,w,20,6);ctx.fill();txt(s,x,top-12,15,'#ffe066',900);top-=24}}
     /* ターゲットマーカー：いちばん上に出す */
     if(myMark){const im=MARK_IMG[myMark],sz=36;if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-sz/2,top-sz-2,sz,sz)}
   }
   // ほかのキャラの呪詛（視線）だけはキャラの上に出す
-  for(const r of ROLES){if(r===g.role)continue;const m=g.m[r];if(m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5))txt('視線',sx(m),sy(m)-24,11,'#ffb070',800)}
+  for(const r of ROLES){if(r===g.role)continue;const m=g.m[r];if(m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5))txt('視線',sx(m),sy(m)-9-15*SK,11,'#ffb070',800)}
   // ケフカの真偽の球（いちばん上のレイヤー）
   topDraw.forEach(f=>f());
   /* ヒント（処理位置の名前札と、自分の頭上のデバフ・言葉・指示）は最上レイヤー */
@@ -920,7 +974,7 @@ function hint(){
   return '<div class="now">'+now+'</div><div class="hcs">'+R.join('')+'</div>';
 }
 let toastEl=null;function toast(s){const bar=$('missbar');if(!toastEl){toastEl=document.createElement('div');toastEl.className='m';bar.append(toastEl)}
-  /* フィールドの枠の右端から10px内側にそろえる（マップ右の列の上の空き）。幅はマップの幅まで */{const w=cv.parentElement.getBoundingClientRect(),c=cv.getBoundingClientRect(),fb=cv.closest('.fieldbox').getBoundingClientRect();bar.style.right=(w.right-fb.right+10)+'px';bar.style.maxWidth=(c.width-20)+'px';bar.style.top=(c.top-w.top+2)+'px'}
+  /* フィールドの枠の右端から10px内側にそろえる（マップ右の列の上の空き）。幅はマップの幅まで */{const w=cv.parentElement.getBoundingClientRect(),c=cv.getBoundingClientRect(),fbr=cv.closest('.fieldbox').getBoundingClientRect(),fb=fbr.width?fbr:w;bar.style.right=(w.right-fb.right+10)+'px';bar.style.maxWidth=(c.width-20)+'px';bar.style.top=(c.top-w.top+2)+'px'}
   toastEl.textContent='ミス：'+s;toastEl.classList.add('on');let fs=24;toastEl.style.fontSize=fs+'px';while(fs>11&&toastEl.scrollWidth>toastEl.clientWidth){fs--;toastEl.style.fontSize=fs+'px'}clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('on'),2200)}
 
 /* ---------- result ---------- */
@@ -967,6 +1021,18 @@ cv.addEventListener('pointerdown',e=>{if(!g||!g.running||paused)return;const p=t
   if(e.button===2){g.me.face=Math.atan2(p.x-g.me.x,-(p.y-g.me.y))*180/Math.PI;return}
   if(e.button===0){const L=len(p);g.click=L>0.95?mul(p,0.95/L):p}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* タッチ：指を付けたまま動かすと、移動先も指の位置に付いていく */
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||!e.buttons||!g||!g.running||paused)return;const p=toWorld(e),L=len(p);g.click=L>0.95?mul(p,0.95/L):p});
+/* 移動用のスティック：倒した方向へ、キー移動と同じ速さで動く（向きも倒した方向になる）。離すと止まる */
+const stick={on:false,x:0,y:0,id:null};
+{const el=$('stick'),knob=el.firstElementChild,MAXR=30;
+  const upd=e=>{const r=el.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy);if(L>MAXR){dx*=MAXR/L;dy*=MAXR/L}knob.style.transform='translate('+dx+'px,'+dy+'px)';const m=Math.min(L,MAXR)/MAXR;if(m>0.25){stick.x=dx/MAXR;stick.y=dy/MAXR;stick.on=true}else{stick.x=stick.y=0;stick.on=false}};
+  const end=e=>{if(stick.id!==e.pointerId)return;stick.id=null;stick.on=false;stick.x=stick.y=0;knob.style.transform='';el.classList.remove('on')};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();stick.id=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');upd(e)});
+  el.addEventListener('pointermove',e=>{if(stick.id===e.pointerId)upd(e)});
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  addEventListener('blur',()=>{stick.on=false;stick.x=stick.y=0;knob.style.transform='';stick.id=null;el.classList.remove('on')})}
 $('bGuide').onclick=()=>{setting.guide=!setting.guide;save();syncGuide()};
 $('bCharGuide').onclick=()=>{setting.charGuide=!setting.charGuide;save();syncGuide()};
 let paused=false;
