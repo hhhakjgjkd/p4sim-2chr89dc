@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>絶妖星乱舞 P4 シミュレーター｜ケフカ・ネオエクスデス・カオス【FF14】</title>
-<meta name="description" content="FF14（FFXIV）絶妖星乱舞 フェーズ4（P4）のギミックを、野良主流の処理法で練習できるシミュレーター。ケフカのなぞなぞマジック・マジックアウト、ネオエクスデスのグランドクロス・無の氾濫、カオスのほのお・つなみの真偽を覚えて処理します。もりもりサンダガ、ひろげるブリザガ、どきどきアルテマ、混沌の炎・混沌の水、加速度爆弾、呪詛の叫声も再現。ブラウザですぐ遊べて、スマートフォン（縦画面）にも対応。Dancing Mad (Ultimate) Phase 4 simulator: Kefka, Neo Exdeath, Chaos.">
+<meta name="description" content="FF14（FFXIV）絶妖星乱舞 フェーズ4（P4）のギミックを、野良主流の処理法で練習できるシミュレーター。ケフカのなぞなぞマジック・マジックアウト、ネオエクスデスのグランドクロス・無の氾濫、カオスのほのお・つなみの真偽を覚えて処理します。もりもりサンダガ、ひろげるブリザガ、どきどきアルテマ、混沌の炎・混沌の水、加速度爆弾、呪詛の叫声も再現。全ジョブの軽減と、ヒーラーの回復も練習できます。ブラウザですぐ遊べて、スマートフォン（縦画面）にも対応。Dancing Mad (Ultimate) Phase 4 simulator: Kefka, Neo Exdeath, Chaos.">
 <link rel="canonical" href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="絶妖星乱舞 P4 シミュレーター｜ケフカ・ネオエクスデス・カオス【FF14】">
-<meta property="og:description" content="FF14（FFXIV）絶妖星乱舞 フェーズ4（P4）のギミックを、野良主流の処理法で練習できるシミュレーター。ケフカのなぞなぞマジック・マジックアウト、ネオエクスデスのグランドクロス・無の氾濫、カオスのほのお・つなみの真偽を覚えて処理します。もりもりサンダガ、ひろげるブリザガ、どきどきアルテマ、混沌の炎・混沌の水、加速度爆弾、呪詛の叫声も再現。ブラウザですぐ遊べて、スマートフォン（縦画面）にも対応。Dancing Mad (Ultimate) Phase 4 simulator: Kefka, Neo Exdeath, Chaos.">
+<meta property="og:description" content="FF14（FFXIV）絶妖星乱舞 フェーズ4（P4）のギミックを、野良主流の処理法で練習できるシミュレーター。ケフカのなぞなぞマジック・マジックアウト、ネオエクスデスのグランドクロス・無の氾濫、カオスのほのお・つなみの真偽を覚えて処理します。もりもりサンダガ、ひろげるブリザガ、どきどきアルテマ、混沌の炎・混沌の水、加速度爆弾、呪詛の叫声も再現。全ジョブの軽減と、ヒーラーの回復も練習できます。ブラウザですぐ遊べて、スマートフォン（縦画面）にも対応。Dancing Mad (Ultimate) Phase 4 simulator: Kefka, Neo Exdeath, Chaos.">
 <meta property="og:url" content="https://hhhakjgjkd.github.io/p4sim-2chr89dc/">
 <meta name="twitter:card" content="summary">
 <meta name="claude:search" content="FF14の絶妖星乱舞フェーズ4（ケフカ・ネオエクスデス・カオス）の真偽ギミックを、野良主流の処理法でイメトレする練習用シミュレーター。グランドクロスやほのお・つなみの真偽を覚え、無の氾濫、早・遅デバフの散開と頭割り、加速度爆弾、呪詛の叫声、混沌の炎と水、マジックアウトを自キャラを動かして処理する。暗い円形フィールドを上から見下ろす2D表示で、ミスすると理由と正解を表示する。">
@@ -320,7 +320,9 @@ html.layedit .cvwrap{opacity:.45}
 #lyBar[hidden]{display:none}
 #lyBar p{margin:0;font-size:12px;line-height:1.5}#lyBar p b{margin-right:8px;color:#7ff0c4}
 #lyBar button{flex:none;min-height:36px;padding:4px 14px;font-size:13px}#lyEnd{background:#2f9d63}
-/* ヒーラーモード */
+/* 軽減練習モード */
+.spb{display:none}
+.smsrc{margin:10px 0 0;font-size:11px;line-height:1.5}
 .hsw{display:grid;gap:4px;margin:0 0 12px}
 #bHealer{display:flex;justify-content:space-between;align-items:center;width:100%;background:#2a2038;border:2px solid var(--line)}
 #bHealer span{min-width:56px;padding:3px 0;border-radius:99px;background:#4a3566;font-weight:900;text-align:center}
@@ -380,6 +382,11 @@ header,aside,.notes,.botrow,.keys,.ctrls,.fside,#missbar,#copy,#wipNote,#lyBar,.
 .hud .chat{grid-column:1/3;grid-row:3;height:auto;min-height:0;margin:0 8px;padding:4px 6px}
 .chathead{display:contents}
 .chat .log{scrollbar-width:none;touch-action:pan-y}
+/* マップの下の左右のすみ（円の外）に、一時停止・リセット・自動打ちを置く */
+.spb{display:grid;gap:4px;grid-row:2;grid-column:1/3;align-self:end;z-index:3;width:60px}
+#spL{justify-self:start;margin-left:4px}#spR{justify-self:end;margin-right:4px}
+.spb button{width:60px;min-height:32px;height:32px;padding:0;font-size:11px;line-height:1.15;border-radius:6px;background:#4a3566}
+.spb .on{background:#3fa36c}#spAuto.on{background:#c98a1e}#spReset{background:#a8324a}
 /* マクロボタン：左右のホットバーを並べる（横6×縦4）。アイコンの右に名前。空きマスは出さない */
 .hud #macwrap{grid-column:1/3;grid-row:4;margin:0 6px;padding:0;border:0;background:none;min-width:0}
 .hud .bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -449,14 +456,15 @@ fitPC();addEventListener("resize",fitPC);</script>
 <body>
 <header><div class="in"><div class="ttl">
 <h1>絶妖星乱舞 P4 シミュレーター</h1>
-<p>ケフカ・ネオエクスデス・カオスの真偽ギミックを、野良主流の処理法でイメトレするためのシミュレーターです。</p>
+<p>ケフカ・ネオエクスデス・カオスの真偽ギミックを、野良主流の処理で練習できます。</p>
 </div></div></header>
 
 <main>
 <section class="stage">
   <div class="fieldbox">
     <div id="castbox" aria-live="off"></div>
-    <div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bReset" type="button">リセット</button><button id="bGuide" type="button">全体ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bLayout" type="button" title="部品の場所と、軽減・パーティの並びを変えます">HUD配置を変える</button></div>
+    <div id="spL" class="spb"><button id="spPause" type="button">一時停止</button><button id="spReset" type="button">リセット</button></div><div id="spR" class="spb"><button id="spAuto" type="button">自動打ち<br>ON</button></div>
+    <div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bReset" type="button">リセット</button><button id="bGuide" type="button">全体ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bLayout" type="button" title="画面の配置や並び順を変える">HUD配置を変える</button></div>
     <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="missbar" role="alert"></div>
     <button id="bGo" type="button" hidden>開始</button>
 </div>
@@ -464,11 +472,11 @@ fitPC();addEventListener("resize",fitPC);</script>
     <div class="panel" id="partyPanel"><h2>パーティ</h2><div id="party"></div></div></div>
     <div class="hud">
       <div class="sp"></div>
-      <div id="macwrap"><div class="machead"><span>マクロ</span><span><select id="macSet" hidden aria-label="編集するホットバー"></select> <button id="bMacReset" type="button" hidden>初期設定</button> <button id="bMacAuto" type="button" aria-pressed="false" title="ギミックの真偽に合わせて、マクロを自動で押します">自動打ち OFF</button> <button id="bMacEdit" type="button">編集</button></span></div>
+      <div id="macwrap"><div class="machead"><span>マクロ</span><span><select id="macSet" hidden aria-label="編集するホットバー"></select> <button id="bMacReset" type="button" hidden>初期設定</button> <button id="bMacAuto" type="button" aria-pressed="false" title="真偽に合わせてマクロを自動で流す">自動打ち OFF</button> <button id="bMacEdit" type="button">編集</button></span></div>
         <div class="patrow"><label for="macPat">パターン</label><select id="macPat"></select><span id="patBtns" hidden><button id="bPatNew" type="button">新規作成</button> <button id="bPatRen" type="button">名前変更</button> <button id="bPatDel" type="button">削除</button></span></div>
         <div class="patform" id="patForm" hidden><input id="patName" maxlength="16" autocomplete="off" aria-label="パターンの名前"><button id="bPatOk" type="button">作成</button><button id="bPatNo" type="button">やめる</button></div>
         <div class="bars" id="bars"></div>
-        <p class="machelp" id="macHelp" hidden>マスを押すと中身を変えられます。マスをドラッグすると入れ替えられます。ホットバー1は開始時のバー、ホットバー2は「本当」、ホットバー3は「嘘」を押したときに右のバーへ出る中身です。</p></div>
+        <p class="machelp" id="macHelp" hidden>マスを押すと編集、ドラッグで入れ替え。右のバーは「本当」を押すとホットバー2、「嘘」を押すとホットバー3に変わります。</p></div>
       <div class="chat"><div class="chathead"><span>チャット</span><button id="bChatClr" type="button">消去</button><button id="bMenu" type="button">メニュー</button></div><div class="log" id="chatlog" role="log" aria-live="polite"></div></div>
     </div>
   </div>
@@ -478,7 +486,7 @@ fitPC();addEventListener("resize",fitPC);</script>
   </div>
 </section>
 <aside>
-  <div class="panel" id="healPanel"><h2>ヒール</h2><div id="healBox"></div></div>
+  <div class="panel" id="healPanel"><h2 id="healTtl">軽減</h2><div id="healBox"></div></div>
   <div class="panel" id="hintPanel"><h2>HINT</h2><div id="hint"></div>
     <div class="nextbox"><span class="nl">次の処理まで</span><b id="sNext">-</b><span id="sTime">-</span></div>
   </div>
@@ -486,7 +494,7 @@ fitPC();addEventListener("resize",fitPC);</script>
 </aside>
 </main>
 <div id="copy">&copy; SQUARE ENIX</div>
-<div id="rotateMsg" role="alert"><div>スマートフォンを<br>縦向きにしてください<small>スマートフォンでは縦画面専用です</small></div></div>
+<div id="rotateMsg" role="alert"><div>スマートフォンを<br>縦向きにしてください<small>縦画面専用です</small></div></div>
 
 <section class="notes">
 <h2>真偽の早見表</h2>
@@ -499,15 +507,15 @@ fitPC();addEventListener("resize",fitPC);</script>
 <tr><td><i data-ic="gaze"></i>呪詛の叫声</td><td>見ない（外を向く）</td><td>見る（中を向く）</td><td>早＝サンダガ直後 / 遅＝ブリザガの後。持ち主はケフカのタゲサ内へ</td></tr>
 <tr><td><i data-ic="fire"></i>混沌の炎（必ず早）</td><td>円範囲（タケノコ：切れたらすぐ離れる）</td><td>ドーナツ（その場で待つ）</td><td>どきどきアルテマと同時。全員中央に集合</td></tr>
 <tr><td><i data-ic="water"></i>混沌の水（必ず遅）</td><td>ドーナツ（中で待つ）</td><td>円範囲（外へ出る）</td><td>マジックアウトと同時。全員中央に集合</td></tr>
-<tr><td><i data-ic="dead"></i>死者の傷</td><td colspan="2">傷の色は<b>青</b>（青い三角の側）。グランドクロス3回目で付き、その真偽は見なくてよい</td><td rowspan="4">無の氾濫（ビーム）で、青い三角の側と紫の玉の側のどちらで受けるかを決める。傷とアラガン／超越の2つを組み合わせて見る</td></tr>
-<tr><td><i data-ic="live"></i>生者の傷</td><td colspan="2">傷の色は<b>紫</b>（紫の玉の側）。グランドクロス3回目で付き、その真偽は見なくてよい</td></tr>
-<tr><td><i data-ic="aragan"></i>アラガンフィールド</td><td>無の氾濫が真：傷と<b>逆</b>の色の側で受ける</td><td>無の氾濫が偽：傷と<b>同じ</b>色の側で受ける</td></tr>
-<tr><td><i data-ic="trans"></i>死の超越</td><td>無の氾濫が真：傷と<b>同じ</b>色の側で受ける</td><td>無の氾濫が偽：傷と<b>逆</b>の色の側で受ける</td></tr>
+<tr><td><i data-ic="dead"></i>死者の傷</td><td colspan="2">傷の色は<b>青</b>（青い三角の側）。グランドクロス3回目で付く</td><td rowspan="4">無の氾濫を青側・紫側のどちらで受けるかを、この組み合わせで決める</td></tr>
+<tr><td><i data-ic="live"></i>生者の傷</td><td colspan="2">傷の色は<b>紫</b>（紫の玉の側）。グランドクロス3回目で付く</td></tr>
+<tr><td><i data-ic="aragan"></i>アラガンフィールド</td><td>無の氾濫が真：傷と<b>逆</b>の色の側</td><td>無の氾濫が偽：傷と<b>同じ</b>色の側で受ける</td></tr>
+<tr><td><i data-ic="trans"></i>死の超越</td><td>無の氾濫が真：傷と<b>同じ</b>色の側で受ける</td><td>無の氾濫が偽：傷と<b>逆</b>の色の側</td></tr>
 <tr><td>無の氾濫</td><td>アラガン＝傷と逆の色 / 超越＝傷と同じ色</td><td>アラガン＝傷と同じ色 / 超越＝傷と逆の色</td><td>グランドクロス3回目の真偽は見なくてよい。正面の直線は即死</td></tr>
-<tr><td>なぞなぞマジック（グランドクロス1〜3回目の詠唱中）</td><td>直線・扇を踏まない</td><td>直線・扇を踏む</td><td>サンダガ（直線）とブリザガ（扇）が同時に来る。ケフカの上で回る2つの球がサンダガ、下で回る2つがブリザガの真偽。その場で処理し、覚えなくてよい</td></tr>
-<tr><td>もりもりサンダガ（直線）</td><td>直線を踏まない</td><td>直線を踏む</td><td rowspan="2">それぞれの詠唱中にケフカの球で真偽を見る。マジックチャージの後なので、マジックアウトのために覚えておく</td></tr>
+<tr><td>なぞなぞマジック（グランドクロス1〜3回目の詠唱中）</td><td>直線・扇を踏まない</td><td>直線・扇を踏む</td><td>ケフカの上の球がサンダガ（直線）、下の球がブリザガ（扇）。覚えなくてよい</td></tr>
+<tr><td>もりもりサンダガ（直線）</td><td>直線を踏まない</td><td>直線を踏む</td><td rowspan="2">詠唱中のケフカの球で真偽を見る。マジックアウトで使うので覚えておく</td></tr>
 <tr><td>ひろげるブリザガ（扇）</td><td>扇を踏まない</td><td>扇を踏む</td></tr>
-<tr><td>マジックアウト</td><td colspan="3">ケフカの上で回る2つの球がサンダガ、下で回る2つがブリザガ。サンダガ・ブリザガ詠唱時とアウト時の真偽が「同じ」なら踏まない、「違う」なら踏む</td></tr>
+<tr><td>マジックアウト</td><td colspan="3">ケフカの上の球がサンダガ、下の球がブリザガ。真偽が前の詠唱時と「同じ」なら踏まない、「違う」なら踏む</td></tr>
 </tbody></table></div>
 <p style="max-width:none;white-space:nowrap;font-size:min(15px,1.5vw)">マクロの初期設定は、Lodestone の日記 <a href="https://jp.finalfantasyxiv.com/lodestone/character/42122675/blog/5703577/" style="color:#ff9ab0">「絶妖星乱舞　P4マクロ　コンパクトにまとめました！」</a> のマクロを元にしています。</p>
 </section>
@@ -515,26 +523,28 @@ fitPC();addEventListener("resize",fitPC);</script>
 <div id="start" class="modal"><div class="card">
   <h2>絶妖星乱舞 P4 シミュレーター</h2>
   <p class="wip wipStart">スマートフォン版は～現在工事中～</p>
-  <p>ネオエクスデスのグランドクロス1〜3回目と、カオスのほのお・つなみで付くデバフの真偽を覚え、無の氾濫からケフカのマジックアウトまでを処理します。デバフと真偽は毎回ランダムです。</p>
-  <div class="hsw"><button type="button" id="bHealer" role="switch" aria-checked="false"><b>ヒーラーモード</b><span></span></button><small id="healNote"></small></div>
-  <p>操作するロールを選んでください。</p>
+  <p>ネオエクスデスのグランドクロスと、カオスのほのお・つなみの真偽を覚えて、ケフカのマジックアウトまで処理します。真偽は毎回変わります。</p>
+  <div class="hsw"><button type="button" id="bHealer" role="switch" aria-checked="false"><b>軽減練習モード</b><span></span></button><small id="healNote"></small></div>
+  <p>ロールを選ぶ</p>
   <div class="roles" id="roles"></div>
-  <p id="jobLabel">ジョブを選んでください（フィールドの下に、そのジョブの軽減が並びます）。</p>
+  <p id="jobLabel">ジョブを選ぶ</p>
   <div class="roles jobs" id="jobs"></div>
-  <label class="ck"><input type="checkbox" id="ckGuide" checked>ガイド（正解の位置とヒント）を表示する</label>
+  <label class="ck"><input type="checkbox" id="ckGuide" checked>ガイド（正解の位置とヒント）を出す</label>
   <label class="ck"><input type="checkbox" id="ckCont">ミスしても最後まで続ける</label>
   <label class="ck"><input type="checkbox" id="ckSkip">冒頭のおちょくりソウルを飛ばす</label>
   <button class="go" id="bStart" type="button">決定</button>
   <p class="wip cpy">&copy; SQUARE ENIX</p>
 </div></div>
-<div id="lyBar" hidden><p><b>HUD配置を変えています</b>部品は、枠の中の見出しや余白をつかんで動かせます。軽減のアイコンとパーティの行は、つかんで並び替えられます。</p><button id="lyReset" type="button">最初の配置に戻す</button><button id="lyEnd" type="button">終わる</button></div>
+<div id="lyBar" hidden><p><b>HUD配置を変えています</b>枠の見出しや余白をつかんで動かせます。軽減のアイコンとパーティは並び替えもできます。</p><button id="lyReset" type="button">最初の配置に戻す</button><button id="lyEnd" type="button">終わる</button></div>
 <div id="res" class="modal hide"><div class="card" id="resCard"></div></div>
 <div id="spMenu" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="spMenuT"><div class="card">
   <h2 id="spMenuT">メニュー</h2>
   <h3>マクロの設定</h3>
-  <p class="small">マスを押すと、中身・アイコン・文字の色を変えられます。「自動打ち ON」のあいだは、真偽が分かると「GC1本当」のような名前のマクロが自動で流れます。自動で流したいマクロの名前は変えないでください。</p>
+  <p class="small">マスを押すと編集できます。自動打ちは「GC1本当」などの名前でマクロを探すので、名前は変えないでください。</p>
   <div id="spMac"></div>
   <div class="btns"><button id="smRetry" type="button">最初からやり直す</button><button id="smClose" type="button">閉じる</button></div>
+  <p class="small smsrc">マクロの初期設定は、Lodestone の日記 <a href="https://jp.finalfantasyxiv.com/lodestone/character/42122675/blog/5703577/" target="_blank" rel="noopener" style="color:#ff9ab0">「絶妖星乱舞　P4マクロ　コンパクトにまとめました！」</a> のマクロを元にしています。</p>
+  <p class="small smsrc">&copy; SQUARE ENIX</p>
 </div></div>
 <div id="macEd" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="macEdT"><div class="card">
   <h2 id="macEdT">マクロの編集</h2>
@@ -542,10 +552,10 @@ fitPC();addEventListener("resize",fitPC);</script>
   <label class="fld">ボタンの名前（12文字まで）<input id="meName" maxlength="12" autocomplete="off"></label>
   <div class="fld"><span id="meIconL">アイコン</span><div class="icongrid" id="meIconGrid" role="radiogroup" aria-labelledby="meIconL"></div><input type="hidden" id="meIcon"></div>
   <label class="fld">中身<textarea id="meText" rows="9" spellcheck="false"></textarea></label>
-  <p class="small">「/p 」で始まる行はパーティチャット、「/e 」か「/echo 」で始まる行はエコー（自分にだけ見える）としてチャット欄に流れます。ほかの「/」で始まる行（/micon など）は何もしません。右のバーの切り替えは、下の「押したときに右のバーを切り替える」で決めます。</p>
-  <label class="fld">チャットの文字の色<select id="meColor"><option value="">既定（パーティは水色・エコーは白）</option><option value="#ffffff" style="color:#ffffff">白</option><option value="#ffe066" style="color:#ffe066">黄</option><option value="#ffb347" style="color:#ffb347">橙</option><option value="#ff6b6b" style="color:#ff6b6b">赤</option><option value="#ff9ecf" style="color:#ff9ecf">ピンク</option><option value="#c79bff" style="color:#c79bff">紫</option><option value="#6fa8ff" style="color:#6fa8ff">青</option><option value="#8fd8ff" style="color:#8fd8ff">水色</option><option value="#7dffa8" style="color:#7dffa8">緑</option></select></label>
-  <label class="fld">押したときに右のバーを切り替える<select id="meBar"><option value="0">切り替えない</option><option value="1">ホットバー1（左右とも開始時の並びに戻す）</option><option value="2">ホットバー2</option><option value="3">ホットバー3</option></select></label>
-  <label class="fld">置くマス（選んだマスと入れ替え）<select id="mePos"></select></label>
+  <p class="small">「/p 」はパーティチャット、「/e 」「/echo 」は自分だけに見えるエコーになります。/micon など、ほかの「/」の行は流れません。</p>
+  <label class="fld">チャットの文字の色<select id="meColor"><option value="">標準（パーティは水色・エコーは白）</option><option value="#ffffff" style="color:#ffffff">白</option><option value="#ffe066" style="color:#ffe066">黄</option><option value="#ffb347" style="color:#ffb347">橙</option><option value="#ff6b6b" style="color:#ff6b6b">赤</option><option value="#ff9ecf" style="color:#ff9ecf">ピンク</option><option value="#c79bff" style="color:#c79bff">紫</option><option value="#6fa8ff" style="color:#6fa8ff">青</option><option value="#8fd8ff" style="color:#8fd8ff">水色</option><option value="#7dffa8" style="color:#7dffa8">緑</option></select></label>
+  <label class="fld">押したときに右のバーを切り替える<select id="meBar"><option value="0">切り替えない</option><option value="1">ホットバー1（最初の並びに戻す）</option><option value="2">ホットバー2</option><option value="3">ホットバー3</option></select></label>
+  <label class="fld">場所（選んだマスと入れ替え）<select id="mePos"></select></label>
   <div class="btns"><button id="meSave" type="button">保存</button><button id="meClear" type="button">このマスを空にする</button><button id="meCancel" type="button">キャンセル</button></div>
 </div></div>
 
@@ -582,21 +592,21 @@ setting.autoMac=false;
 /* キャラガイド：自分のキャラの上に出す言葉（早炎・頭割り・サンダガ 踏む など）だけを出すか。ガイドONのときだけ効く */
 if(setting.charGuide===undefined)setting.charGuide=true;
 
-/* ===== ヒーラーモード =====
+/* ===== 軽減練習モード =====
+   全ジョブで使える。自分のジョブのスキルは自分で押し、ほかの7人の軽減と回復は決まった時刻に自動で入る。
    攻撃の時刻・ダメージ・最大HPは、公開されている軽減表（絶妖星乱舞）の値。スキルの回復力・軽減率・効果時間・リキャストは公式ジョブガイドの値。
    HPK＝回復力1あたりの回復量。装備（IL790前後）のステータスから計算した目安で、クリティカルは平均にならしてある */
 const HPK=85;
-/* 最大HP：装備サイト etro.gg の最適装備（平均IL790・食事あり・6種のロールがそろったときの補正5％込み）の値。
-   MT＝ナイト、ST＝戦士、D1・D2＝モンク、D3＝吟遊詩人、D4＝赤魔道士。ヒーラーは選んだジョブと相方のジョブの値 */
-const JOB_HP={MT:325262,ST:325419,D1:226628,D2:226628,D3:226488,D4:205237,whm:205177,sch:204455,ast:205207,sge:205177};
-const maxHp=r=>JOB_HP[r]||JOB_HP[(r===H.me.r?H.me:H.co).job];
+/* 最大HP：装備サイト etro.gg の最適装備（平均IL790・食事あり・6種のロールがそろったときの補正5％込み）の、ジョブごとの値 */
+const JOB_HP={pld:325262,war:325419,drk:325262,gnb:325133,whm:205177,sch:204455,ast:205207,sge:205177,mnk:226628,drg:227580,nin:226608,sam:226648,rpr:227641,vpr:226728,brd:226488,mch:226488,dnc:226488,blm:205237,smn:205237,rdm:205237,pct:205237};
+const maxHp=r=>{const e=H.ef[r]&&H.ef[r].find(x=>x.mh);return Math.round(JOB_HP[H.job[r]]*(1+(e?e.mh:0)))};
 /* 攻撃：[時刻, 名前, ダメージ, 種類（m＝魔法 p＝物理 u＝軽減できない）, 相手（all か ロール）, ケフカの攻撃か（リプライザル・牽制・アドルが効くか）] */
 const AA=t=>[t,'オートアタック',115000,'p','MT',1];
 const HITS=[AA(8.9),AA(16.9),[18.9,'グランドクロス1回目',300000,'m','all'],AA(20),AA(22.9),[23.9,'ほのお・つなみ1回目',230000,'m','all'],AA(30.9),AA(33.4),[33.7,'グランドクロス2回目',300000,'m','all'],AA(36.9),[38.7,'ほのお・つなみ2回目',230000,'m','all'],AA(39.9),AA(47.9),
   [48.6,'グランドクロス3回目',300000,'m','all'],[61.1,'無の氾濫',0,'beam','all'],[64.9,'デスサージ',10000,'u','all'],[69.5,'早デバフ着弾',200000,'m','all'],AA(70.9),AA(78.9),AA(81.9),[87.5,'どきどきアルテマ',200000,'m','all',1],AA(89.9),[94.4,'遅デバフ着弾',200000,'m','all'],AA(97.9),AA(100.9),AA(111.9)];
 /* HP・ダメージの表記：205000 のように、1の位までそのまま出す */
 const man=v=>String(Math.round(v));
-let H=null;/* ヒーラーモードの状態。OFFのときは null */
+let H=null;/* 軽減練習モードの状態。OFFのときは null */
 const healOn=()=>!!setting.healer&&!isSP();
 const hAll=fn=>ROLES.forEach(fn);
 /* 効果を付ける。同じ k の効果は上書き（バリアは大きい方を残す） */
@@ -670,6 +680,68 @@ sge:[
  {ic:'0a00858289',n:'エウクラシア・ディアグノシス',one:1,gcd:1,rc:2.5,d:'1人：回復力300＋回復量の180％分のバリア（30秒）',use:(c,t)=>{const h=hAmt(c,300,1);hHeal(t,h);hEf(t,{k:'gcdb',dur:30,bar:h*1.8})}},
  {ic:'31657e2f5e',n:'ハイマ',one:1,rc:120,d:'1人：回復力300相当のバリア（15秒）。割れても5回まで張りなおす。残りは切れるとき回復力150ずつ',use:(c,t)=>hEf(t,{k:'hai',dur:15,bar:hAmt(c,300),re:hAmt(c,300),st:5,end:e=>hHeal(t,hAmt(c,150*e.st))})}]
 };
+/* タンク・DPSの軽減。TK＝タンクの回復力1あたりの量（目安）。攻撃のコンボで付くもの（ブルータルシェル）は入れない */
+const TK=45,hPT=o=>hAll(r=>hEf(r,typeof o==='function'?o(r):{...o})),hFoe=(k,dur)=>{H.foe=H.foe.filter(x=>x.k!==k);H.foe.push({k,dur,until:g.t+dur})};
+const RAMP={ic:'37546679ae',n:'ランパート',rc:90,d:'自分：被ダメージ20％軽減（20秒）',use:c=>hEf(c.r,{k:'ramp',dur:20,mit:.2})};
+const REPR={ic:'6b83d93686',n:'リプライザル',rc:60,d:'敵：与ダメージ10％減少（15秒）。ケフカの攻撃に効く',use:()=>hFoe('rep',15)};
+const FEINT={ic:'84c26a86cb',n:'牽制',rc:90,d:'敵：与物理10％・与魔法5％減少（15秒）。ケフカの攻撃に効く',use:()=>hFoe('feint',15)};
+const ADDLE={ic:'b45e688d81',n:'アドル',rc:90,d:'敵：与物理5％・与魔法10％減少（15秒）。ケフカの攻撃に効く',use:()=>hFoe('addle',15)};
+/* 短い軽減：8秒の軽減と、はじめの4秒だけの追加の軽減 */
+const short=(t,k,v,bar)=>{hEf(t,{k,dur:8,mit:v});hEf(t,{k:k+'2',dur:4,mit:v});if(bar)hEf(t,{k:k+'b',dur:20,bar})};
+Object.assign(HA,{
+pld:[
+ {ic:'14b024e300',n:'ホーリーシェルトロン',rc:5,d:'自分：被ダメージ15％軽減（8秒）＋さらに15％軽減（4秒）',use:c=>short(c.r,'hs',.15)},
+ {ic:'fdb9b8347b',n:'インターベンション',one:1,oth:1,rc:10,d:'自分以外の1人：被ダメージ10％軽減（8秒）＋さらに10％軽減（4秒）。ランパートかエクストリームガード中は8秒のほうが20％',use:(c,t)=>{short(t,'itv',.1);if(hHas(c.r,'ramp')||hHas(c.r,'eg'))hEf(t,{k:'itv',dur:8,mit:.2})}},
+ RAMP,
+ {ic:'1550b2df3b',n:'エクストリームガード',rc:120,d:'自分：被ダメージ40％軽減（15秒）＋回復力1000相当のバリア',use:c=>{hEf(c.r,{k:'eg',dur:15,mit:.4});hEf(c.r,{k:'egb',dur:15,bar:1000*TK})}},
+ {ic:'249bf48c39',n:'インビンシブル',rc:420,d:'自分：ダメージ無効（10秒）',use:c=>hEf(c.r,{k:'inv',dur:10,inv:1,mit:1})},
+ {ic:'495faab613',n:'ディヴァインヴェール',rc:90,d:'PT：自分の最大HPの10％分のバリア（30秒）',use:c=>hPT({k:'veil',dur:30,bar:maxHp(c.r)*.1})},
+ {ic:'b570dfda79',n:'パッセージ・オブ・アームズ',rc:120,d:'PT：被ダメージ15％軽減（18秒）。動くと切れる',use:()=>hPT({k:'passe',dur:18,mit:.15,chan:1})},
+ REPR],
+war:[
+ {ic:'439c677f7c',n:'原初の血気',rc:25,cdk:'chi',d:'自分：被ダメージ10％軽減（8秒）＋さらに10％軽減（4秒）＋回復力400相当のバリア。原初の猛りとリキャスト共有',use:c=>short(c.r,'chi',.1,400*TK)},
+ {ic:'0a4356e369',n:'原初の猛り',one:1,oth:1,rc:25,cdk:'chi',d:'自分以外の1人：被ダメージ10％軽減（8秒）＋さらに10％軽減（4秒）＋回復力400相当のバリア。原初の血気とリキャスト共有',use:(c,t)=>short(t,'take',.1,400*TK)},
+ RAMP,
+ {ic:'a4f5302a16',n:'ダムネーション',rc:120,d:'自分：被ダメージ40％軽減（15秒）',use:c=>hEf(c.r,{k:'damn',dur:15,mit:.4})},
+ {ic:'91b5673b1d',n:'ホルムギャング',rc:240,d:'自分：HPが1より減らない（10秒）',use:c=>hEf(c.r,{k:'holm',dur:10,min1:1,mit:0})},
+ {ic:'f71e2c4651',n:'シェイクオフ',rc:90,d:'PT：最大HPの15％分のバリア（30秒）',use:()=>hPT(r=>({k:'shake',dur:30,bar:maxHp(r)*.15}))},
+ REPR],
+drk:[
+ {ic:'f82c8fbcd6',n:'ブラックナイト',one:1,rc:15,d:'1人：最大HPの25％分のバリア（7秒）',use:(c,t)=>hEf(t,{k:'tbn',dur:7,bar:maxHp(t)*.25})},
+ {ic:'5a42ca000e',n:'オブレーション',one:1,rc:60,ch:2,d:'1人：被ダメージ10％軽減（10秒）',use:(c,t)=>hEf(t,{k:'obl',dur:10,mit:.1})},
+ {ic:'adb1f756a8',n:'ダークマインド',rc:60,d:'自分：被物理10％・被魔法20％軽減（10秒）',use:c=>hEf(c.r,{k:'dmind',dur:10,mt:{m:.2,p:.1}})},
+ RAMP,
+ {ic:'093f2ddb0a',n:'シャドウヴィジル',rc:120,d:'自分：被ダメージ40％軽減（15秒）',use:c=>hEf(c.r,{k:'vigil',dur:15,mit:.4})},
+ {ic:'968fc4ccd8',n:'リビングデッド',rc:300,d:'自分：HPが1より減らない（10秒）',use:c=>hEf(c.r,{k:'ldead',dur:10,min1:1,mit:0})},
+ {ic:'1dc1a1d830',n:'ダークミッショナリー',rc:90,d:'PT：被物理5％・被魔法10％軽減（15秒）',use:()=>hPT({k:'miss',dur:15,mt:{m:.1,p:.05}})},
+ REPR],
+gnb:[
+ {ic:'493de7202c',n:'ハート・オブ・コランダム',one:1,rc:25,d:'1人：被ダメージ15％軽減（8秒）＋さらに15％軽減（4秒）',use:(c,t)=>short(t,'cor',.15)},
+ {ic:'62855107ef',n:'カモフラージュ',rc:90,d:'自分：被ダメージ10％軽減（20秒）',use:c=>hEf(c.r,{k:'camo',dur:20,mit:.1})},
+ RAMP,
+ {ic:'c6aa9ac9d9',n:'グレートネビュラ',rc:120,d:'自分：被ダメージ40％軽減・最大HP20％上昇（15秒）',use:c=>{const b=maxHp(c.r);hEf(c.r,{k:'nebu',dur:15,mit:.4,mh:.2,end:()=>{H.hp[c.r]=Math.min(H.hp[c.r],maxHp(c.r))}});H.hp[c.r]+=maxHp(c.r)-b}},
+ {ic:'58257f726f',n:'ボーライド',rc:360,d:'自分：HPが50％に下がり、ダメージ無効（10秒）',use:c=>{H.hp[c.r]=Math.min(H.hp[c.r],maxHp(c.r)*.5);hEf(c.r,{k:'bol',dur:10,inv:1,mit:1})}},
+ {ic:'04bbce4afc',n:'ハート・オブ・ライト',rc:90,d:'PT：被物理5％・被魔法10％軽減（15秒）',use:()=>hPT({k:'light',dur:15,mt:{m:.1,p:.05}})},
+ REPR],
+mnk:[FEINT,
+ {ic:'576fee5671',n:'マントラ',rc:90,d:'PT：受ける回復10％上昇（15秒）',use:()=>hPT({k:'mant',dur:15,hb:.1})},
+ {ic:'9297680db2',n:'金剛の極意',rc:120,d:'自分：被ダメージ20％軽減（10秒）',use:c=>hEf(c.r,{k:'kongo',dur:10,mit:.2})}],
+drg:[FEINT],vpr:[FEINT],
+nin:[FEINT,{ic:'cad6fe9181',n:'残影',rc:120,d:'自分：最大HPの20％分のバリア（20秒）',use:c=>hEf(c.r,{k:'zanei',dur:20,bar:maxHp(c.r)*.2})}],
+sam:[FEINT,{ic:'e19cabdcde',n:'天眼通',rc:15,d:'自分：次の1回の攻撃を10％軽減（4秒）。成功で被ダメージ10％軽減（9秒）',use:c=>hEf(c.r,{k:'tengen',dur:4,mit:.1,once:e=>hEf(c.r,{k:'tengen2',ic:e.ic,n:e.n,dur:9,mit:.1})})}],
+rpr:[FEINT,{ic:'9977fdbbf7',n:'アルケインクレスト',rc:30,d:'自分：最大HPの10％分のバリア（5秒）',use:c=>hEf(c.r,{k:'crest',dur:5,bar:maxHp(c.r)*.1})}],
+brd:[{ic:'6618d7a1a2',n:'トルバドゥール',rc:90,d:'PT：被ダメージ15％軽減（15秒）',use:()=>hPT({k:'troub',dur:15,mit:.15})},
+ {ic:'03c3c2cabc',n:'地神のミンネ',rc:120,d:'PT：受ける回復15％上昇（15秒）',use:()=>hPT({k:'minne',dur:15,hb:.15})}],
+mch:[{ic:'570cc0bbf4',n:'タクティシャン',rc:90,d:'PT：被ダメージ15％軽減（15秒）',use:()=>hPT({k:'troub',dur:15,mit:.15})},
+ {ic:'94eaa7aadf',n:'ウェポンブレイク',rc:120,d:'敵：与ダメージ10％減少（10秒）。ケフカの攻撃に効く',use:()=>hFoe('dism',10)}],
+dnc:[{ic:'f9692ff39e',n:'守りのサンバ',rc:90,d:'PT：被ダメージ15％軽減（15秒）',use:()=>hPT({k:'troub',dur:15,mit:.15})},
+ {ic:'778e3634d9',n:'インプロビゼーション・フィニッシュ',rc:120,d:'PT：最大HPの10％分のバリア（30秒）。踊りの熱情が最大のときの値',use:()=>hPT(r=>({k:'impro',dur:30,bar:maxHp(r)*.1}))}],
+blm:[ADDLE,{ic:'75ed92265d',n:'マバリア',rc:120,d:'自分：最大HPの30％分のバリア（20秒）',use:c=>hEf(c.r,{k:'manaw',dur:20,bar:maxHp(c.r)*.3})}],
+smn:[ADDLE,{ic:'a116b86110',n:'守りの光',rc:60,ch:2,d:'自分：最大HPの20％分のバリア（30秒）',use:c=>hEf(c.r,{k:'aegis',dur:30,bar:maxHp(c.r)*.2})}],
+rdm:[ADDLE,{ic:'5c95999b64',n:'バマジク',rc:120,d:'PT：被魔法10％軽減・受ける回復5％上昇（10秒）',use:()=>hPT({k:'mbar',dur:10,mit:.1,only:'m',hb:.05})}],
+pct:[ADDLE,{ic:'615ab65c73',n:'テンペラコート',rc:120,d:'自分：最大HPの20％分のバリア（10秒）',use:c=>hEf(c.r,{k:'coat',dur:10,bar:maxHp(c.r)*.2})},
+ {ic:'ed684b4308',n:'テンペラグラッサ',rc:1,need:c=>!!hHas(c.r,'coat'),d:'テンペラコートを、PT：最大HPの10％分のバリア（10秒）に変える',use:c=>{H.ef[c.r]=H.ef[c.r].filter(e=>e.k!=='coat');hPT(r=>({k:'grassa',dur:10,bar:maxHp(r)*.1}))}}]
+});
 /* 秘策：次の1回をクリティカルにする。HPKはクリティカルを平均にならしてあるので、1.6倍ではなく1.4倍にする */
 const hSec=c=>{if(c.f.sec>g.t){c.f.sec=0;return 1.4}return 1};
 function hEnd(r,k){const L=H.ef[r],i=L.findIndex(e=>e.k===k);if(i<0)return;const e=L[i];L.splice(i,1);if(e.end)e.end(e)}
@@ -684,41 +756,62 @@ ast:[[13.5,'ホロスコープ'],[14,'コンジャンクション・ヘリオス
 sge:[[14.2,'ケーラコレ'],[16.4,'エウクラシア・プログノシスII'],[19.1,'エウクラシア・プログノシスII'],[19.4,'ピュシスII'],[19.7,'イックソコレ'],[21.6,'プログノシス'],[31,'ゾーエ'],[31.4,'エウクラシア・プログノシスII'],[32.4,'ホーリズム'],[34,'プネウマ'],[36.6,'エウクラシア・プログノシスII'],[40,'プログノシス'],[46.2,'エウクラシア・プログノシスII'],[47,'パンハイマ'],[49,'プログノシス'],[51,'イックソコレ'],
  [61.3,'エウクラシア・プログノシスII'],[63.6,'ケーラコレ'],[63.8,'プログノシス'],[66.5,'エウクラシア・プログノシスII'],[70,'プログノシス'],[80,'ピュシスII'],[81.2,'イックソコレ'],[85,'エウクラシア・プログノシスII'],[86.8,'フィロソフィア'],[87.8,'エウクラシア・プログノシスII'],[90.3,'プログノシス'],[92.8,'エウクラシア・プログノシスII'],[93.8,'ケーラコレ'],[95.2,'プログノシス']]
 };
+/* タンク・DPSの使いどころ。軽減が重なりすぎないよう、ほかの人の自動の軽減（HRAID）のすき間に合わせてある */
+const F1=[12,'牽制'],F1b=[102.2,'牽制'],F2=[85.4,'牽制'],me2=(D1,D2=D1)=>({D1:[F1,...D1,F1b].sort((a,b)=>a[0]-b[0]),D2:[...D2,F2].sort((a,b)=>a[0]-b[0])});
+Object.assign(HPLAN,{
+pld:{MT:[[8.3,'エクストリームガード'],[16.5,'ディヴァインヴェール'],[29.5,'ランパート'],[36.4,'ホーリーシェルトロン'],[46,'パッセージ・オブ・アームズ'],[70.2,'ホーリーシェルトロン'],[77.5,'ホーリーシェルトロン'],[84.5,'リプライザル'],[89,'ホーリーシェルトロン'],[97.2,'ホーリーシェルトロン'],[110,'ホーリーシェルトロン']],
+ ST:[[31.5,'ディヴァインヴェール'],[39.2,'インターベンション','MT'],[70.3,'インターベンション','MT'],[81.3,'インターベンション','MT'],[86,'パッセージ・オブ・アームズ'],[100.2,'リプライザル']]},
+war:{MT:[[8.3,'ダムネーション'],[29.5,'ランパート'],[36.2,'原初の血気'],[46.5,'シェイクオフ'],[70.2,'原初の血気'],[84.5,'リプライザル'],[97.2,'原初の血気']],
+ ST:[[31.5,'シェイクオフ'],[39.2,'原初の猛り','MT'],[70.3,'原初の猛り','MT'],[97.3,'原初の猛り','MT'],[100.2,'リプライザル']]},
+drk:{MT:[[8.3,'シャドウヴィジル'],[29.5,'ランパート'],[36.2,'ブラックナイト','ME'],[46.5,'ダークミッショナリー'],[47,'ダークマインド'],[70.2,'ブラックナイト','ME'],[78,'オブレーション','ME'],[84.5,'リプライザル'],[89.2,'ブラックナイト','ME'],[97.2,'オブレーション','ME'],[110,'ブラックナイト','ME']],
+ ST:[[31.5,'ダークミッショナリー'],[39.2,'ブラックナイト','MT'],[70.3,'ブラックナイト','MT'],[78,'オブレーション','MT'],[97.3,'ブラックナイト','MT'],[100.2,'リプライザル']]},
+gnb:{MT:[[8.3,'グレートネビュラ'],[29.5,'ランパート'],[36.2,'ハート・オブ・コランダム','ME'],[46.5,'ハート・オブ・ライト'],[70.2,'ハート・オブ・コランダム','ME'],[78,'カモフラージュ'],[84.5,'リプライザル'],[97.2,'ハート・オブ・コランダム','ME']],
+ ST:[[31.5,'ハート・オブ・ライト'],[39.2,'ハート・オブ・コランダム','MT'],[70.3,'ハート・オブ・コランダム','MT'],[97.3,'ハート・オブ・コランダム','MT'],[100.2,'リプライザル']]},
+mnk:me2([[18.6,'マントラ'],[46.5,'金剛の極意']],[[33.9,'マントラ'],[46.5,'金剛の極意']]),drg:me2([]),vpr:me2([]),nin:me2([[32.5,'残影']]),
+sam:me2([[17.6,'天眼通'],[32.8,'天眼通'],[47.9,'天眼通'],[68,'天眼通'],[86.3,'天眼通']]),rpr:me2([[17.4,'アルケインクレスト'],[47.5,'アルケインクレスト'],[86,'アルケインクレスト']]),
+brd:[[32,'トルバドゥール'],[61.2,'地神のミンネ']],mch:[[32,'タクティシャン'],[86.3,'ウェポンブレイク']],dnc:[[32,'守りのサンバ'],[46.5,'インプロビゼーション・フィニッシュ']],
+blm:[[31.5,'マバリア'],[85,'アドル']],smn:[[17.5,'守りの光'],[46.5,'守りの光'],[85,'アドル']],rdm:[[17.5,'バマジク'],[85,'アドル']],pct:[[17,'テンペラコート'],[17.6,'テンペラグラッサ'],[85,'アドル']]
+});
 /* ほかの6人の軽減：決まった時刻に自動で入る。[秒, だれ, スキル名, アイコン, 効果, 相手（all・自分・敵）] */
 const HRAID=[
  [8.3,'MT','エクストリームガード','1550b2df3b',{k:'eg',dur:15,mit:.4},'MT'],[12,'D1','牽制','84c26a86cb',{k:'feint',dur:15},'foe'],[16.5,'MT','ディヴァインヴェール','495faab613',{k:'veil',dur:30,bar:32500},'all'],[17.5,'D4','バマジク','5c95999b64',{k:'mbar',dur:10,mit:.1,only:'m',hb:.05},'all'],[18.6,'D1','マントラ','576fee5671',{k:'mant',dur:15,hb:.1},'all'],
  [29.5,'MT','ランパート','37546679ae',{k:'ramp',dur:20,mit:.2},'MT'],[31.5,'ST','シェイクオフ','f71e2c4651',{k:'shake',dur:30,barp:.15},'all'],[32,'D3','トルバドゥール','6618d7a1a2',{k:'troub',dur:15,mit:.15},'all'],[33.9,'D2','マントラ','576fee5671',{k:'mant',dur:15,hb:.1},'all'],[36.4,'MT','ホーリーシェルトロン','14b024e300',{k:'hs',dur:8,mit:.15},'MT'],
  [46,'MT','パッセージ・オブ・アームズ','b570dfda79',{k:'passe',dur:5,mit:.15},'all'],[61.2,'D3','地神のミンネ','03c3c2cabc',{k:'minne',dur:15,hb:.15},'all'],[70.2,'MT','ホーリーシェルトロン','14b024e300',{k:'hs',dur:8,mit:.15},'MT'],[77.5,'MT','ホーリーシェルトロン','14b024e300',{k:'hs',dur:8,mit:.15},'MT'],
  [84.5,'MT','リプライザル','6b83d93686',{k:'rep',dur:15},'foe'],[85,'D4','アドル','b45e688d81',{k:'addle',dur:15},'foe'],[85.4,'D2','牽制','84c26a86cb',{k:'feint',dur:15},'foe'],[89,'MT','ホーリーシェルトロン','14b024e300',{k:'hs',dur:8,mit:.15},'MT'],[97.2,'MT','ホーリーシェルトロン','14b024e300',{k:'hs',dur:8,mit:.15},'MT'],[100.2,'ST','リプライザル','6b83d93686',{k:'rep',dur:15},'foe'],[110,'MT','ホーリーシェルトロン','14b024e300',{k:'hs',dur:8,mit:.15},'MT']];
-const FOE={rep:{m:.1,p:.1},addle:{m:.1,p:.05},feint:{m:.05,p:.1}};
+const FOE={rep:{m:.1,p:.1},addle:{m:.1,p:.05},dism:{m:.1,p:.1},feint:{m:.05,p:.1}};
 const hActs=c=>HA[c.job];
 /* いまの状態でのスキル（置き換わるものは置き換えたあと） */
 const hNow=(c,a)=>{const x=a.alt&&a.alt(c);return x?{...a,...x}:a};
-function hCaster(r,job){return{r,job,cd:{},gcd:0,gbU:0,gb1U:0,mul:1,f:{},cast:null,plan:HPLAN[job].map(p=>({t:p[0],n:p[1],on:p[2],done:false}))}}
-/* 相方：回復型（白・占）なら学者、バリア型（学・賢）なら白魔道士 */
-function hNew(job){const o=g.role==='H1'?'H2':'H1';
-  H={hp:{},ef:{},foe:[],pop:[],hits:HITS.filter(h=>h[0]>g.t).map(h=>[...h]),raid:HRAID.filter(x=>x[0]>g.t),me:hCaster(g.role,job),co:hCaster(o,job==='whm'||job==='ast'?'sch':'whm'),tgt:'MT',tick:g.t+3,ko:0,used:[],worst:null};
-  hAll(r=>{H.hp[r]=maxHp(r);H.ef[r]=[]})}
+function hCaster(r,job){const L=HPLAN[job]||[];return{r,job,cd:{},gcd:0,gbU:0,gb1U:0,mul:1,f:{},cast:null,plan:(Array.isArray(L)?L:L[r]||[]).map(p=>({t:p[0],n:p[1],on:p[2],done:false}))}}
+const isHeal=c=>c.r[0]==='H';
+/* ヒーラーを選んだら相方は1人：回復型（白・占）なら学者、バリア型（学・賢）なら白魔道士。ほかのロールなら白魔道士と学者の2人が自動で動く */
+function hNew(job){const r=g.role,me=hCaster(r,job),h=r[0]==='H',co=job==='whm'||job==='ast'?'sch':'whm',ai=h?[hCaster(r==='H1'?'H2':'H1',co)]:[hCaster('H1','whm'),hCaster('H2','sch')];
+  H={job:{...JOB_DEF,[r]:job},hp:{},ef:{},foe:[],pop:[],hits:HITS.filter(h=>h[0]>g.t).map(h=>[...h]),raid:HRAID.filter(x=>x[0]>g.t&&x[1]!==r),me,ai,tgt:r==='MT'&&HA[job].some(a=>a.oth)?'ST':'MT',tick:g.t+3,t0:g.t,ko:0,used:[],worst:null};
+  for(const c of ai)H.job[c.r]=c.job;
+  hAll(r=>{H.ef[r]=[];H.hp[r]=maxHp(r)})}
+/* 動くと切れる効果（パッセージ・オブ・アームズ） */
+function hMoved(){hAll(r=>{if(H.ef[r].some(e=>e.chan))H.ef[r]=H.ef[r].filter(e=>!e.chan)})}
 /* リキャスト：チャージのあるスキルは、たまりきる時刻を持つ（いつもの軽減欄と同じ数え方） */
-const hCd=(c,a)=>{const ch=a.ch||1,over=Math.max(0,(c.cd[a.n]||0)-g.t),used=Math.ceil(over/a.rc-1e-6);return{left:ch-used,rem:over-(used-1)*a.rc,over}};
-function hCan(c,a,t){const x=hNow(c,a);if(c.cast)return'cast';if(x.gcd&&c.gcd>g.t+1e-6)return'gcd';if(!x.free&&hCd(c,a).left<=0)return'cd';if(a.need&&!a.need(c,t))return'need';return''}
+const hCd=(c,a)=>{const ch=a.ch||1,over=Math.max(0,(c.cd[a.cdk||a.n]||0)-g.t),used=Math.ceil(over/a.rc-1e-6);return{left:ch-used,rem:over-(used-1)*a.rc,over}};
+function hCan(c,a,t){const x=hNow(c,a);if(c.cast)return'cast';if(x.gcd&&c.gcd>g.t+1e-6)return'gcd';if(!x.free&&hCd(c,a).left<=0)return'cd';if(a.oth&&t===c.r||a.need&&!a.need(c,t))return'need';return''}
 function hPress(c,a,t){if(hCan(c,a,t))return false;const x=hNow(c,a);if(x.gcd)c.gcd=g.t+2.5;
   if(x.cast){c.cast={a,x,t,from:g.t,until:g.t+x.cast};return true}hFire(c,a,x,t);return true}
-function hFire(c,a,x,t){if(!x.free&&!(a.gcd&&a.rc===2.5))c.cd[a.n]=Math.max(g.t,c.cd[a.n]||0)+a.rc;
+function hFire(c,a,x,t){if(!x.free&&!(a.gcd&&a.rc===2.5)){const k=a.cdk||a.n;c.cd[k]=Math.max(g.t,c.cd[k]||0)+a.rc}
   const z=x.gcd&&c.f.zoe>g.t;if(z)c.mul=1.5;x.use(c,t,x);if(z){c.mul=1;c.f.zoe=0}
   hFill(x);H.used.push({t:g.t,r:c.r,n:x.n});
-  if(c===H.me){const p=c.plan.filter(p=>!p.done&&p.n===a.n&&Math.abs(p.t-g.t)<8).sort((u,v)=>Math.abs(u.t-g.t)-Math.abs(v.t-g.t))[0];if(p)p.done=true}}
+  if(c===H.me){const p=c.plan.filter(p=>!p.done&&p.n===a.n&&Math.abs(p.t-g.t+(x.cast||0))<8).sort((u,v)=>Math.abs(u.t-g.t+(x.cast||0))-Math.abs(v.t-g.t+(x.cast||0)))[0];if(p)p.done=true}}
 /* アイコンと名前のない効果に、いま使ったスキルのものを付ける */
-function hFill(x){hAll(r=>{for(const e of H.ef[r])if(!e.ic){e.ic=x.ic;e.n=x.n}})}
-/* 軽減率（かけ算）。type：m＝魔法 p＝物理 */
-function hMit(r,type,foe){let k=1;for(const e of H.ef[r])if(e.mit&&(!e.only||e.only===type))k*=1-e.mit;if(foe)for(const e of H.foe)k*=1-FOE[e.k][type];return k}
+function hFill(x){hAll(r=>{for(const e of H.ef[r])if(!e.ic){e.ic=x.ic;e.n=x.n}});for(const e of H.foe)if(!e.ic){e.ic=x.ic;e.n=x.n}}
+/* 軽減率（かけ算）。type：m＝魔法 p＝物理。mt＝魔法と物理で軽減率が違うもの */
+const hRate=(e,type)=>e.mt?e.mt[type]||0:e.mit&&(!e.only||e.only===type)?e.mit:0;
+function hMit(r,type,foe){let k=1;for(const e of H.ef[r])k*=1-hRate(e,type);if(foe)for(const e of H.foe)k*=1-FOE[e.k][type];return k}
 const hBar=r=>H.ef[r].reduce((s,e)=>s+(e.bar||0),0);
 function hHit(h){const[t,n,dmg,type,who,foe]=h,L=who==='all'?ROLES:[who],rec=[],ko=[];
-  const act=who==='all'?H.ef[g.role]:H.ef[who],mits=[...act.filter(e=>e.mit&&(!e.only||e.only===type)),...(foe?H.foe:[])].map(e=>e.n),bars=act.filter(e=>e.bar).map(e=>e.n);
+  const act=who==='all'?H.ef[g.role]:H.ef[who],mits=[...act.filter(e=>hRate(e,type)||e.inv||e.min1),...(foe?H.foe:[])].map(e=>e.n),bars=act.filter(e=>e.bar).map(e=>e.n);
   for(const r of L){let d=dmg,b0=H.hp[r],bar0=hBar(r);
     if(type==='beam'){const m=g.m[r];if(!(m.aragan?!g.T.beam:g.T.beam))continue;d=b0-1;H.hp[r]=1}
-    else{if(type!=='u')d*=hMit(r,type,foe);let left=d;for(const e of [...H.ef[r]].sort((a,b)=>a.until-b.until)){while(e.bar>0&&left>0){const u=Math.min(e.bar,left);e.bar-=u;left-=u;if(e.bar<1&&e.re&&e.st>0){e.st--;e.bar=e.re}else break}}
-      H.ef[r]=H.ef[r].filter(e=>e.bar===undefined||e.bar>=1||e.mit||e.rg);H.hp[r]-=left}
+    else{if(type!=='u')d*=hMit(r,type,foe);if(H.ef[r].some(e=>e.inv))d=0;let left=d;for(const e of [...H.ef[r]].sort((a,b)=>a.until-b.until)){while(e.bar>0&&left>0){const u=Math.min(e.bar,left);e.bar-=u;left-=u;if(e.bar<1&&e.re&&e.st>0){e.st--;e.bar=e.re}else break}}
+      H.ef[r]=H.ef[r].filter(e=>e.bar===undefined||e.bar>=1||e.mit||e.mt||e.rg);H.hp[r]-=left;if(H.hp[r]<1&&H.ef[r].some(e=>e.min1))H.hp[r]=1;for(const e of H.ef[r].filter(e=>e.once)){H.ef[r]=H.ef[r].filter(x=>x!==e);e.once(e)}}
     const lost=b0-Math.max(0,H.hp[r]);rec.push({r,max:maxHp(r),before:b0,bar:bar0,dmg:d,after:H.hp[r]});if(lost>500)H.pop.push({r,v:lost,t:g.t});
     const mc=hHas(r,'macro');if(mc)mc.acc+=lost;
     if(H.hp[r]<1){ko.push(r)}}
@@ -732,9 +825,9 @@ function hStep(onKo){const t=g.t;
     L.forEach(q=>hEf(q,{...e,n,ic,...(e.barp?{bar:maxHp(q)*e.barp}:{})}))}
   H.foe=H.foe.filter(e=>e.until>t);
   hAll(r=>{for(const e of [...H.ef[r]])if(e.until<=t){H.ef[r]=H.ef[r].filter(x=>x!==e);if(e.end)e.end(e)}});
-  for(const c of [H.me,H.co])if(c.cast&&c.cast.until<=t){const k=c.cast;c.cast=null;hFire(c,k.a,k.x,k.t)}
+  for(const c of [H.me,...H.ai])if(c.cast&&c.cast.until<=t){const k=c.cast;c.cast=null;hFire(c,k.a,k.x,k.t)}
   if(t>=H.tick){H.tick+=3;hAll(r=>{for(const e of H.ef[r])if(e.rg)hHeal(r,e.rg)})}
-  hAi(H.co);
+  H.ai.forEach(hAi);
   while(H.hits.length&&H.hits[0][0]<=t){const o=hHit(H.hits.shift());if(o.ko.length){H.ko++;onKo(o);o.ko.forEach(r=>{H.hp[r]=maxHp(r)})}}
   H.pop=H.pop.filter(p=>t-p.t<1.2)}
 /* 相方の動き：決まった使いどころ → それがないときは減っている人を見て回復 */
@@ -770,7 +863,7 @@ function newGame(){
   E(T0.gaze2,()=>checkGaze(2));E(T0.waterExp,()=>{g.waterMarks=ROLES.map(r=>({x:g.m[r].x,y:g.m[r].y}));drop('water')});
   E(T0.waterLand,()=>checkMark('water'));E(T0.outRes,checkOut);E(T0.end,finish);
   g.ev.sort((a,b)=>a.t-b.t);
-  H=null;if(healOn()&&g.role[0]==='H')hNew(jobOf(g.role));
+  H=null;if(healOn())hNew(jobOf(g.role));
   buildTL();
 }
 const gcT=n=>g.T['gc'+n];
@@ -888,38 +981,39 @@ function gazeFace(r,n){
 function miss(title,d){
   let goal=d.goal||null,pred=d.pred||null;
   if(pred){if(!goal||!pred(goal)){const q=solve(goal||meP(),pred,0.01);if(pred(q))goal=q;else pred=null}}
-  g.misses.push({t:g.t,title,bad:d.bad,good:d.good+(goal&&!d.noPlace?'（マップの緑の「正解」：'+whereTxt(goal)+'）':''),why:d.why,goal,pred,face:d.face,act:d.act,draw:d.draw,
+  g.misses.push({t:g.t,title,bad:d.bad,good:d.good+(goal&&!d.noPlace?'（正解：'+whereTxt(goal)+'）':''),why:d.why,goal,pred,face:d.face,act:d.act,draw:d.draw,
     ps:ROLES.map(r=>({r,x:g.m[r].x,y:g.m[r].y,face:g.m[r].face}))});
   fx('miss',{x:g.me.x,y:g.me.y},1.2);
   if(!setting.cont){g.over=true;g.running=false;setTimeout(()=>showResult(),500)}
   else toast(title);
 }
-/* ヒーラーモード：HPが0になった人が出たとき */
+/* 軽減練習モード：HPが0になった人が出たとき */
 function hKo(o){
   const w=o.rec.filter(x=>o.ko.includes(x.r)),worst=w.reduce((a,b)=>a.after<b.after?a:b),low=worst.before<worst.max*.85,aa=o.who!=='all';
-  const pl=H.me.plan.filter(p=>p.t<=o.t&&p.t>o.t-(o.t<20?16:14)),name=p=>p.n+(p.on==='ME'?'（自分に）':''),miss=pl.filter(p=>!p.done).map(name),one=hActs(H.me).filter(a=>a.one).map(a=>a.n);
+  const pl=H.me.plan.filter(p=>p.t<=o.t&&p.t>o.t-(o.t<20?16:14)),name=p=>p.n+(p.on==='ME'?'（自分に）':p.on?'（'+p.on+'に）':''),miss=pl.filter(p=>!p.done).map(name),one=hActs(H.me).filter(a=>a.one).map(a=>a.n);
   const uniq=L=>[...new Set(L)];
-  miss2(o,{bad:o.n+'（'+man(o.dmg)+'）で、'+o.ko.join('・')+'のHPが0になりました。いちばん足りなかった'+worst.r+'は、あと'+man(Math.max(1,-worst.after))+'足りませんでした。'+(low?'当たる前のHPが'+man(worst.before)+'（最大'+man(worst.max)+'）まで減ったままでした。':''),
-    good:aa?worst.r+'に、当たる前に'+one.slice(0,3).join('・')+'などの1人用のスキルを使います。':(miss.length?'当たるまでに、使っていなかった'+uniq(miss).join('・')+'を入れます。':'当たる直前に軽減とバリアを重ね、その前の攻撃のあとすぐに全員のHPを戻します。'),
-    why:'当たったときに入っていた軽減は'+(o.mits.length?uniq(o.mits).join('・'):'なし')+'、バリアは'+(o.bars.length?uniq(o.bars).join('・'):'なし')+'でした。'+(aa?'':'この攻撃までのおすすめは、'+(uniq(pl.map(name)).join(' → ')||'前の攻撃からの回復')+'です。')})}
+  const use=uniq(miss).join('・'),heal=isHeal(H.me);
+  miss2(o,{bad:o.n+'（'+man(o.dmg)+'）で'+o.ko.join('・')+'が戦闘不能。'+worst.r+'はHPが'+man(Math.max(1,-worst.after))+'足りなかった。'+(low?'当たる前のHPは'+man(worst.before)+'（最大'+man(worst.max)+'）。':''),
+    good:aa&&heal?'当たる前に、'+worst.r+'へ'+one.slice(0,3).join('・')+'などを使う。':use?'当たる前に'+use+'を使う。':heal?'当たる直前に軽減とバリアを重ねる。攻撃のあとはすぐ全員を回復する。':'当たる直前に、まだ使える軽減を使う。',
+    why:'入っていた軽減：'+(o.mits.length?uniq(o.mits).join('・'):'なし')+'。バリア：'+(o.bars.length?uniq(o.bars).join('・'):'なし')+'。'+(pl.length?'おすすめ：'+uniq(pl.map(name)).join(' → ')+'。':'')})}
 const miss2=(o,d)=>miss(o.n+'：'+o.ko.join('・')+'が戦闘不能',{...d,noPlace:true,draw:{k:'hp',rec:o.rec}});
 /* 位置を言葉にする：中央／北（A）の内側・外側 */
 const whereTxt=p=>{const L=len(p);if(L<0.1)return'中央';const d=Math.atan2(p.x,-p.y)*180/Math.PI,k=Math.round(((d%360)+360)%360/45)%8;return dirName(d)+'（'+['A','2','B','3','C','4','D','1'][k]+'）の'+(L<0.45?'内側':'外側')};
 const meP=()=>({x:g.me.x,y:g.me.y});
 const moving=()=>g.t-g.me.lastMove<0.12;
 /* サンダガ・ブリザガを踏んだか・踏むべきだったかの文。avoid：踏まないのが正解か、hit：踏んでいたか、name：範囲の呼び名 */
-const stepBad=(name,avoid,hit)=>avoid===hit?(hit?name+'を踏んでいました。':name+'を踏んでいませんでした。'):'';
+const stepBad=(name,avoid,hit)=>avoid===hit?(hit?name+'を踏んだ。':name+'を踏んでいなかった。'):'';
 const stepGood=(name,avoid)=>name+(avoid?'を踏まない':'を踏む');
 const LINE='サンダガの直線',FAN='ブリザガの扇';
 function checkBeam(){
   fx('beam',{},0.9);const p=meP(),l=lat(p),m=g.me,want=beamWant(g.role),wj=want==='blue'?'青':'紫',ws=beamSide(g.role);
   const same=m.aragan?!g.T.beam:g.T.beam;
   const o={goal:target(g.role,'beam'),pred:q=>Math.abs(lat(q))>=BEAMW&&Math.sign(lat(q))===ws,draw:{k:'beam'},
-    good:`${wj}側で、正面の直線を踏まずにビームを受けます。`,
-    why:`${DB[m.wound].n}（${m.wound==='dead'?'青':'紫'}）＋${m.aragan?'アラガンフィールド':'死の超越'}で、無の氾濫は${tf(g.T.beam)}でした。この組み合わせは傷と${same?'同じ':'逆の'}色なので、${wj}側です。`};
-  if(Math.abs(l)<BEAMW)return miss('無の氾濫：正面の直線に当たった',{...o,bad:'ネオエクスデスの正面の赤い直線の上にいました。デバフに関係なく即死です。'});
+    good:`${wj}側で受ける。正面の赤い直線は踏まない。`,
+    why:`${DB[m.wound].n}（${m.wound==='dead'?'青':'紫'}）＋${m.aragan?'アラガンフィールド':'死の超越'}。無の氾濫は${tf(g.T.beam)}なので、傷と${same?'同じ':'逆の'}色の${wj}側。`};
+  if(Math.abs(l)<BEAMW)return miss('無の氾濫：正面の直線に当たった',{...o,bad:'ネオエクスデスの正面の赤い直線に当たった（即死）。'});
   const side=Math.sign(l)===g.blue?'blue':'purple';
-  if(side!==want)miss('無の氾濫：受ける色を間違えた',{...o,bad:`${side==='blue'?'青':'紫'}側でビームを受けていました。`});
+  if(side!==want)miss('無の氾濫：受ける色を間違えた',{...o,bad:`${side==='blue'?'青':'紫'}側で受けていた。`});
 }
 function checkSet(n){
   const si=setInfo(n),p=meP(),r=g.role,k=isTH(r)?'TH':'DPS',kj=isTH(r)?'タンヒラ':'DPS';
@@ -932,76 +1026,76 @@ function checkSet(n){
   const pred=isSp?q=>P.every(o=>o.r===r||dist(q,o)>=RSP)
     :q=>spreads.every(x=>dist(q,at(x))>=RSP)&&dist(q,at(otH))>=RST&&(myH===r?grp.filter(x=>dist(q,at(x))<RST).length>=2:dist(q,at(myH))<RST);
   const north=n===1?'ネオエクスデスを北として':'Aを北として';
-  const job=isSp?`あなたは散開担当です。${n===1?'ビームを受けた側の外周':'タンヒラは西、DPSは東'}へ離れて、1人で受けます。`
-    :`あなたは頭割り担当です。${north}、ケフカの${isTH(r)?'北':'南'}に${kj}で集まり、${myH===r?'仲間2人以上に自分の円へ入ってもらいます':myH+'の円に一緒に入ります'}。`;
-  const why=`${gcs}で付いたデバフなので、${si.tr?'フォークライトニングが散開・水属性圧縮が頭割り':'フォークライトニングが頭割り・水属性圧縮が散開'}（${si.tr?'真はそのまま':'偽は逆'}）。散開は${spreads.join('・')}、頭割りの対象は${si.stack.TH}（タンヒラ）と${si.stack.DPS}（DPS）でした。`;
+  const job=isSp?`散開担当。${n===1?'ビームを受けた側の外周':isTH(r)?'西':'東'}へ、1人で離れる。`
+    :`頭割り担当。${north}、ケフカの${isTH(r)?'北':'南'}に${kj}で集まる。${myH===r?'自分の円に仲間を2人以上入れる':myH+'の円に入る'}。`;
+  const why=`${gcs}のデバフ。${si.tr?'フォークライトニングが散開、水属性圧縮が頭割り':'フォークライトニングが頭割り、水属性圧縮が散開'}（${si.tr?'真はそのまま':'偽は逆'}）。散開は${spreads.join('・')}、頭割りは${si.stack.TH}（タンヒラ）と${si.stack.DPS}（DPS）。`;
   const o={goal:target(r,n===1?'set1':'set2'),pred,good:job,why,draw:{k:'set',spreads,stacks:stacks.map(s=>s.h)}};
   const accel=g.me.db.find(d=>d.key==='accel'&&d.exp===(n===1?T0.set1:T0.set2));
   if(accel){
-    const stay=accel.truth,aw=`加速度爆弾はグランドクロス${g.me.accGC}回目（${tf(accel.truth)}）で付きました。真は「動かない」、偽は「動く」です。`,ao={draw:o.draw,why:aw,noPlace:true};
-    if(stay&&moving())return miss(`${name}：加速度爆弾で動いてしまった`,{...ao,act:'止まる',bad:'着弾の瞬間に動いていました。',good:'着弾の少し前に自分の場所へ着いて、着弾まで止まります。'});
-    if(!stay&&!moving())return miss(`${name}：加速度爆弾で止まっていた`,{...ao,act:'動く',bad:'着弾の瞬間に止まっていました。',good:'自分の場所で、着弾の瞬間まで小さく動き続けます。'});
+    const stay=accel.truth,aw=`グランドクロス${g.me.accGC}回目（${tf(accel.truth)}）で付いた。真は「動かない」、偽は「動く」。`,ao={draw:o.draw,why:aw,noPlace:true};
+    if(stay&&moving())return miss(`${name}：加速度爆弾で動いてしまった`,{...ao,act:'止まる',bad:'着弾の瞬間に動いていた。',good:'少し前に自分の場所へ着いて、着弾まで止まる。'});
+    if(!stay&&!moving())return miss(`${name}：加速度爆弾で止まっていた`,{...ao,act:'動く',bad:'着弾の瞬間に止まっていた。',good:'自分の場所で、着弾まで小さく動き続ける。'});
   }
-  for(const x of spreads){if(x!==r&&dist(p,g.m[x])<RSP)return miss(`${name}：散開の円範囲に巻き込まれた`,{...o,bad:`散開担当の${x}に近すぎて、${x}の円の中にいました。`})}
+  for(const x of spreads){if(x!==r&&dist(p,g.m[x])<RSP)return miss(`${name}：散開の円範囲に巻き込まれた`,{...o,bad:`散開の${x}の円に入っていた。`})}
   if(isSp){
     const near=ROLES.filter(x=>x!==r&&dist(p,g.m[x])<RSP);
-    if(near.length)return miss(`${name}：散開で他の人を巻き込んだ`,{...o,bad:`あなたの円に${near.join('・')}を巻き込みました。`});
+    if(near.length)return miss(`${name}：散開で他の人を巻き込んだ`,{...o,bad:`自分の円に${near.join('・')}が入った。`});
     return;
   }
   const inS=stacks.filter(s=>s.h===r||dist(p,g.m[s.h])<RST);
-  if(!inS.find(s=>s.k===k))return miss(`${name}：頭割りに入れていない`,{...o,bad:`${kj}の頭割り（${myH}の円）の外にいました。`});
-  if(inS.length>1)return miss(`${name}：頭割りが重なった`,{...o,bad:'タンヒラとDPSの頭割りの、両方の円に入っていました。'});
-  if(myH===r){const cnt=grp.filter(x=>dist(p,g.m[x])<RST);if(cnt.length<2)return miss(`${name}：頭割りの人数が足りない`,{...o,bad:`あなたの頭割りの円に、仲間が${cnt.length}人しか入っていませんでした（2人必要）。`})}
+  if(!inS.find(s=>s.k===k))return miss(`${name}：頭割りに入れていない`,{...o,bad:`${kj}の頭割り（${myH}の円）に入っていなかった。`});
+  if(inS.length>1)return miss(`${name}：頭割りが重なった`,{...o,bad:'タンヒラとDPSの両方の円に入っていた。'});
+  if(myH===r){const cnt=grp.filter(x=>dist(p,g.m[x])<RST);if(cnt.length<2)return miss(`${name}：頭割りの人数が足りない`,{...o,bad:`自分の円に仲間が${cnt.length}人しかいなかった（2人必要）。`})}
 }
 function checkThunder(){
   fx('thunder',{},0.8);const p=meP(),a=g.T.cT;
-  if(!thunderOK(p))miss('もりもりサンダガ：安置を間違えた',{bad:stepBad(LINE,a,stripeHit(g.th,p)),good:stepGood(LINE,a)+'場所で受けます。',
-    why:`詠唱中のケフカの球は${tf(a)}でした。真は「踏まない」、偽は「踏む」です。`,pred:thunderOK,goal:target(g.role,'gaze1'),draw:{k:'tele',th:g.th}});
+  if(!thunderOK(p))miss('もりもりサンダガ：安置を間違えた',{bad:stepBad(LINE,a,stripeHit(g.th,p)),good:stepGood(LINE,a)+'。',
+    why:`ケフカの球は${tf(a)}。真は「踏まない」、偽は「踏む」。`,pred:thunderOK,goal:target(g.role,'gaze1'),draw:{k:'tele',th:g.th}});
 }
 function checkMM(i){const q=g.mm[i];fx('mm',{i},0.8);const p=meP();
   if(!mmOK(i,p))miss(`なぞなぞマジック${i+1}回目：安置を間違えた`,{bad:stepBad(LINE,q.tT,stripeHit(q.th,p))+stepBad(FAN,q.tB,quadHit(q.bz,p)),
-    good:`${stepGood(LINE,q.tT)}・${stepGood(FAN,q.tB)}、の両方を満たす場所で受けます。`,
-    why:`ケフカの上の球（サンダガ）は${tf(q.tT)}、下の球（ブリザガ）は${tf(q.tB)}でした。真は「踏まない」、偽は「踏む」です。`,pred:v=>mmOK(i,v),goal:target(g.role,'mm'+i),draw:{k:'tele',th:q.th,bz:q.bz}});
+    good:`${stepGood(LINE,q.tT)}・${stepGood(FAN,q.tB)}。`,
+    why:`上の球（サンダガ）は${tf(q.tT)}、下の球（ブリザガ）は${tf(q.tB)}。真は「踏まない」、偽は「踏む」。`,pred:v=>mmOK(i,v),goal:target(g.role,'mm'+i),draw:{k:'tele',th:q.th,bz:q.bz}});
 }
 function checkBliz(){
   fx('bliz',{},0.8);const p=meP(),a=g.T.cB;
-  if(!blizOK(p))miss('ひろげるブリザガ：安置を間違えた',{bad:stepBad(FAN,a,quadHit(g.bz,p)),good:stepGood(FAN,a)+'場所で受けます。',
-    why:`詠唱中のケフカの球は${tf(a)}でした。真は「踏まない」、偽は「踏む」です。`,pred:blizOK,goal:target(g.role,'set2'),draw:{k:'tele',bz:g.bz}});
+  if(!blizOK(p))miss('ひろげるブリザガ：安置を間違えた',{bad:stepBad(FAN,a,quadHit(g.bz,p)),good:stepGood(FAN,a)+'。',
+    why:`ケフカの球は${tf(a)}。真は「踏まない」、偽は「踏む」。`,pred:blizOK,goal:target(g.role,'set2'),draw:{k:'tele',bz:g.bz}});
 }
 function checkGaze(n){
   const holders=ROLES.filter(r=>g.m[r].gazeGC===n),tr=gcT(n),p=meP();
   fx('gaze',{pts:holders.map(r=>({x:g.m[r].x,y:g.m[r].y}))},0.9);
   const nm=n===1?'早呪詛':'遅呪詛',draw={k:'gaze',holders},face=gazeFace(g.role,n);
-  const why=`呪詛の叫声はグランドクロス${n}回目（${tf(tr)}）で付きました。真は「見ない」、偽は「見る」です。`;
-  if(holders.includes(g.role)&&len(p)>RTGT)return miss(`${nm}：呪詛持ちがケフカのタゲサ内にいない`,{bad:'呪詛の叫声を持っているのに、ケフカのターゲットサークルの外にいました。',good:'ケフカのターゲットサークルの中に入ります。',
-    why:'呪詛持ちが中央に固まると、全員が「中央を見る・見ない」だけで処理できます。',pred:q=>len(q)<=RTGT,goal:target(g.role,'gaze'+n),draw});
+  const why=`グランドクロス${n}回目（${tf(tr)}）で付いた。真は「見ない」、偽は「見る」。`;
+  if(holders.includes(g.role)&&len(p)>RTGT)return miss(`${nm}：呪詛持ちがケフカのタゲサ内にいない`,{bad:'ケフカのターゲットサークルの外にいた。',good:'ケフカのターゲットサークルの中に入る。',
+    why:'呪詛持ちが中央に集まれば、全員が中央を見るか見ないかだけで済む。',pred:q=>len(q)<=RTGT,goal:target(g.role,'gaze'+n),draw});
   const f=vec(g.me.face);
   for(const h of holders){if(h===g.role)continue;const s=g.m[h],v={x:s.x-p.x,y:s.y-p.y},L=len(v);if(L<0.02)continue;
     const ang=Math.acos(Math.max(-1,Math.min(1,(v.x*f.x+v.y*f.y)/L)))*180/Math.PI,look=ang<60;
     const who=holders.includes(g.role)?'もう1人の呪詛持ち（'+h+'）':'中央の呪詛持ち';
-    if(tr&&look)return miss(`${nm}：視線を見てしまった`,{bad:`${dirName(g.me.face)}を向いていて、呪詛持ちの${h}が視界に入っていました。`,good:`${who}に背を向けます。あの位置からは${dirName(face)}向きです（マップの緑の矢印）。`,why,face,draw});
-    if(!tr&&!look)return miss(`${nm}：視線を見ていなかった`,{bad:`${dirName(g.me.face)}を向いていて、呪詛持ちの${h}が視界に入っていませんでした。`,good:`${who}の方を向きます。あの位置からは${dirName(face)}向きです（マップの緑の矢印）。`,why,face,draw});
+    if(tr&&look)return miss(`${nm}：視線を見てしまった`,{bad:`${dirName(g.me.face)}を向いていて、呪詛持ちの${h}が視界に入っていた。`,good:`${who}に背を向ける（この位置なら${dirName(face)}向き）。`,why,face,draw});
+    if(!tr&&!look)return miss(`${nm}：視線を見ていなかった`,{bad:`${dirName(g.me.face)}を向いていて、呪詛持ちの${h}が視界に入っていなかった。`,good:`${who}の方を向く（この位置なら${dirName(face)}向き）。`,why,face,draw});
   }
 }
 function checkMark(el){
   const marks=el==='fire'?g.fireMarks:g.waterMarks,shape=el==='fire'?fireShape():waterShape(),p=meP(),nm=el==='fire'?'混沌の炎':'混沌の水';
   fx('mark',{marks,shape},0.8);
   const tr=el==='fire'?fireTruth():waterTruth(),me=ROLES.indexOf(g.role),draw={k:'mark',marks,shape};
-  const why=`${nm}は${tf(tr)}でした。${el==='fire'?'真は円範囲、偽はドーナツ':'真はドーナツ、偽は円範囲'}です。`,goal=target(g.role,el==='fire'?(shape==='circle'?'set2pre':'center'):'magicout');
+  const why=`${nm}は${tf(tr)}。${el==='fire'?'真は円範囲、偽はドーナツ':'真はドーナツ、偽は円範囲'}。`,goal=target(g.role,el==='fire'?(shape==='circle'?'set2pre':'center'):'magicout');
   if(shape==='circle'&&marks.some(q=>dist(p,q)<RFIRE)){
     const own=dist(p,marks[me])<RFIRE,oth=ROLES.filter((r,i)=>i!==me&&dist(p,marks[i])<RFIRE);
-    miss(`${nm}：円範囲（タケノコ）を避けていない`,{bad:`${[own?'自分':'',...oth].filter(Boolean).join('・')}の足元に出た円の中に、着弾まで残っていました。`,good:'デバフが切れるまで中央に集まり、足元に円が出たらすぐ円の外へ離れます。',why,pred:q=>marks.every(o=>dist(q,o)>=RFIRE),goal,draw});
+    miss(`${nm}：円範囲（タケノコ）を避けていない`,{bad:`${[own?'自分':'',...oth].filter(Boolean).join('・')}の足元に出た円に、着弾まで残っていた。`,good:'切れるまで中央に集まり、足元に円が出たらすぐ離れる。',why,pred:q=>marks.every(o=>dist(q,o)>=RFIRE),goal,draw});
   }
   if(shape==='donut'&&marks.some(q=>dist(p,q)>RDONUT)){
     /* 自分のデバフが切れた場所が離れていたか（離れていると、全員の穴が重ならず安全な場所がなくなる） */
     const far=marks.some((q,i)=>i!==me&&dist(marks[me],q)>RDONUT),others=marks.filter((q,i)=>i!==me);
-    miss(`${nm}：ドーナツの内側にいない`,{bad:far?'デバフが切れた瞬間に中央から離れていたので、あなたのドーナツの穴がほかの人の穴と重なりませんでした。':'着弾のときに、ドーナツの穴の外に出ていました。',good:'デバフが切れる前に全員で中央に集まり、着弾までその穴の中で動かずに待ちます。',why,pred:q=>others.every(o=>dist(q,o)<=RDONUT),goal:far?{x:0,y:0}:goal,draw:{...draw,marks:far?others:marks}});
+    miss(`${nm}：ドーナツの内側にいない`,{bad:far?'切れたときに中央から離れていて、自分の穴がほかの人と重ならなかった。':'着弾のときに、ドーナツの穴の外にいた。',good:'切れる前に中央へ集まり、着弾まで動かない。',why,pred:q=>others.every(o=>dist(q,o)<=RDONUT),goal:far?{x:0,y:0}:goal,draw:{...draw,marks:far?others:marks}});
   }
 }
 function checkOut(){
   fx('out',{},0.9);const p=meP(),aT=outEffT(),aB=outEffB();
-  if(!outOK(p))miss('マジックアウト：安置を間違えた',{bad:stepBad(LINE,aT,stripeHit(g.oth,p))+stepBad(FAN,aB,quadHit(g.obz,p)),good:`${stepGood(LINE,aT)}・${stepGood(FAN,aB)}、の両方を満たす場所で受けます。`,
-    why:`サンダガは詠唱時が${tf(g.T.cT)}・アウト時が${tf(g.T.oT)}で${aT?'同じな':'違う'}ので「${aT?'踏まない':'踏む'}」。ブリザガは詠唱時が${tf(g.T.cB)}・アウト時が${tf(g.T.oB)}で${aB?'同じな':'違う'}ので「${aB?'踏まない':'踏む'}」です。`,pred:outOK,goal:target(g.role,'magicout'),draw:{k:'tele',th:g.oth,bz:g.obz}});
+  if(!outOK(p))miss('マジックアウト：安置を間違えた',{bad:stepBad(LINE,aT,stripeHit(g.oth,p))+stepBad(FAN,aB,quadHit(g.obz,p)),good:`${stepGood(LINE,aT)}・${stepGood(FAN,aB)}。`,
+    why:`サンダガは詠唱時が${tf(g.T.cT)}・アウト時が${tf(g.T.oT)}で${aT?'同じな':'違う'}ので「${aT?'踏まない':'踏む'}」。ブリザガは詠唱時が${tf(g.T.cB)}・アウト時が${tf(g.T.oB)}で${aB?'同じな':'違う'}ので「${aB?'踏まない':'踏む'}」。`,pred:outOK,goal:target(g.role,'magicout'),draw:{k:'tele',th:g.oth,bz:g.obz}});
 }
 /* 判定を通った（ミスが増えなかった）ら、自分のキャラのところに「CLEAR！」を出す */
 const judged=fn=>(...a)=>{const n=g.misses.length;fn(...a);if(g.misses.length===n&&!g.over)fx('clear',{},1.4)};
@@ -1033,7 +1127,7 @@ function update(dt){
   if(vx||vy){g.click=null;const L=Math.hypot(vx,vy);me.x+=vx/L*sp*dt;me.y+=vy/L*sp*dt;me.face=Math.atan2(vx,-vy)*180/Math.PI}
   else if(g.click){const v={x:g.click.x-me.x,y:g.click.y-me.y},L=len(v);if(L<0.004)g.click=null;else{const k=Math.min(1,SPEED*(g.clickTouch?TOUCH_SPD:1)*dt/L);me.x+=v.x*k;me.y+=v.y*k;me.face=Math.atan2(v.x,-v.y)*180/Math.PI}}
   const R=len(me);if(R>0.95){me.x*=0.95/R;me.y*=0.95/R}
-  if(Math.hypot(me.x-ox,me.y-oy)>1e-6){me.lastMove=g.t;if(H&&H.me.cast&&H.me.cast.until-g.t>0.5){H.me.cast=null;H.me.gcd=g.t;H.cut=g.t}}
+  if(Math.hypot(me.x-ox,me.y-oy)>1e-6){me.lastMove=g.t;if(H)hMoved();if(H&&H.me.cast&&H.me.cast.until-g.t>0.5){H.me.cast=null;H.me.gcd=g.t;H.cut=g.t}}
   g.fx=g.fx.filter(f=>f.until>g.t);
 }
 function fx(type,data,dur){g.fx.push({type,...data,from:g.t,until:g.t+dur})}
@@ -1233,7 +1327,7 @@ function draw(){castRows.length=0;
   {const mk=spreadMarks();for(const r in mk){if(r===g.role)continue;const m=g.m[r],im=MARK_IMG[mk[r]],z=36*(1+SK)/2,gz=m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5)?18:0;if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,sx(m)-z/2,sy(m)-15*SK-3-gz-z,z,z)}}
   // ほかのキャラの呪詛（視線）だけはキャラの上に出す
   for(const r of ROLES){if(r===g.role)continue;const m=g.m[r];if(m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5))txt('視線',sx(m),sy(m)-9-15*SK,11,'#ffb070',800)}
-  /* ヒーラーモード：キャラの下にHPバー、受けたダメージと大きい回復の数字、自分の詠唱 */
+  /* 軽減練習モード：キャラの下にHPバー、受けたダメージと大きい回復の数字、自分の詠唱 */
   if(H)for(const r of ROLES){const m=g.m[r],x=sx(m),y=sy(m)+19*SK+(r===g.role?14*SK:0),w=34*SK,h=5*SK,p=Math.max(0,H.hp[r])/maxHp(r);ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x-w/2-1,y-1,w+2,h+2);ctx.fillStyle=p<.35?'#ff4a5e':p<.7?'#ffc04a':'#4fd98a';ctx.fillRect(x-w/2,y,w*p,h);const b=Math.min(1,hBar(r)/maxHp(r));if(b>0){ctx.fillStyle='#ffe066';ctx.fillRect(x-w/2,y,w*b,h*.4)}}
   if(H)for(const p of H.pop){if(p.heal&&(p.v<25000||p.r!==g.role))continue;const m=g.m[p.r],k=(t-p.t)/1.2;ctx.globalAlpha=1-k*k;txt((p.heal?'+':'-')+man(p.v),sx(m)+(p.heal?26:-26)*SK,sy(m)-4-k*22,12,p.heal?'#7dffa8':'#ff7a88',900);ctx.globalAlpha=1}
   if(H&&H.me.cast){const c=H.me.cast,m=g.me,x=sx(m),y=sy(m)+46*SK,w=110,k=(t-c.from)/(c.until-c.from);ctx.fillStyle='rgba(10,6,20,.85)';ctx.beginPath();ctx.roundRect(x-w/2-4,y-3,w+8,24,5);ctx.fill();ctx.fillStyle='#4a3566';ctx.fillRect(x-w/2,y+14,w,4);ctx.fillStyle='#7ff0c4';ctx.fillRect(x-w/2,y+14,w*Math.min(1,k),4);txt(c.x.n,x,y+6,10,'#fff',800)}
@@ -1259,13 +1353,13 @@ function icon(d,small,noBadge){const D=DB[d.key];const rem=Math.max(0,d.exp-g.t)
 let edRow=null;
 const partyOrder=()=>{const o=setting.partyOrder;return Array.isArray(o)&&o.length===8&&ROLES.every(r=>o.includes(r))?o:[g.role,...ROLES.filter(r=>r!==g.role)]};
 function hpRow(r){const m=maxHp(r),v=Math.max(0,H.hp[r]),b=hBar(r),p=v/m;return '<div class="hpt"><i class="a'+(p<.35?' lo':p<.7?' mi2':'')+'" style="width:'+(p*100).toFixed(1)+'%"></i><i class="s" style="width:'+Math.min(100,b/m*100).toFixed(1)+'%"></i><b>'+man(v)+(b>=1000?'<em>＋'+man(b)+'</em>':'')+'</b></div>'}
-/* ヒーラーモードの欄：次の攻撃・いまの軽減・次に使うスキル（ガイドONのとき） */
+/* 軽減練習モードの欄：次の攻撃・いまの軽減・次に使うスキル（ガイドONのとき） */
 const hNext=()=>H.hits.find(h=>h[4]==='all');
-function hPlanNow(){const t=g.t;return H.me.plan.filter(p=>!p.done&&t-p.t<4&&p.t-t<9).slice(0,3)}
-function hPanel(){const t=g.t,h=hNext(),foe=h&&h[5],r=g.role,k=1-hMit(r,'m',foe),b=hBar(r),ics=[...H.ef[r].filter(e=>e.mit||e.bar||e.rg||e.hb),...H.foe];
-  let q='<div class="hnx"><span>次の全体攻撃</span><b>'+(h?h[1]:'なし')+'</b><em>'+(h?(h[0]-t).toFixed(1)+'s':'-')+'</em><small>'+(h?(h[3]==='beam'?'半分の人のHPが1になる':'ダメージ '+man(h[2])+(foe?'（敵へのデバフも効く）':'')):'')+'</small></div>';
+function hPlanNow(){const t=g.t;return H.me.plan.filter(p=>!p.done&&t-p.t<4&&p.t-t<(isHeal(H.me)?9:40)).slice(0,3)}
+function hPanel(){const t=g.t,h=hNext(),foe=h&&h[5],r=g.role,k=1-hMit(r,'m',foe),b=hBar(r),ics=[...H.ef[r].filter(e=>e.mit||e.mt||e.inv||e.min1||e.bar||e.rg||e.hb),...H.foe];
+  let q='<div class="hnx"><span>次の全体攻撃</span><b>'+(h?h[1]:'なし')+'</b><em>'+(h?(h[0]-t).toFixed(1)+'s':'-')+'</em><small>'+(h?(h[3]==='beam'?'半分の人のHPが1になる':'ダメージ '+man(h[2])+(foe?'（リプライザル・牽制・アドルが効く）':'')):'')+'</small></div>';
   q+='<div class="hst"><span>いまの軽減 <b>'+Math.round(k*100)+'％</b></span><span>バリア <b>'+man(b)+'</b></span></div><div class="hef">'+ics.map(e=>'<span title="'+e.n+'"><img src="icons/mit/'+e.ic+'.png" alt="'+e.n+'"><small>'+Math.ceil(e.until-t)+'</small></span>').join('')+'</div>';
-  if(gd()){const L=hPlanNow();q+='<div class="hrec"><span>次に使うスキル</span>'+(L.length?L.map(p=>{const a=hActs(H.me).find(x=>x.n===p.n),x=hNow(H.me,a),d=p.t-t;return '<div class="'+(d<=.5?'now':'')+'"><img src="icons/mit/'+x.ic+'.png" alt=""><b>'+x.n+(p.on==='ME'?'<small>（自分を選んで）</small>':'')+'</b><em>'+(d<=.5?'いま':d.toFixed(0)+'s')+'</em></div>'}).join(''):'<div><b>減っている人を回復</b></div>')+'</div>'}
+  if(gd()){const L=hPlanNow();q+='<div class="hrec"><span>次に使うスキル</span>'+(L.length?L.map(p=>{const a=hActs(H.me).find(x=>x.n===p.n),x=hNow(H.me,a),d=p.t-t;return '<div class="'+(d<=.5?'now':'')+'"><img src="icons/mit/'+x.ic+'.png" alt=""><b>'+x.n+(p.on==='ME'?'<small>（自分に）</small>':p.on?'<small>（'+p.on+'に）</small>':'')+'</b><em>'+(d<=.5?'いま':d.toFixed(0)+'s')+'</em></div>'}).join(''):(isHeal(H.me)?'<div><b>減っている人を回復</b></div>':'<div><b>もうありません</b></div>'))+'</div>'}
   $('healBox').innerHTML=q}
 function panels(){
   if(!g)return;
@@ -1390,16 +1484,19 @@ let toastEl=null;function toast(s){const bar=$('missbar');if(!toastEl){toastEl=d
   toastEl.textContent='ミス：'+s;toastEl.classList.add('on');let fs=24;toastEl.style.fontSize=fs+'px';while(fs>11&&toastEl.scrollWidth>toastEl.clientWidth){fs--;toastEl.style.fontSize=fs+'px'}clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('on'),2200)}
 
 /* ---------- result ---------- */
-/* ヒーラーモードのミス：マップの代わりに、当たる前と後の全員のHPを出す */
+/* 軽減練習モードのミス：マップの代わりに、当たる前と後の全員のHPを出す */
 function hpBoxHtml(rec){return '<div class="hpb"><p>当たる前 → 後のHP（黄色はバリア）</p>'+rec.map(x=>{const a=Math.max(0,x.after);return '<div class="'+(x.after<1?'ko':'')+'"><span class="chip '+roleCls(x.r)+'">'+x.r+'</span><span class="hpt"><i class="b" style="width:'+(x.before/x.max*100).toFixed(1)+'%"></i><i class="a" style="width:'+(a/x.max*100).toFixed(1)+'%"></i><i class="s" style="width:'+Math.min(100,x.bar/x.max*100).toFixed(1)+'%"></i></span><b>'+man(x.before)+' → '+(x.after<1?'0':man(a))+'</b></div>'}).join('')+'</div>'}
-/* ヒーラーモードの結果：全体攻撃ごとの軽減と、いちばん減った人の残りHP */
+/* タンク・DPSの結果：おすすめの使いどころで使えたか（使わなくても全員生き残ることがあるので、ここで分かるようにする） */
+function hUsedHtml(){if(isHeal(H.me))return'';const L=H.me.plan.filter(p=>p.t<=g.t&&p.t>=H.t0);if(!L.length)return'';const nx=p=>{const d=hActs(H.me).find(x=>x.n===p.n).d,h=HITS.find(h=>h[0]>=p.t&&h[3]!=='u'&&h[3]!=='beam'&&(d.startsWith('敵')?h[5]:h[4]==='all'||!d.startsWith('PT')&&(p.on||g.role)===h[4]||!d.startsWith('PT')&&p.on==='ME'&&g.role===h[4]));return h?h[1]+'の前':''};
+  return '<h3 class="hrh">おすすめの軽減（'+L.filter(p=>p.done).length+'／'+L.length+'）</h3><table class="rv"><tbody>'+L.map(p=>'<tr><td>'+p.n+(p.on&&p.on!=='ME'?'（'+p.on+'に）':'')+'<br><small>'+p.t.toFixed(0)+'s・'+nx(p)+'</small></td><td>'+(p.done?'使えた':'<span class="miss">使っていない</span>')+'</td></tr>').join('')+'</tbody></table>'}
+/* 軽減練習モードの結果：全体攻撃ごとの軽減と、いちばん減った人の残りHP */
 function hResHtml(){if(!H||!H.log)return'';const L=H.log.filter(o=>o.who==='all'&&o.type!=='beam'&&o.type!=='u');if(!L.length)return'';
-  return '<h3 class="hrh">ヒーラーモード（全体攻撃）</h3><table class="rv"><tbody>'+L.map(o=>{const w=o.rec.reduce((a,b)=>a.after<b.after?a:b),me=o.rec.find(x=>x.r===g.role);return '<tr><td>'+o.n+'</td><td>'+(o.ko.length?'<span class="miss">'+o.ko.join('・')+' 戦闘不能</span>':'残り最小 '+man(w.after)+'（'+w.r+'）')+'<br><small>軽減 '+Math.round((1-me.dmg/o.dmg)*100)+'％・バリア '+man(me.bar)+'</small></td></tr>'}).join('')+'</tbody></table>'}
+  return hUsedHtml()+'<h3 class="hrh">全体攻撃と軽減</h3><table class="rv"><tbody>'+L.map(o=>{const w=o.rec.reduce((a,b)=>a.after<b.after?a:b),me=o.rec.find(x=>x.r===g.role);return '<tr><td>'+o.n+'</td><td>'+(o.ko.length?'<span class="miss">'+o.ko.join('・')+' 戦闘不能</span>':'一番低いHP '+man(w.after)+'（'+w.r+'）')+'<br><small>軽減 '+Math.round((1-me.dmg/o.dmg)*100)+'％・バリア '+man(me.bar)+'</small></td></tr>'}).join('')+'</tbody></table>'}
 /* 結果画面のミス一覧：1件ずつカードにする。左にミスした瞬間のマップ、右に「ダメだったこと」「どうするべきだったか」「理由」 */
-function missListHtml(){if(!g.misses.length)return '<p class="mnone">ミスはありませんでした</p>';
-  return '<p class="mleg"><span class="lg-me">赤い輪</span>＝ミスした瞬間のあなた　<span class="lg-ok">緑</span>＝正解の場所・向き</p><div class="mlist">'+g.misses.map((x,i)=>{const k=x.title.indexOf('：'),name=k>=0?x.title.slice(0,k):'',what=k>=0?x.title.slice(k+1):x.title;
+function missListHtml(){if(!g.misses.length)return '<p class="mnone">ミスなし</p>';
+  return '<p class="mleg"><span class="lg-me">赤い輪</span>＝あなた　<span class="lg-ok">緑</span>＝正解</p><div class="mlist">'+g.misses.map((x,i)=>{const k=x.title.indexOf('：'),name=k>=0?x.title.slice(0,k):'',what=k>=0?x.title.slice(k+1):x.title;
     return '<div class="mc">'+(x.draw.k==='hp'?hpBoxHtml(x.draw.rec):'<canvas class="mmap" data-i="'+i+'" role="img" aria-label="'+what+'。ミスした瞬間のマップ"></canvas>')+'<div class="mbody"><div class="mh"><span class="mi">'+(i+1)+'</span><span class="mt">'+x.t.toFixed(1)+'s</span>'+(name?'<span class="mn">'+name+'</span>':'')+'</div><div class="mw">'+what+'</div>'
-      +'<dl class="mdl"><dt class="ng">ダメだったこと</dt><dd>'+x.bad+'</dd><dt class="ok">どうするべきだったか</dt><dd class="ok">'+x.good+'</dd><dt>理由</dt><dd>'+x.why+'</dd></dl></div></div>'}).join('')+'</div>'}
+      +'<dl class="mdl"><dt class="ng">ダメだったこと</dt><dd>'+x.bad+'</dd><dt class="ok">こうする</dt><dd class="ok">'+x.good+'</dd><dt>理由</dt><dd>'+x.why+'</dd></dl></div></div>'}).join('')+'</div>'}
 /* ミスした瞬間のマップを1枚描く。本番のマップと同じ描き方の関数を使うため、描くあいだだけ描き先と大きさ（ctx・W・S・CX・CY）を差し替える */
 const MMAP=340;
 function drawMissMap(c,x){
@@ -1484,13 +1581,13 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||!e.buttons||!g
 $('bGuide').onclick=()=>{setting.guide=!gd();save();syncGuide()};
 $('bCharGuide').onclick=()=>{setting.charGuide=!setting.charGuide;save();syncGuide()};
 let paused=false;
-function setPause(v){paused=v;$('bPause').textContent=v?'再開':'一時停止';$('bPause').classList.toggle('on',v)}
+function setPause(v){paused=v;$('bPause').textContent=v?'再開':'一時停止';$('bPause').classList.toggle('on',v);$('spPause').textContent=v?'再開':'一時停止';$('spPause').classList.toggle('on',v)}
 function togglePause(){if(g&&g.running)setPause(!paused)}
 $('bPause').onclick=()=>{togglePause();cv.focus?.()};
 /* リセット：ゲームを止めて、ロール選択の画面からやり直す */
 $('bReset').onclick=()=>{$('res').classList.add('hide');setPause(false);if(g){g.running=false;g.ready=false}$('bGo').hidden=true;selRole();$('start').classList.remove('hide')};
 /* ガイドOFFのときはHINT欄の中身を隠す */
-function syncGuide(){{const b=$('bCharGuide');b.textContent=setting.charGuide?'キャラガイドON':'キャラガイドOFF';b.style.background=setting.charGuide?'#2b8fb8':'#4a3566';b.disabled=!gd();b.title=gd()?'キャラクターの上の言葉だけを出す・消す':'全体ガイドがOFFのときは出ません'}$('hintPanel').classList.toggle('off',!gd());$('tlPanel').classList.toggle('off',!gd());$('bGuide').textContent=gd()?'全体ガイドON':'全体ガイドOFF';$('bGuide').style.background=gd()?'#2b8fb8':'#4a3566';$('ckGuide').checked=gd()}
+function syncGuide(){{const b=$('bCharGuide');b.textContent=setting.charGuide?'キャラガイドON':'キャラガイドOFF';b.style.background=setting.charGuide?'#2b8fb8':'#4a3566';b.disabled=!gd();b.title=gd()?'キャラの上の文字を出す・消す':'全体ガイドがOFFのときは出ません'}$('hintPanel').classList.toggle('off',!gd());$('tlPanel').classList.toggle('off',!gd());$('bGuide').textContent=gd()?'全体ガイドON':'全体ガイドOFF';$('bGuide').style.background=gd()?'#2b8fb8':'#4a3566';$('ckGuide').checked=gd()}
 function save(){try{localStorage.setItem('p4sim',JSON.stringify(setting))}catch(e){}}
 /* ジョブ：ロールの種類ごとの一覧。MITにないジョブは軽減アイコンなし */
 const JOBS={tank:[['pld','ナイト'],['war','戦士'],['drk','暗黒騎士'],['gnb','ガンブレイカー']],healer:[['whm','白魔道士'],['sch','学者'],['ast','占星術師'],['sge','賢者']],
@@ -1501,15 +1598,15 @@ const JOB_DEF={MT:'pld',ST:'war',H1:'whm',H2:'sch',D1:'mnk',D2:'mnk',D3:'brd',D4
 const jobOf=r=>{const j=(setting.jobs||{})[r];return JOBS[roleKind(r)].some(x=>x[0]===j)?j:JOB_DEF[r]};
 const jobName=id=>Object.values(JOBS).flat().find(x=>x[0]===id)?.[1]||'';
 $('roles').innerHTML=[...ROLES,'ランダム'].map(r=>`<button type="button" data-r="${r}">${r}</button>`).join('');
-/* ヒーラーモードのON・OFF。ONのときはH1・H2（とその2つからのランダム）だけ選べる */
+/* 軽減練習モードのON・OFF。どのロール・ジョブでも使える */
 function syncHealer(){const on=healOn(),b=$('bHealer');b.setAttribute('aria-checked',on);b.querySelector('span').textContent=on?'ON':'OFF';document.documentElement.classList.toggle('healer',on);
-  setTimeout(lyApply,0);$('healNote').textContent=on?'最初から最後まで攻撃のダメージを受けます。軽減・バリア・回復を使って、全員を最後まで生かしてください。相方のヒーラーとほかの6人の軽減は自動で入ります。':'ONにすると、パーティがダメージを受けるようになり、軽減と回復の練習ができます（H1・H2のみ）。';
-  if(on&&setting.role[0]!=='H')setting.role='H1';[...$('roles').children].forEach(x=>{x.disabled=on&&x.dataset.r[0]!=='H'&&x.dataset.r!=='ランダム'});fitPC()}
+  setTimeout(lyApply,0);$('healNote').textContent=on?'自分のジョブの軽減（ヒーラーは回復も）を使って、全員で最後まで生き残ろう。ほかの7人の分は自動で入ります。':'ONにすると、攻撃でHPが減るようになります。';
+  fitPC()}
 $('bHealer').onclick=()=>{setting.healer=!setting.healer;syncHealer();selRole();save()};
 const selRole=()=>{[...$('roles').children].forEach(b=>b.classList.toggle('sel',b.dataset.r===(setting.rand?'ランダム':setting.role)));renderJobs()};
 /* ジョブ選択：ロールの種類に合うジョブを並べる。選んだジョブはロールごとに覚える */
-function renderJobs(){const box=$('jobs');if(setting.rand){box.innerHTML='';$('jobLabel').textContent='ランダムのときは、ロールごとに前に選んだジョブ（選んでいなければ初めのジョブ）になります。';return}
-  $('jobLabel').textContent='ジョブを選んでください（フィールドの下に、そのジョブの軽減が並びます）。';const r=setting.role,cur=jobOf(r);
+function renderJobs(){const box=$('jobs');if(setting.rand){box.innerHTML='';$('jobLabel').textContent='ジョブは、ロールごとに前に選んだものになります';return}
+  $('jobLabel').textContent='ジョブを選ぶ';const r=setting.role,cur=jobOf(r);
   box.innerHTML=JOBS[roleKind(r)].map(([id,n])=>'<button type="button" data-j="'+id+'" class="'+(id===cur?'sel':'')+'">'+n+'</button>').join('');}
 $('party').addEventListener('pointerdown',e=>{const w=e.target.closest('.row');if(!w||!H||document.documentElement.classList.contains('layedit'))return;H.tgt=w.dataset.r;panels();tickMit()});
 $('jobs').onclick=e=>{const b=e.target.closest('button');if(!b)return;setting.jobs={...(setting.jobs||{}),[setting.role]:b.dataset.j};save();renderJobs();renderMit()};
@@ -1529,7 +1626,7 @@ function nextMech(t){const c1=g.ch1==='fire'?'ほのお':'つなみ',c2=g.ch1===
   const L=[[T0.mm[0][1],'なぞなぞマジック1'],[T0.gc1[1],'グランドクロス1'],[T0.ch1[1],c1+'1'],[T0.mm[1][1],'なぞなぞマジック2'],[T0.gc2[1],'グランドクロス2'],[T0.ch2[1],c2+'2'],[T0.mm[2][1],'なぞなぞマジック3'],[T0.gc3[1],'グランドクロス3'],
     [T0.beamHit,'無の氾濫'],[T0.set1,'早デバフ着弾'],[T0.thunder[1],'もりもりサンダガ'],[T0.gaze1,'早呪詛'],[T0.ult[1],'どきどきアルテマ'],[T0.fireLand,'混沌の炎'],[T0.set2,'遅デバフ着弾'],[T0.bliz[1],'ひろげるブリザガ'],[T0.gaze2,'遅呪詛'],[T0.waterLand,'混沌の水'],[T0.outRes,'マジックアウト']];
   return L.find(x=>x[0]>t)||null}
-function start(){setPause(false);myMark=null;renderMarks();mitCd={};if(setting.rand)setting.role=healOn()?(rb()?'H1':'H2'):ROLES[Math.random()*8|0];newGame();renderMit();g.running=false;g.ready=true;$('bGo').hidden=false;$('bGo').focus()}
+function start(){setPause(false);myMark=null;renderMarks();mitCd={};if(setting.rand)setting.role=ROLES[Math.random()*8|0];newGame();renderMit();g.running=false;g.ready=true;$('bGo').hidden=false;$('bGo').focus()}
 $('bGo').onclick=()=>{if(!g||!g.ready)return;/* 開始したらマクロの編集モードを解除する */if(macEditing){if(macEdIdx>=0)closeMacEd();$('bMacEdit').click()}g.ready=false;g.running=true;$('bGo').hidden=true;cv.focus?.()};
 cv.tabIndex=0;
 syncHealer();selRole();syncGuide();
@@ -1572,7 +1669,7 @@ addEventListener('resize',()=>setTimeout(lyApply,0));document.fonts?.ready.then(
 
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0;
-function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();renderCast();if(paused&&g&&g.running){ctx.save();ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);/* 一時停止中は闘技場の円の中だけを暗くする（四角い下敷きを出さない） */ctx.save();clipArena();ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,W,W);ctx.restore();txt('一時停止中',W/2,W/2-12,28,'#fff',800);txt('Pキーか「再開」ボタンで続ける',W/2,W/2+22,13,'#ddd',700);ctx.restore()}tickMit();acc+=dt;if(acc>0.1){acc=0;panels()}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();renderCast();if(paused&&g&&g.running){ctx.save();ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);/* 一時停止中は闘技場の円の中だけを暗くする（四角い下敷きを出さない） */ctx.save();clipArena();ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,W,W);ctx.restore();txt('一時停止中',W/2,W/2-12,28,'#fff',800);txt('「再開」で続ける',W/2,W/2+22,13,'#ddd',700);ctx.restore()}tickMit();acc+=dt;if(acc>0.1){acc=0;panels()}requestAnimationFrame(loop)}
 
 /* ---------- 軽減アイコン：押すとアイコンの上にリキャストの残り秒数を出す ----------
    並べるスキルは利用者から受け取った軽減表の画像にあるもの。アイコン画像・名前・リキャスト（秒）は公式ジョブガイド（Lv100時点）から */
@@ -1606,11 +1703,11 @@ const MIT_DESC={"シェルトロン":"自：被ダメージ15％軽減（6秒）
 const mitGrp=()=>jobOf((g&&g.role)||setting.role);
 let mitCd={};
 const mitNow=()=>g?g.t:0;
-/* 並び替えた順に並べる。key：ジョブごと（ヒーラーモードは別に覚える） */
+/* 並び替えた順に並べる。key：ジョブごと（軽減練習モードは別に覚える） */
 const mitKey=()=>(H?'h:':'')+mitGrp();
 function mitSorted(L,id){const o=(setting.mitOrder||{})[mitKey()];if(!Array.isArray(o))return L;const k=x=>{const i=o.indexOf(id(x));return i<0?99:i};return L.map((x,i)=>[x,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0])}
 const HKEYS=['1','2','3','4','5','6','7','8','9','0','-','^','Z','X'];
-/* ヒーラーモードのスキル：押すと実際に効果が出る。1人用は、パーティ欄で選んだ人に使う */
+/* 軽減練習モードのスキル：押すと実際に効果が出る。1人用は、パーティ欄で選んだ人に使う */
 function renderHeal(){const box=$('mitlist');mitSorted(hActs(H.me),a=>a.ic).forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='mi hl'+(a.one?' one':'');b.dataset.id=a.ic;b._a=a;b.setAttribute('aria-label',a.n);
     b.innerHTML='<img src="icons/mit/'+a.ic+'.png" alt=""><span class="cd"></span><span class="ky">'+(HKEYS[i]||'')+'</span>'+(a.ch||a.left?'<span class="ch"></span>':'');b.onclick=()=>useHeal(b);box.append(b)});tickMit()}
 function useHeal(b){if(!H||!mitLive()||paused||document.documentElement.classList.contains('layedit'))return;
@@ -1625,7 +1722,7 @@ function tickHeal(){const c=H.me,live=mitLive(),rec=gd()&&live?hPlanNow().filter
     const need=a.need&&!a.need(c,H.tgt),gl=x.gcd?c.gcd-g.t:0;let p=0,s='';
     if(q.left<=0&&!x.free){p=q.rem/a.rc;s=Math.ceil(q.rem)}else if(gl>0){p=gl/2.5}
     if(cn)cn.textContent=a.left?a.left(c):q.left;cd.style.setProperty('--p',(p*360).toFixed(1)+'deg');if(cd.textContent!==String(s))cd.textContent=s;b.classList.toggle('on',p>0);b.classList.toggle('need',!!need);b.classList.toggle('rec',rec.includes(a.n));b.classList.toggle('act',!!x.free)}}
-function renderMit(){const job=mitGrp(),box=$('mitlist');$('mitJob').textContent=jobName(job);box.innerHTML='';$('mitTtl').textContent=H?'回復と軽減':'軽減';if(H)return renderHeal();
+function renderMit(){const job=mitGrp(),box=$('mitlist');$('mitJob').textContent=jobName(job);box.innerHTML='';{const t=H&&isHeal(H.me)?'回復と軽減':'軽減';$('mitTtl').textContent=t;$('healTtl').textContent=t}if(H)return renderHeal();
   if(!MIT[job]){box.innerHTML='<p class="mitnone">このジョブの軽減アイコンはありません</p>';return}
   for(const[id,n,rc,ch=1]of mitSorted(MIT[job].l,x=>x[0])){const b=document.createElement('button');b.type='button';b.className='mi';b.dataset.id=id;b.dataset.rc=rc;b.dataset.ch=ch;b.title=n+'（リキャスト'+rc+'秒'+(ch>1?'・最大チャージ'+ch:'')+'）'+(MIT_DESC[n]?'\n'+MIT_DESC[n]:'');b.setAttribute('aria-label',n);
     b.innerHTML='<img src="icons/mit/'+id+'.png" alt=""><span class="cd"></span>'+(ch>1?'<span class="ch"></span>':'');
@@ -1749,7 +1846,7 @@ $('bPatNew').onclick=()=>openPatForm('new');
 $('bPatRen').onclick=()=>{if(macPatId!==MAKER)openPatForm('ren')};
 $('bPatNo').onclick=closePatForm;
 $('bPatOk').onclick=()=>{const name=$('patName').value.trim().slice(0,16);if(!name){$('patName').focus();return}
-  if(patMode==='new'){if(macPats.length>=PAT_MAX)return;const id=newPatId();macPats.push({id,name,sets:emptySets()});closePatForm();usePat(id);chatAdd('sys','新しいパターン「'+name+'」を作りました。マスを押してマクロを入れてください。')}
+  if(patMode==='new'){if(macPats.length>=PAT_MAX)return;const id=newPatId();macPats.push({id,name,sets:emptySets()});closePatForm();usePat(id);chatAdd('sys','新しいパターン「'+name+'」を作りました。マスを押すとマクロを入れられます。')}
   else if(patMode==='ren'&&macPatId!==MAKER){curPat().name=name;closePatForm();saveMacros();renderPatUi()}};
 $('patName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bPatOk').click()}else if(e.key==='Escape'){e.preventDefault();closePatForm()}});
 $('bPatDel').onclick=()=>{if(macPatId===MAKER)return;if(!delArmed){delArmed=true;renderPatUi();return}
@@ -1806,7 +1903,7 @@ $('bChatClr').onclick=()=>{$('chatlog').textContent=''};
    いま選んでいるパターンのホットバー1〜3から、名前が同じマクロを探して使う（自分で中身を変えたマクロもそのまま使われる） */
 function findMacro(name){for(const k of ['1','2','3']){const m=(macSets[k]||[]).find(x=>x&&x.name===name);if(m)return m}return null}
 function autoPress(name){if(!setting.autoMac)return;const m=findMacro(name);/* 自分で先に押したマクロは、もう一度流さない */if(m&&sentMac.has(m.name))return;
-  if(!m){chatAdd('auto','（自動打ち）「'+name+'」という名前のマクロが見つかりません');return}
+  if(!m){chatAdd('auto','（自動打ち）「'+name+'」のマクロがありません');return}
   runMacro(m)}
 const tv=b=>b?'本当':'嘘';
 function autoSchedule(){const E=(t,fn)=>g.ev.push({t,fn});const chN=n=>{const el=n===1?g.ch1:(g.ch1==='fire'?'water':'fire');return el==='fire'?'ほのお':'つなみ'};
@@ -1821,7 +1918,8 @@ function autoSchedule(){const E=(t,fn)=>g.ev.push({t,fn});const chN=n=>{const el
   E(T0.thunder[0]+0.3,()=>autoPress('サンダー'+tv(g.T.cT)));
   E(T0.bliz[0]+0.3,()=>autoPress('ブリザガ'+tv(g.T.cB)));
   g.ev.sort((a,b)=>a.t-b.t)}
-function syncAuto(){const b=$('bMacAuto');b.textContent=setting.autoMac?'自動打ち ON':'自動打ち OFF';b.classList.toggle('on',!!setting.autoMac);b.setAttribute('aria-pressed',String(!!setting.autoMac))}
+function syncAuto(){const b=$('bMacAuto');b.textContent=setting.autoMac?'自動打ち ON':'自動打ち OFF';b.classList.toggle('on',!!setting.autoMac);b.setAttribute('aria-pressed',String(!!setting.autoMac));const q=$('spAuto');q.innerHTML='自動打ち<br>'+(setting.autoMac?'ON':'OFF');q.classList.toggle('on',!!setting.autoMac);q.setAttribute('aria-pressed',String(!!setting.autoMac))}
+$('spPause').onclick=()=>$('bPause').click();$('spReset').onclick=()=>$('bReset').click();$('spAuto').onclick=()=>$('bMacAuto').click();
 $('bMacAuto').onclick=()=>{setting.autoMac=!setting.autoMac;save();syncAuto();cv.focus?.()};syncAuto();
 /* スマートフォンのメニュー：開いているあいだは止まる。マクロの欄をこの中へ移して、いつも編集できる状態にする */
 {const home=document.querySelector('.hud'),wrap=$('macwrap'),chat=home.querySelector('.chat');let mine=false;
@@ -1832,7 +1930,7 @@ $('bMacAuto').onclick=()=>{setting.autoMac=!setting.autoMac;save();syncAuto();cv
   $('smRetry').onclick=()=>{mine=false;close();$('bReset').click()};
   place();SPQ.addEventListener('change',()=>{place();renderCast();syncGuide();syncHealer();selRole();lyApply()})}
 {const ng0=newGame;newGame=function(...a){const r=ng0.apply(this,a);macResetBars();sentMac.clear();$('chatlog').textContent='';autoSchedule();return r}}
-renderMacros();chatAdd('sys','マクロのボタンを押すと、ここにチャットが流れます。');
+renderMacros();chatAdd('sys','マクロを押すと、ここに流れます。');
 
 }
 </script>
