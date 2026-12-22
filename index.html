@@ -247,6 +247,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel)
 th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
 th{color:var(--acc);font-size:13px}
 .scroll{overflow-x:auto}
+th small{font-weight:400;color:var(--mute)}td.sec{white-space:nowrap;font-variant-numeric:tabular-nums}
 .modal{position:fixed;inset:0;background:rgba(10,5,16,.72);display:grid;place-items:center;padding:16px;z-index:5}
 .modal.hide{display:none}
 .card{background:#211631;border:1px solid var(--line);border-radius:18px;padding:22px;max-width:620px;width:100%;max-height:92vh;overflow:auto}
@@ -507,23 +508,23 @@ fitPC();addEventListener("resize",fitPC);</script>
 <section class="notes">
 <h2>真偽の早見表</h2>
 <div class="scroll"><table>
-<thead><tr><th>デバフ・技</th><th>真（青い球）</th><th>偽（赤い？）</th><th>どこで処理</th></tr></thead>
+<thead><tr><th>デバフ・技</th><th>真（青い球）</th><th>偽（赤い？）</th><th class="sec">付いたときの秒数<small>（61秒以上は「1m」と表示）</small></th><th>どこで処理</th></tr></thead>
 <tbody>
-<tr><td><i data-ic="fork"></i>フォークライトニング</td><td>円範囲（散開）</td><td>頭割り</td><td rowspan="2">早＝無の氾濫の後 / 遅＝ひろげるブリザガと同時</td></tr>
+<tr><td><i data-ic="fork"></i>フォークライトニング</td><td>円範囲（散開）</td><td>頭割り</td><td class="sec" rowspan="3"><b>早</b>：51秒（グランドクロス1回目）、36秒（2回目）<br><b>遅</b>：76秒（グランドクロス1回目）、61秒（2回目）</td><td rowspan="2">早＝無の氾濫の後 / 遅＝ひろげるブリザガと同時</td></tr>
 <tr><td><i data-ic="comp"></i>水属性圧縮</td><td>頭割り</td><td>円範囲（散開）</td></tr>
 <tr><td><i data-ic="accel"></i>加速度爆弾</td><td>動かない</td><td>動く</td><td>早・遅デバフの着弾と同時</td></tr>
-<tr><td><i data-ic="gaze"></i>呪詛の叫声</td><td>見ない（外を向く）</td><td>見る（中を向く）</td><td>早＝サンダガ直後 / 遅＝ブリザガの後。持ち主はケフカのタゲサ内へ</td></tr>
-<tr><td><i data-ic="fire"></i>混沌の炎（必ず早）</td><td>円範囲（タケノコ：切れたらすぐ離れる）</td><td>ドーナツ（その場で待つ）</td><td>どきどきアルテマと同時。全員中央に集合</td></tr>
-<tr><td><i data-ic="water"></i>混沌の水（必ず遅）</td><td>ドーナツ（中で待つ）</td><td>円範囲（外へ出る）</td><td>マジックアウトと同時。全員中央に集合</td></tr>
-<tr><td><i data-ic="dead"></i>死者の傷</td><td colspan="2">傷の色は<b>青</b>（青い三角の側）。グランドクロス3回目で付く</td><td rowspan="4">無の氾濫を青側・紫側のどちらで受けるかを、この組み合わせで決める</td></tr>
+<tr><td><i data-ic="gaze"></i>呪詛の叫声</td><td>見ない（外を向く）</td><td>見る（中を向く）</td><td class="sec"><b>早</b>：60秒（グランドクロス1回目）<br><b>遅</b>：69秒（グランドクロス2回目）</td><td>早＝サンダガ直後 / 遅＝ブリザガの後。持ち主はケフカのタゲサ内へ</td></tr>
+<tr><td><i data-ic="fire"></i>混沌の炎（必ず早）</td><td>円範囲（タケノコ：切れたらすぐ離れる）</td><td>ドーナツ（その場で待つ）</td><td class="sec">60秒（ほのお・つなみ1回目）<br>45秒（2回目）</td><td>どきどきアルテマと同時。全員中央に集合</td></tr>
+<tr><td><i data-ic="water"></i>混沌の水（必ず遅）</td><td>ドーナツ（中で待つ）</td><td>円範囲（外へ出る）</td><td class="sec">84秒（ほのお・つなみ1回目）<br>69秒（2回目）</td><td>マジックアウトと同時。全員中央に集合</td></tr>
+<tr><td><i data-ic="dead"></i>死者の傷</td><td colspan="2">傷の色は<b>青</b>（青い三角の側）。グランドクロス3回目で付く</td><td class="sec" rowspan="4">15秒（早・遅なし）</td><td rowspan="4">無の氾濫を青側・紫側のどちらで受けるかを、この組み合わせで決める</td></tr>
 <tr><td><i data-ic="live"></i>生者の傷</td><td colspan="2">傷の色は<b>紫</b>（紫の玉の側）。グランドクロス3回目で付く</td></tr>
-<tr><td><i data-ic="aragan"></i>アラガンフィールド</td><td>無の氾濫が真：傷と<b>逆</b>の色の側</td><td>無の氾濫が偽：傷と<b>同じ</b>色の側で受ける</td></tr>
-<tr><td><i data-ic="trans"></i>死の超越</td><td>無の氾濫が真：傷と<b>同じ</b>色の側で受ける</td><td>無の氾濫が偽：傷と<b>逆</b>の色の側</td></tr>
-<tr><td>無の氾濫</td><td>アラガン＝傷と逆の色 / 超越＝傷と同じ色</td><td>アラガン＝傷と同じ色 / 超越＝傷と逆の色</td><td>グランドクロス3回目の真偽は見なくてよい。正面の直線は即死</td></tr>
-<tr><td>なぞなぞマジック（グランドクロス1〜3回目の詠唱中）</td><td>直線・扇を踏まない</td><td>直線・扇を踏む</td><td>ケフカの上の球がサンダガ（直線）、下の球がブリザガ（扇）。覚えなくてよい</td></tr>
-<tr><td>もりもりサンダガ（直線）</td><td>直線を踏まない</td><td>直線を踏む</td><td rowspan="2">詠唱中のケフカの球で真偽を見る。マジックアウトで使うので覚えておく</td></tr>
-<tr><td>ひろげるブリザガ（扇）</td><td>扇を踏まない</td><td>扇を踏む</td></tr>
-<tr><td>マジックアウト</td><td colspan="3">ケフカの上の球がサンダガ、下の球がブリザガ。真偽が前の詠唱時と「同じ」なら踏まない、「違う」なら踏む</td></tr>
+<tr><td><i data-ic="aragan"></i>アラガンフィールド</td><td>無の氾濫が真：傷と<b>逆</b>の色の側</td><td>無の氾濫が偽：傷と<b>同じ</b>色の側</td></tr>
+<tr><td><i data-ic="trans"></i>死の超越</td><td>無の氾濫が真：傷と<b>同じ</b>色の側</td><td>無の氾濫が偽：傷と<b>逆</b>の色の側</td></tr>
+<tr><td>無の氾濫</td><td>アラガン＝傷と逆の色 / 超越＝傷と同じ色</td><td>アラガン＝傷と同じ色 / 超越＝傷と逆の色</td><td>－</td><td>グランドクロス3回目の真偽は見なくてよい。正面の直線は即死</td></tr>
+<tr><td>なぞなぞマジック（グランドクロス1〜3回目の詠唱中）</td><td>直線・扇を踏まない</td><td>直線・扇を踏む</td><td>－</td><td>ケフカの上の球がサンダガ（直線）、下の球がブリザガ（扇）。覚えなくてよい</td></tr>
+<tr><td>もりもりサンダガ（直線）</td><td>直線を踏まない</td><td>直線を踏む</td><td>－</td><td rowspan="2">詠唱中のケフカの球で真偽を見る。マジックアウトで使うので覚えておく</td></tr>
+<tr><td>ひろげるブリザガ（扇）</td><td>扇を踏まない</td><td>扇を踏む</td><td>－</td></tr>
+<tr><td>マジックアウト</td><td colspan="4">ケフカの上の球がサンダガ、下の球がブリザガ。真偽が前の詠唱時と「同じ」なら踏まない、「違う」なら踏む</td></tr>
 </tbody></table></div>
 <p style="max-width:none;white-space:nowrap;font-size:min(15px,1.5vw)">マクロの初期設定は、Lodestone の日記 <a href="https://jp.finalfantasyxiv.com/lodestone/character/42122675/blog/5703577/" style="color:#ff9ab0">「絶妖星乱舞　P4マクロ　コンパクトにまとめました！」</a> のマクロを元にしています。</p>
 </section>
