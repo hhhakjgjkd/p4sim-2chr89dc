@@ -378,7 +378,7 @@ body>*:not(#rotateMsg){display:none!important}
 @media (max-width:540px){
 :root{--sl:clamp(30px,calc((100dvh - 100vw - 237px)/4.5),44px);--bars:calc(var(--sl)*4 + 9px);--map:min(100vw,calc(100dvh - 228px - var(--bars)))}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-header,aside,.notes,.botrow,.keys,.ctrls,#partyPanel,#markbox .mh,#missbar,#copy,#wipNote,#lyBar,.hud .sp,.hud .machead,.hud .patrow,.hud .patform,.hud .machelp,#bChatClr,.chathead>span,.hsw,#jobLabel,#jobs,label.ck:has(#ckGuide){display:none!important}
+header,aside,.notes,.botrow,.keys,.ctrls,.fside,#markbox .mh,#missbar,#copy,#wipNote,#lyBar,.hud .sp,.hud .machead,.hud .patrow,.hud .patform,.hud .machelp,#bChatClr,.chathead>span,.hsw,#jobLabel,#jobs,label.ck:has(#ckGuide){display:none!important}
 .fieldbox{position:fixed;inset:0;height:100dvh;padding:0 0 max(8px,env(safe-area-inset-bottom));border:0;border-radius:0;gap:6px 0;grid-template-columns:1fr 1fr;grid-template-rows:38px var(--map) minmax(0,1fr) var(--bars)}
 #castbox{position:static;grid-column:1/3;grid-row:1;width:auto;zoom:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px 64px 0 4px}
 .castrow{height:34px;border-radius:4px;visibility:visible!important}
@@ -388,23 +388,21 @@ header,aside,.notes,.botrow,.keys,.ctrls,#partyPanel,#markbox .mh,#missbar,#copy
 .castrow.idle{opacity:.5}.castrow.idle i{visibility:hidden}
 .fieldbox>.cvwrap,.fieldbox>.hud{display:contents}
 .hud,.fside{zoom:1}
-/* マーカー：マップの円の右の空き（--side）に置く。空きが足りないときは2列にできるときだけマップを左へ寄せる（--shift）。
-   幅60px以上なら2列（攻撃｜足止め、禁止、×）、それより狭いと縦1列。94px＝下にある「回る」「マクロ自動流し」の高さ */
-:root{--free:calc((100vw - var(--map))/2);--side:calc(var(--free) + var(--map)*.088);--shift:min(clamp(0px,calc(67px - var(--side)),var(--free)),max(0px,calc((var(--side) + var(--free) - 67px)*999)));--mw:min(72px,calc(var(--side) + var(--shift) - 5px));--mh:calc(var(--map) - 94px)}
-#cv{position:relative;left:calc(-1*var(--shift))}
-#bGo{left:calc(50% - var(--shift))}
-.fieldbox>.fside{display:contents}
-#markbox{grid-column:1/3;grid-row:2;justify-self:end;align-self:end;z-index:3;width:var(--mw);margin:0 2px 94px 0;padding:0;border:0;background:none;container-type:inline-size}
-#markgrid{grid-template-columns:min(100%,calc((var(--mh) - 16px)/9));justify-content:end;gap:2px}
-#markgrid button{width:100%;height:auto;min-height:0;aspect-ratio:1;padding:1px;border-radius:6px;background:#0d0814;border-color:#4a3566;touch-action:manipulation}
-#markgrid button img{width:100%;height:100%;object-fit:contain}
+/* マーカー：大きさ（--c）・列の数（.two）・マップを左へ寄せる量（--shift）は、fitMarks() が画面の実際の大きさから決める */
+#cv{position:relative;left:calc(-1*var(--shift,0px))}
+#bGo{left:calc(50% - var(--shift,0px))}
+#markbox{align-self:flex-end;margin:0 -2px 0 0;padding:0;border:0;background:none}
+#markgrid{grid-template-columns:var(--c,26px);gap:2px}
+#markgrid button{width:var(--c,26px);height:var(--c,26px);min-width:0;min-height:0;padding:0;border-radius:6px;background:#0d0814;border-color:#4a3566;touch-action:manipulation}
+#markgrid button img{display:block;width:calc(var(--c,26px) - 4px);height:calc(var(--c,26px) - 4px);object-fit:contain}
 #markgrid button.on{background:rgba(255,215,106,.35)}
 #markgrid .clr{font-size:16px;line-height:1;color:#fff}
-@container (min-width:60px){#markgrid{--c:min(35px,calc((100cqw - 2px)/2),calc((var(--mh) - 8px)/5));grid-template-columns:repeat(2,var(--c))}
-#markgrid button:nth-child(-n+3){grid-column:1}#markgrid button:nth-child(n+4):nth-child(-n+6){grid-column:2}
-#markgrid button:nth-child(3n+1){grid-row:1}#markgrid button:nth-child(3n+2){grid-row:2}#markgrid button:nth-child(3n){grid-row:3}
-#markgrid button:nth-child(7){grid-column:1;grid-row:4}#markgrid button:nth-child(8){grid-column:2;grid-row:4}
-#markgrid button:nth-child(9){grid-column:1/3;grid-row:5;aspect-ratio:auto;height:26px}}
+/* 2列：攻撃｜足止め、禁止1｜禁止2、× */
+#markgrid.two{grid-template-columns:var(--c) var(--c)}
+.two button:nth-child(-n+3){grid-column:1}.two button:nth-child(n+4):nth-child(-n+6){grid-column:2}
+.two button:nth-child(3n+1){grid-row:1}.two button:nth-child(3n+2){grid-row:2}.two button:nth-child(3n){grid-row:3}
+.two button:nth-child(7){grid-column:1;grid-row:4}.two button:nth-child(8){grid-column:2;grid-row:4}
+#markgrid.two .clr{grid-column:1/3;grid-row:5;width:100%;height:26px}
 #cv{grid-column:1/3;grid-row:2;width:var(--map);height:var(--map)}
 #bGo{top:calc(var(--map)/2 + 44px)}
 .hud .chat{grid-column:1/3;grid-row:3;height:auto;min-height:0;margin:0 8px;padding:4px 6px}
@@ -412,7 +410,7 @@ header,aside,.notes,.botrow,.keys,.ctrls,#partyPanel,#markbox .mh,#missbar,#copy
 .chat .log{scrollbar-width:none;touch-action:pan-y}
 /* マップの下の左右のすみ（円の外）に、一時停止・リセット・マクロ自動流しを置く */
 .spb{display:grid;gap:4px;grid-row:2;grid-column:1/3;align-self:end;z-index:3;width:60px}
-#spR button{height:46px}#spL{justify-self:start;margin-left:4px}#spR{justify-self:end;margin-right:4px}
+#spAuto{height:46px!important}#spL{justify-self:start;margin-left:4px}#spR{justify-self:end;margin-right:4px;display:flex;flex-direction:column;align-items:flex-end;width:auto;pointer-events:none}#spR>*{pointer-events:auto;flex:none}
 .spb button{width:60px;min-height:32px;height:32px;padding:0;font-size:11px;line-height:1.15;border-radius:6px;background:#4a3566}
 .spb .on{background:#3fa36c}#spAuto.on{background:#c98a1e}
 #spR #spTurn{height:36px;font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#spTurn b{font-size:17px;line-height:1;vertical-align:-2px;margin-right:3px}#spTurn:active{background:#7a5aa8}
@@ -1656,6 +1654,16 @@ let myMark=null;
 function renderMarks(){$('markgrid').innerHTML=MARKS.map(([k,n])=>`<button type="button" data-k="${k}" title="${n}" aria-label="${n}" aria-pressed="${myMark===k}" class="${myMark===k?'on':''}"><img src="icons/mark/${k}.png" alt=""></button>`).join('')+'<button type="button" class="clr" data-k="" title="マーカーを外す" aria-label="マーカーを外す">×</button>'}
 $('markgrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;myMark=(!k||myMark===k)?null:k;renderMarks();cv.focus?.()};
 renderMarks();
+/* スマートフォンでは、マーカーを「回る」ボタンの上へ移し、空いている幅と高さを測って大きさを決める。
+   マップの円の右の空きに2列（1つ30px以上）入るなら2列、入らなければ縦1列。2列に少し足りないときは、マップを左へ寄せる */
+function fitMarks(){const box=$('markbox'),R=document.documentElement.style,sp=isSP();
+  if(sp!==(box.parentNode===$('spR')))sp?$('spR').prepend(box):document.querySelector('.fside').prepend(box);
+  if(!sp){R.removeProperty('--c');R.removeProperty('--shift');$('markgrid').classList.remove('two');return}
+  const M=cv.offsetWidth,free=Math.max(0,(document.documentElement.clientWidth-M)/2),side=free+M*.088-5,h=cv.offsetHeight-$('spTurn').offsetHeight-$('spAuto').offsetHeight-8;if(!M)return;
+  const need=Math.max(0,62-side),two=need<=free,c=two?Math.min(35,(side+need-2)/2,(h-34)/4):Math.min(36,side,(h-16)/9);
+  R.setProperty('--c',Math.max(14,Math.floor(c*10)/10)+'px');R.setProperty('--shift',(two?need:0)+'px');$('markgrid').classList.toggle('two',two)}
+fitMarks();SPQ.addEventListener('change',fitMarks);addEventListener('resize',fitMarks);document.fonts?.ready.then(fitMarks);
+if(window.ResizeObserver){const o=new ResizeObserver(fitMarks);for(const e of[cv,$('spTurn'),$('spAuto')])o.observe(e)}
 /* 次の処理（着弾・判定の時刻と名前）。HINTの「次の処理まで」に使う */
 function nextMech(t){const c1=g.ch1==='fire'?'ほのお':'つなみ',c2=g.ch1==='fire'?'つなみ':'ほのお';
   const L=[[T0.mm[0][1],'なぞなぞマジック1'],[T0.gc1[1],'グランドクロス1'],[T0.ch1[1],c1+'1'],[T0.mm[1][1],'なぞなぞマジック2'],[T0.gc2[1],'グランドクロス2'],[T0.ch2[1],c2+'2'],[T0.mm[2][1],'なぞなぞマジック3'],[T0.gc3[1],'グランドクロス3'],
@@ -1793,11 +1801,11 @@ const cleanSlot=v=>{if(!v||typeof v!=='object')return null;const name=String(v.n
 const cleanSlots=a=>Array.from({length:24},(_,i)=>cleanSlot(Array.isArray(a)?a[i]:null));
 const cleanSets=o=>{const r={};for(const k of Object.keys(MAC_SETS_DEF))r[k]=cleanSlots(o&&(o[k]??o[MAC_SET_OLD[k]]));return r};
 const cloneSlots=a=>a.map(x=>x?{...x}:null);
-/* パターン：マクロ一式（ホットバー1〜3）を丸ごと切り替える。「製作者用」は初期マクロで、消せない。新しいパターンは空から作る。 */
-const MAKER='maker',MAKER_NAME='製作者用',PAT_MAX=11;
+/* パターン：マクロ一式（ホットバー1〜3）を丸ごと切り替える。「デフォルト」は初期マクロで、消せない。新しいパターンは空から作る。 */
+const MAKER='maker',MAKER_NAME='デフォルト',PAT_MAX=11;
 const newPatId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const emptySets=()=>{const r={};for(const k of Object.keys(MAC_SETS_DEF))r[k]=Array(24).fill(null);return r};
-/* 以前の版は保存やチャットで行末の全角スペースを消していた。製作者用で、行末の空白を除けば初期の中身と同じマスは、初期の中身（全角スペース付き）に戻す */
+/* 以前の版は保存やチャットで行末の全角スペースを消していた。デフォルトで、行末の空白を除けば初期の中身と同じマスは、初期の中身（全角スペース付き）に戻す */
 const trimEnds=t=>String(t||'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n');
 function fixMakerSp(sets){const def=cleanSets(MAC_SETS_DEF);for(const k of Object.keys(def))def[k].forEach((d,i)=>{const v=sets[k][i];if(d&&v&&v.text!==d.text&&trimEnds(v.text)===trimEnds(d.text))v.text=d.text})}
 const cleanPats=a=>{const out=[],seen=new Set();
@@ -1805,18 +1813,18 @@ const cleanPats=a=>{const out=[],seen=new Set();
     const sets=cleanSets(p.sets);if(id===MAKER)fixMakerSp(sets);
     out.push({id,name:id===MAKER?MAKER_NAME:(String(p.name??'').trim().slice(0,16)||'無題'),sets})}
   if(!seen.has(MAKER))out.unshift({id:MAKER,name:MAKER_NAME,sets:cleanSets(MAC_SETS_DEF)});return out.slice(0,PAT_MAX)};
-/* 初めて開いたとき（保存データなし）は、空のパターン「新規」を選んだ状態にする。「製作者用」はプルダウンから選べる */
-let macPats=[{id:MAKER,name:MAKER_NAME,sets:cleanSets(MAC_SETS_DEF)},{id:'mine',name:'新規',sets:emptySets()}],macPatId='mine';
+/* 初めて開いたとき（保存データなし）は「デフォルト」を選んだ状態にする。空のパターン「新規」はプルダウンから選べる */
+let macPats=[{id:MAKER,name:MAKER_NAME,sets:cleanSets(MAC_SETS_DEF)},{id:'mine',name:'新規',sets:emptySets()}],macPatId=MAKER;
 const curPat=()=>macPats.find(p=>p.id===macPatId)||macPats[0];
 let macSets=macPats[0].sets;
-/* 空のパターン「新規」（id 'mine'）を必ず用意し、デフォルトにする。v4 より前の保存データは「新規」を選んだ状態に移す。v4 以降は最後に選んだパターンを使う */
+/* 空のパターン「新規」（id 'mine'）を必ず用意する。最後に選んだパターンを使う。v5 より前の保存データで、空のままの「新規」を選んでいたときは「デフォルト」に移す */
 function loadMacData(d){if(!d||typeof d!=='object')return false;
-  if(Array.isArray(d.pats)){macPats=cleanPats(d.pats);macPatId=macPats.some(p=>p.id===d.cur)?d.cur:'mine'}
-  else if(d.sets){macPats=[{id:MAKER,name:MAKER_NAME,sets:cleanSets(d.sets)}];macPatId='mine'}else return false;
+  if(Array.isArray(d.pats)){macPats=cleanPats(d.pats);macPatId=macPats.some(p=>p.id===d.cur)?d.cur:MAKER}
+  else if(d.sets){macPats=[{id:MAKER,name:MAKER_NAME,sets:cleanSets(d.sets)}];macPatId=MAKER}else return false;
   if(!macPats.some(p=>p.id==='mine'))macPats.splice(1,0,{id:'mine',name:'新規',sets:emptySets()});
-  if(!(d.v>=4))macPatId='mine';
+  if(!(d.v>=5)&&macPatId==='mine'&&!Object.values(curPat().sets).some(a=>a.some(m=>m&&(m.name||m.text))))macPatId=MAKER;
   macSets=curPat().sets;return true}
-const macData=()=>({v:4,pats:macPats,cur:macPatId});
+const macData=()=>({v:5,pats:macPats,cur:macPatId});
 try{const raw=localStorage.getItem(MAC_KEY);if(raw)loadMacData(JSON.parse(raw))}catch(e){}
 let macCur=cloneSlots(macSets['1']);
 let macDoc=null,macSaveT=0,macEditing=false,macEdIdx=-1,dragFrom=-1,editSet='1';
@@ -1890,7 +1898,7 @@ $('bPatOk').onclick=()=>{const name=$('patName').value.trim().slice(0,16);if(!na
   else if(patMode==='ren'&&macPatId!==MAKER){curPat().name=name;closePatForm();saveMacros();renderPatUi()}};
 $('patName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bPatOk').click()}else if(e.key==='Escape'){e.preventDefault();closePatForm()}});
 $('bPatDel').onclick=()=>{if(macPatId===MAKER)return;if(!delArmed){delArmed=true;renderPatUi();return}
-  const name=curPat().name;macPats=macPats.filter(p=>p.id!==macPatId);delArmed=false;usePat(macPats.some(p=>p.id==='mine')?'mine':MAKER);chatAdd('sys','パターン「'+name+'」を削除しました。')};
+  const name=curPat().name;macPats=macPats.filter(p=>p.id!==macPatId);delArmed=false;usePat(MAKER);chatAdd('sys','パターン「'+name+'」を削除しました。')};
 renderPatUi();
 
 /* 編集ダイアログ */
@@ -1921,7 +1929,7 @@ function chatAddP(who,text,color){chatAdd('p','',color);const d=$('chatlog').las
 /* 1文字ずつ、全角は1em・半角（英数字と半角カナ）は0.5emの幅に入れる */
 function chatCells(d,text){for(const c of text){const k=c.codePointAt(0),e=document.createElement('span');e.className=k<0x7f||(k>=0xff61&&k<=0xff9f)?'ch2':'cz';e.textContent=c;d.append(e)}}
 /* スマートフォンのチャット：流れた行が全部見えるように、行の高さと文字の大きさを決める。
-   製作者用のマクロは1戦で14行なので、はじめから14行分で割り、途中で大きさが変わらないようにする。それより多いときは文字を9pxまで縮め、まだ入らなければ指でさかのぼれる */
+   デフォルトのマクロは1戦で14行なので、はじめから14行分で割り、途中で大きさが変わらないようにする。それより多いときは文字を9pxまで縮め、まだ入らなければ指でさかのぼれる */
 function fitChat(){const log=$('chatlog');if(!isSP()){log.style.fontSize=log.style.lineHeight='';return}
   const n=Math.max(14,log.childElementCount),h=log.clientHeight/n,f=Math.max(9,Math.min(13,innerWidth*.032,h));log.style.fontSize=f.toFixed(2)+'px';log.style.lineHeight=Math.max(f,Math.min(h,f*1.5)).toFixed(2)+'px';log.scrollTop=log.scrollHeight}
 addEventListener('resize',()=>fitChat());
