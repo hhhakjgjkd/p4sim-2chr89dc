@@ -378,7 +378,7 @@ body>*:not(#rotateMsg){display:none!important}
 @media (max-width:540px){
 :root{--sl:clamp(30px,calc((100dvh - 100vw - 237px)/4.5),44px);--bars:calc(var(--sl)*4 + 9px);--map:min(100vw,calc(100dvh - 228px - var(--bars)))}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-header,aside,.notes,.botrow,.keys,.ctrls,.fside,#missbar,#copy,#wipNote,#lyBar,.hud .sp,.hud .machead,.hud .patrow,.hud .patform,.hud .machelp,#bChatClr,.chathead>span,.hsw,#jobLabel,#jobs,label.ck:has(#ckGuide){display:none!important}
+header,aside,.notes,.botrow,.keys,.ctrls,#partyPanel,#markbox .mh,#missbar,#copy,#wipNote,#lyBar,.hud .sp,.hud .machead,.hud .patrow,.hud .patform,.hud .machelp,#bChatClr,.chathead>span,.hsw,#jobLabel,#jobs,label.ck:has(#ckGuide){display:none!important}
 .fieldbox{position:fixed;inset:0;height:100dvh;padding:0 0 max(8px,env(safe-area-inset-bottom));border:0;border-radius:0;gap:6px 0;grid-template-columns:1fr 1fr;grid-template-rows:38px var(--map) minmax(0,1fr) var(--bars)}
 #castbox{position:static;grid-column:1/3;grid-row:1;width:auto;zoom:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px 64px 0 4px}
 .castrow{height:34px;border-radius:4px;visibility:visible!important}
@@ -388,6 +388,23 @@ header,aside,.notes,.botrow,.keys,.ctrls,.fside,#missbar,#copy,#wipNote,#lyBar,.
 .castrow.idle{opacity:.5}.castrow.idle i{visibility:hidden}
 .fieldbox>.cvwrap,.fieldbox>.hud{display:contents}
 .hud,.fside{zoom:1}
+/* マーカー：マップの円の右の空き（--side）に置く。空きが足りないときは2列にできるときだけマップを左へ寄せる（--shift）。
+   幅60px以上なら2列（攻撃｜足止め、禁止、×）、それより狭いと縦1列。94px＝下にある「回る」「マクロ自動流し」の高さ */
+:root{--free:calc((100vw - var(--map))/2);--side:calc(var(--free) + var(--map)*.088);--shift:min(clamp(0px,calc(67px - var(--side)),var(--free)),max(0px,calc((var(--side) + var(--free) - 67px)*999)));--mw:min(72px,calc(var(--side) + var(--shift) - 5px));--mh:calc(var(--map) - 94px)}
+#cv{position:relative;left:calc(-1*var(--shift))}
+#bGo{left:calc(50% - var(--shift))}
+.fieldbox>.fside{display:contents}
+#markbox{grid-column:1/3;grid-row:2;justify-self:end;align-self:end;z-index:3;width:var(--mw);margin:0 2px 94px 0;padding:0;border:0;background:none;container-type:inline-size}
+#markgrid{grid-template-columns:min(100%,calc((var(--mh) - 16px)/9));justify-content:end;gap:2px}
+#markgrid button{width:100%;height:auto;min-height:0;aspect-ratio:1;padding:1px;border-radius:6px;background:#0d0814;border-color:#4a3566;touch-action:manipulation}
+#markgrid button img{width:100%;height:100%;object-fit:contain}
+#markgrid button.on{background:rgba(255,215,106,.35)}
+#markgrid .clr{font-size:16px;line-height:1;color:#fff}
+@container (min-width:60px){#markgrid{--c:min(35px,calc((100cqw - 2px)/2),calc((var(--mh) - 8px)/5));grid-template-columns:repeat(2,var(--c))}
+#markgrid button:nth-child(-n+3){grid-column:1}#markgrid button:nth-child(n+4):nth-child(-n+6){grid-column:2}
+#markgrid button:nth-child(3n+1){grid-row:1}#markgrid button:nth-child(3n+2){grid-row:2}#markgrid button:nth-child(3n){grid-row:3}
+#markgrid button:nth-child(7){grid-column:1;grid-row:4}#markgrid button:nth-child(8){grid-column:2;grid-row:4}
+#markgrid button:nth-child(9){grid-column:1/3;grid-row:5;aspect-ratio:auto;height:26px}}
 #cv{grid-column:1/3;grid-row:2;width:var(--map);height:var(--map)}
 #bGo{top:calc(var(--map)/2 + 44px)}
 .hud .chat{grid-column:1/3;grid-row:3;height:auto;min-height:0;margin:0 8px;padding:4px 6px}
@@ -945,7 +962,7 @@ function setInfo(n){
    早デバフの分は、デバフと真偽がすべて出たあと（グランドクロス3回目のデバフが付いた時）から早デバフの着弾まで。遅デバフの分は、その1秒後から遅デバフの着弾まで */
 const ATK=['attack1','attack2','attack3'];
 function spreadMarks(){const t=g.t,n=t>=T0.gc3Db&&t<T0.set1?1:t>=T0.set1+1&&t<T0.set2?2:0,o={};if(!n)return o;
-  const si=setInfo(n),used=[myMark];[si.spread.TH,si.spread.DPS].forEach((r,i)=>{if(r===g.role&&!isSP())return;const k=[ATK[i],...ATK].find(x=>!used.includes(x));used.push(k);o[r]=k});return o}
+  const si=setInfo(n),used=[myMark];[si.spread.TH,si.spread.DPS].forEach((r,i)=>{if(r===g.role)return;const k=[ATK[i],...ATK].find(x=>!used.includes(x));used.push(k);o[r]=k});return o}
 
 /* ---------- positions (the 野良主流 solution) ---------- */
 function modeAt(t){
@@ -1339,7 +1356,7 @@ function draw(){castRows.length=0;
     /* ガイドON：デバフに付かない指示を、デバフの言葉のさらに上に短く（下から順に積む） */
     if(guide){for(const s of overTxt().reverse()){ctx.font='900 15px "M PLUS 1p",sans-serif';const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(20,16,40,.82)';ctx.beginPath();ctx.roundRect(x-w/2,top-22,w,20,6);ctx.fill();txt(s,x,top-12,15,'#ffe066',900);top-=24}}
     /* ターゲットマーカー：いちばん上に出す */
-    const mk1=myMark||spreadMarks()[g.role];if(mk1){const im=MARK_IMG[mk1],sz=36;if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-sz/2,top-sz-2,sz,sz)}
+    const mk1=myMark;if(mk1){const im=MARK_IMG[mk1],sz=36;if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-sz/2,top-sz-2,sz,sz)}
   }
   /* 散開になったほかの人の頭上のターゲットマーカー（自分の分は自分で付ける） */
   {const mk=spreadMarks();for(const r in mk){if(r===g.role)continue;const m=g.m[r],im=MARK_IMG[mk[r]],z=36*(1+SK)/2,gz=m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5)?18:0;if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,sx(m)-z/2,sy(m)-15*SK-3-gz-z,z,z)}}
