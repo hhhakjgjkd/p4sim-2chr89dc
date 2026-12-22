@@ -74,7 +74,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 /* ガイドOFFのときはHINTとTIMELINEを隠す（場所は空けたままにして、パーティ欄の位置を動かさない） */
 #hintPanel.off,#tlPanel.off{visibility:hidden}
 /* 名前欄は「(★H1)」＋全角1文字分。エコー行は先頭の全角スペースを最大5つ（＝名前欄を縮めた10文字分）詰めて、パーティ行と列をそろえる */
-.chat .pre{display:inline-block;width:8ch;overflow:hidden;vertical-align:top}
+/* 端末によって半角文字の幅が違うので、名前欄は全角4文字分、文字は1つずつ幅を決めて、どの端末でも列をそろえる */
+.chat .pre{display:inline-block;width:4em;overflow:hidden;vertical-align:top}
+.chat .cz,.chat .ch2{display:inline-block;width:1em;text-align:center;vertical-align:top}.chat .ch2{width:.5em}
 .chat .p{color:#8fd8ff}.chat .e{color:#ddd5e8}.chat .s{color:#fff}.chat .sys{color:#ffcf6a}
 .fld{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-weight:700;font-size:13px}
 .fld input,.fld select,.fld textarea{font:inherit;font-weight:400;background:#140d1c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
@@ -441,6 +443,11 @@ label.ck{font-size:14px}
 #spMenu .bars{display:flex;justify-content:center;gap:10px}
 #spMenu .bar{grid-template-columns:repeat(3,min(44px,12.4vw));grid-template-rows:none;grid-auto-rows:min(44px,12.4vw);gap:3px;padding:4px}
 #spMenu .slot{width:100%;height:100%}
+.slot{container-type:inline-size}
+.hud .slot span.fit,.hud .slot.hasimg span.fit,#spMenu .slot span.fit{white-space:pre;word-break:normal;overflow:hidden}
+.hud .slot span.fit,.hud .slot.hasimg span.fit{font-size:min(9.5px,2.35vw,calc((100cqw - 22px)/var(--n)))}
+#spMenu .slot span.fit{font-size:min(8px,calc((100cqw - 2px)/var(--n)))}
+@media (max-height:600px){.hud .slot span.fit,.hud .slot.hasimg span.fit{font-size:min(7px,calc((100cqw - .5px)/var(--n)))}}
 /* 入力欄は16px以上にする（小さいと、iPhoneでは押したときに画面が拡大される） */
 #macEd input,#macEd textarea,#macEd select,#patName,#macPat,#macSet{font-size:16px}
 }
@@ -1804,11 +1811,16 @@ function saveMacros(){try{localStorage.setItem(MAC_KEY,JSON.stringify(macData())
 
 const slotWhere=i=>`${i<12?'左':'右'}のバー・${Math.floor(i%12/3)+1}段目・${i%3+1}番目`;
 const shownSlots=()=>macEditing?macSets[editSet]:macCur;
+/* スマートフォンのマクロ名：「本当」「嘘」の前だけで改行し、言葉の途中では折り返さない。--n＝いちばん長い行の文字数（半角は0.62文字）で、入る大きさにする */
+function macLabel(sp,name){if(!isSP()){sp.textContent=name;return}
+  const m=name.match(/^(.+?)[ 　]*(本当|嘘|真|偽)$/),L=m?[m[1],m[2]]:[name],n=Math.max(...L.map(x=>[...x].reduce((a,c)=>a+(c.codePointAt(0)<0x7f?.62:1),0)));
+  sp.textContent=L.join('\n');if(n<=6){sp.classList.add('fit');sp.style.setProperty('--n',Math.max(1,n).toFixed(2))}}
+SPQ.addEventListener('change',()=>renderMacros());
 function renderMacros(){hideTip?.();const box=$('bars'),list=shownSlots();box.textContent='';
   for(let b=0;b<2;b++){const bar=document.createElement('div');bar.className='bar';bar.setAttribute('aria-label',(b?'右':'左')+'のホットバー');
     for(let j=0;j<12;j++){const i=b*12+j,m=list[i],el=document.createElement('button');el.type='button';el.className='slot';el.dataset.i=i;
       if(m){const src=iconSrc(m.icon);if(src){const im=document.createElement('img');im.src=src;im.alt='';if(MAC_ICONS[m.icon])im.className='mi';el.appendChild(im);el.classList.add('hasimg')}else el.classList.add('noimg');
-        const sp=document.createElement('span');sp.textContent=m.name||'（名前なし）';el.appendChild(sp);el.dataset.name=m.name||'（名前なし）';el.setAttribute('aria-label','マクロ：'+(m.name||'名前なし'))}
+        const sp=document.createElement('span');macLabel(sp,m.name||'（名前なし）');el.appendChild(sp);el.dataset.name=m.name||'（名前なし）';el.setAttribute('aria-label','マクロ：'+(m.name||'名前なし'))}
       else{el.classList.add('empty');el.setAttribute('aria-label','空きマス（'+slotWhere(i)+'）')}
       el.draggable=macEditing;bar.appendChild(el)}
     box.appendChild(bar)}
@@ -1886,13 +1898,15 @@ $('meClear').onclick=()=>{const i=macEdIdx;if(i<0)return;macSets[editSet][i]=nul
 
 /* チャット欄：/p はパーティ、/e・/echo はエコー、/ で始まるほかの行は何もしない、/ のない行は発言（say）。bar があれば最後に右のバーを切り替える */
 /* パーティ発言：名前の部分を半角18文字分の幅にそろえる。マクロのエコー行（/e）は全角スペースでこの幅に合わせて書かれているので、列がずれない */
-function chatAddP(who,text,color){chatAdd('p','',color);const d=$('chatlog').lastElementChild,pre=document.createElement('span');pre.className='pre';pre.textContent='(★'+who+')';d.append(pre,document.createTextNode(text))}
+function chatAddP(who,text,color){chatAdd('p','',color);const d=$('chatlog').lastElementChild,pre=document.createElement('span');pre.className='pre';pre.textContent='(★'+who+')';d.append(pre);chatCells(d,text)}
+/* 1文字ずつ、全角は1em・半角（英数字と半角カナ）は0.5emの幅に入れる */
+function chatCells(d,text){for(const c of text){const k=c.codePointAt(0),e=document.createElement('span');e.className=k<0x7f||(k>=0xff61&&k<=0xff9f)?'ch2':'cz';e.textContent=c;d.append(e)}}
 /* スマートフォンのチャット：流れた行が全部見えるように、行の高さと文字の大きさを決める。
    製作者用のマクロは1戦で14行なので、はじめから14行分で割り、途中で大きさが変わらないようにする。それより多いときは文字を9pxまで縮め、まだ入らなければ指でさかのぼれる */
 function fitChat(){const log=$('chatlog');if(!isSP()){log.style.fontSize=log.style.lineHeight='';return}
   const n=Math.max(14,log.childElementCount),h=log.clientHeight/n,f=Math.max(9,Math.min(13,innerWidth*.032,h));log.style.fontSize=f.toFixed(2)+'px';log.style.lineHeight=Math.max(f,Math.min(h,f*1.5)).toFixed(2)+'px';log.scrollTop=log.scrollHeight}
 addEventListener('resize',()=>fitChat());
-function chatAdd(cls,text,color){const log=$('chatlog'),d=document.createElement('div');d.className=cls;d.textContent=text;if(color)d.style.color=color;log.appendChild(d);
+function chatAdd(cls,text,color){const log=$('chatlog'),d=document.createElement('div');d.className=cls;if(cls==='e')chatCells(d,text);else d.textContent=text;if(color)d.style.color=color;log.appendChild(d);
   while(log.childElementCount>300)log.firstElementChild.remove();fitChat();log.scrollTop=log.scrollHeight}
 function switchBar(n){const set=macSets[String(n)];if(!set)return;if(n===1){macResetBars();return}
   for(let k=12;k<24;k++){const v=set[k];macCur[k]=v?{...v}:null}if(!macEditing)renderMacros()}
