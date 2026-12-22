@@ -95,9 +95,53 @@ canvas{display:block;width:min(100%,max(320px,calc(100vh - 150px)));aspect-ratio
 #missbar{position:absolute;top:10px;right:0;display:flex;justify-content:flex-end;pointer-events:none;z-index:4}
 #missbar .m{visibility:hidden;max-width:100%;white-space:nowrap;overflow:hidden;background:#c8364d;color:#fff;font-weight:900;font-size:24px;line-height:1.35;padding:7px 22px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 #missbar .m.on{visibility:visible}
-/* ボタン類：タイトルの右に横並び */
-header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.ctrls{display:flex;flex-wrap:wrap;gap:8px}
+/* ボタン類：右の列（マーカー・パーティ）のいちばん上に、列の右端とそろえて置く */
+.fieldbox>.hud{grid-column:1;grid-row:1}
+.fieldbox>.cvwrap{grid-column:2;grid-row:1}
+.fieldbox>.fside{grid-column:3;grid-row:1}
+/* 列の上に空きが無いとき：マーカーの右の空きに縦4つ。マーカーは上端、パーティは下端にそろえる */
+.ctrls{grid-column:3;grid-row:1;align-self:start;justify-self:end;z-index:4;width:168px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.ctrls button{min-height:33px;padding:2px 6px;border-radius:8px;font-size:14px;line-height:1.3;white-space:nowrap}
+@media(min-width:1501px){#partyPanel{margin-top:auto}}
+/* 列の上が空く大きな画面：列の幅いっぱいに2列2段（上＝一時停止・リセット、下＝ガイド・キャラガイド）。マーカーはパーティのすぐ上のまま */
+@media(min-width:1501px) and (min-height:1050px){#partyPanel{margin-top:0}.ctrls{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ctrls button{min-height:40px;font-size:15px}#bGuide,#bCharGuide{order:1}}
+/* マップの下にマーカーとパーティが並ぶ幅：マップのすぐ上の右端に横1列 */
+@media(max-width:1500px){.fieldbox>.ctrls,.fieldbox>.cvwrap,.fieldbox>.fside,.fieldbox>.hud{grid-column:1;grid-row:auto}.ctrls{width:auto;display:flex;flex-wrap:wrap;justify-content:flex-end}.ctrls button{font-size:13px}}
+@media(max-width:760px){#castbox{top:58px}}
+/* 1画面に収める（パソコン）：見出しを1行にし、フィールドの枠の高さ（--fh）を「画面の高さ − 見出し・デバフと軽減の欄・すき間」にする。
+   左右の列（マクロ・チャット・マーカー・パーティ・ボタン）は、その高さとマップの広さに合わせて同じ割合（--sf）で縮める。--fh と --sf は head の fitPC() が決める */
+@media(min-width:761px) and (min-height:501px){
+header{padding:8px 16px}
+header .ttl{display:flex;align-items:baseline;gap:16px;min-width:0;white-space:nowrap}
+h1{font-size:24px;line-height:32px}
+header p{margin:0;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+main{padding:10px 16px}
+.botrow{height:98px}
+#mitlist{flex-wrap:nowrap;flex:1;min-width:0}
+#mitlist .mi{flex:0 1 48px;height:auto;aspect-ratio:1;min-width:0}
+.dbbox .mybar{flex:1;flex-wrap:nowrap;min-width:0;min-height:0}
+.dbbox .db{flex:0 1 58px;min-width:0}
+}
+@media(min-width:1501px) and (min-height:501px){
+.fieldbox{grid-template-columns:calc(500px*var(--sf,1)) minmax(0,1fr) calc(348px*var(--sf,1));grid-template-rows:var(--fh,760px)}
+.hud,.fside{zoom:calc(1.2*var(--sf,1))}
+.fieldbox>.ctrls,#castbox{zoom:var(--sf,1)}
+.cvwrap{display:flex;align-items:center}
+canvas{width:min(100%,var(--fh,760px))}
+/* 詠唱バー（3段）の場所を上に空けて、マクロに重ならないようにする。チャットは残りの高さまで縮む */
+.hud{padding-top:118px}
+.hud .chat{flex:0 1 330px;height:auto;min-height:0}
+#macwrap{flex:none}
+/* HINT とタイムライン：右の列も同じ高さまで。入りきらないタイムラインは中でスクロールする */
+aside{align-self:start;max-height:calc(var(--fh,760px) + 126px)}
+#hintPanel{flex:none}
+#tlPanel{flex:0 1 auto;min-height:0;overflow-y:auto}
+}
+/* 横幅 1500px 以下：マップを小さめにして、デバフと軽減の欄を画面の下に付けておく（スクロールしても見える） */
+@media(min-width:761px) and (max-width:1500px) and (min-height:501px){
+canvas{width:min(100%,max(320px,calc(100vh - 232px)))}
+.botrow{position:sticky;bottom:6px;z-index:4}
+}
 /* パーティ：マップの右下に重ねる（ミス表示の段の上） */
 #partyPanel{padding:8px 10px}
 #partyPanel h2{margin-bottom:4px}
@@ -220,7 +264,7 @@ label.ck input{width:20px;height:20px}
 .miss{color:var(--bad);font-weight:700}
 /* 結果画面のミスのカード */
 /* 結果画面：縦に長くならないよう横に広げ、左にミス・右に今回の真偽を並べる（狭い画面では縦に1列） */
-.card.res{max-width:1120px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.card.res{max-width:1280px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .card.res h2{margin:0;font-size:22px}
 .resgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;min-height:0;flex:1}
 .resgrid>section{min-height:0;overflow:auto}
@@ -229,16 +273,20 @@ label.ck input{width:20px;height:20px}
 .res .btns{margin-top:2px}.res .btns button{padding:8px 10px}
 @media (max-width:820px){.resgrid{grid-template-columns:1fr}.card.res{overflow:auto}.resgrid>section{overflow:visible}}
 .mlist{display:flex;flex-direction:column;gap:6px;margin:0}
-.res .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-items:start}
+.res .mlist{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
 .resgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
-.mc{border:1px solid rgba(255,77,94,.4);border-left:5px solid var(--bad);background:rgba(255,77,94,.07);border-radius:9px;padding:6px 10px}
+.mc{border:1px solid rgba(255,77,94,.4);border-left:5px solid var(--bad);background:rgba(255,77,94,.07);border-radius:9px;padding:8px 10px;display:grid;grid-template-columns:clamp(200px,20vw,300px) minmax(0,1fr);gap:12px;align-items:start}
+.mmap{display:block;width:100%;aspect-ratio:1}
+.mleg{margin:0 0 6px!important;font-size:12px}.lg-me{color:#ff8a98;font-weight:800}.lg-ok{color:#7ff0c4;font-weight:800}
+.mdl{display:block;margin:4px 0 0;font-size:13px;line-height:1.55}
+.mdl dt{margin-top:6px;font-size:11px;font-weight:800;color:var(--mute)}.mdl dt.ng{color:#ff8a98}.mdl dt.ok{color:#7ff0c4}
+.mdl dd{margin:0;font-weight:400;color:var(--ink)}.mdl dd.ok{font-weight:700}
+@media(max-width:560px){.mc{grid-template-columns:minmax(0,1fr)}.mmap{max-width:300px;margin:0 auto}}
 .mc .mh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mc .mi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;font-size:12px;font-weight:900}
 .mc .mt{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.35);border-radius:6px;padding:1px 7px;color:var(--mute)}
 .mc .mn{font-size:12px;font-weight:800;background:#4a2a3a;color:#ffc2cc;border-radius:6px;padding:1px 8px}
 .mc .mw{margin-top:2px;font-size:15px;font-weight:900;color:#ff8a98}
-.mc .my{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--ink)}
-.mc .mok{color:#7ff0c4}
 .mnone{margin:4px 0;color:var(--ok);font-weight:700}
 .clear{color:var(--ok)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -251,10 +299,8 @@ body{display:grid;grid-template-columns:minmax(218px,1fr) 412px 110px minmax(140
 main,.stage,.fieldbox,.botrow,aside{display:contents}
 .hud,.fside{zoom:1}
 /* 3列目：上からボタン（縦に4つ）・マーカー */
-header{grid-column:3;grid-row:1;padding:0;background:none;border:0}
-header .in{display:block;max-width:none}
-header .ttl{display:none}
-.ctrls{display:grid;grid-template-columns:1fr;gap:4px}
+header{display:none}
+.fieldbox>.ctrls{grid-column:3;grid-row:1;align-self:start;justify-self:stretch;width:auto;display:grid;grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;gap:4px}
 .ctrls button{min-height:26px;height:26px;padding:0 2px;font-size:10.5px;white-space:nowrap;border-radius:7px}
 .fside{display:contents}
 #markbox{grid-column:3;grid-row:2;align-self:start;justify-self:center;padding:3px}
@@ -272,7 +318,7 @@ header .ttl{display:none}
 .castrow{height:18px}
 .castrow b{left:6px;height:15px;line-height:15px;font-size:12px}
 .castrow i{height:5px}
-.hud{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;align-items:stretch;gap:4px;height:412px;min-height:0;order:0;padding-top:63px}
+.fieldbox>.hud{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;align-items:stretch;gap:4px;height:412px;min-height:0;order:0;padding-top:63px}
 .hud .sp{display:none}
 .hud .chat{order:1;flex:1 1 auto;height:auto;min-height:0;padding:4px 6px}
 #macwrap{flex:none}
@@ -294,7 +340,7 @@ header .ttl{display:none}
 .bar{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(4,30px);gap:3px;padding:4px}
 .slot{width:30px;height:30px}
 /* 2列目：マップ（412px四方） */
-.cvwrap{grid-column:2;grid-row:1/4}
+.fieldbox>.cvwrap{grid-column:2;grid-row:1/4}
 canvas{width:412px;max-width:none}
 /* 4列目：パーティ（1人1行で、スクロールせずに8人が入る大きさ） */
 #party .dbs{flex-wrap:nowrap}
@@ -348,18 +394,24 @@ button{touch-action:manipulation}
 </style>
 <script>/* 横画面のスマートフォン：遊ぶ画面（960×420）が画面にちょうど収まるよう、ページ全体を縮める。本文を組む前に決めて、ページが画面より横に広がらないようにする（広がると画面の大きさを正しく測れなくなる） */
 function fitPhone(){var on=matchMedia("(orientation:landscape) and (max-height:500px)").matches,sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height),w=Math.min(innerWidth,sw),h=Math.min(innerHeight,sh);var k=Math.min(w/960,h/420),de=document.documentElement;de.style.zoom=on?String(k.toFixed(4)):"";/* 画面が横長で高さに合わせて縮めたときは、余った横幅も使う（右に空きを作らない） */de.style.setProperty("--dw",on?Math.max(960,Math.floor(w/k)-1)+"px":"960px")}
-fitPhone();addEventListener("resize",fitPhone);</script>
+fitPhone();addEventListener("resize",fitPhone);
+/* パソコン（横幅 1501px 以上）：フィールドの枠の高さ --fh と、左右の列の縮める割合 --sf を決める。
+   196＝見出し49＋上下のすき間・枠・デバフと軽減の欄98。742＝右の列（マーカー＋パーティ）が縮めずに入る高さ。848＝左右の列の幅の合計。マップには、残りの幅の45%以上（高さが足りなければ高さいっぱい）を必ず残す */
+function fitPC(){var de=document.documentElement,w=innerWidth,h=innerHeight;if(w<1501||h<501){de.style.removeProperty("--fh");de.style.removeProperty("--sf");return}
+var fh=Math.max(445,h-196),x=w-441,f=Math.max(.6,Math.min(1,fh/742,(x-Math.min(fh,x*.45))/848));de.style.setProperty("--fh",fh+"px");de.style.setProperty("--sf",f.toFixed(4))}
+fitPC();addEventListener("resize",fitPC);</script>
 </head>
 <body>
 <header><div class="in"><div class="ttl">
 <h1>絶妖星乱舞 P4 シミュレーター</h1>
 <p>ネオエクスデス・カオスの真偽ギミックを、野良主流の処理法でイメトレするためのシミュレーターです。</p>
-</div><div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bGuide" type="button">ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bReset" type="button">リセット</button></div></div></header>
+</div></div></header>
 
 <main>
 <section class="stage">
   <div class="fieldbox">
     <div id="castbox" aria-live="off"></div>
+    <div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bGuide" type="button">ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bReset" type="button">リセット</button></div>
     <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="missbar" role="alert"></div>
     <div id="stickL" class="stick" role="application" aria-label="移動用のスティック（左）。倒した方向へ動く"><i></i></div><div id="stickR" class="stick" role="application" aria-label="移動用のスティック（右）。倒した方向へ動く"><i></i></div>
     <button id="bGo" type="button" hidden>開始</button>
@@ -448,7 +500,7 @@ fitPhone();addEventListener("resize",fitPhone);</script>
 <script>
 {
 const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d');
+const cv=$('cv');let ctx=cv.getContext('2d');/* ctx は、結果画面のマップを描くあいだだけ差し替える */
 const TH=['MT','ST','H1','H2'],DP=['D1','D2','D3','D4'],ROLES=[...TH,...DP];
 const isTH=r=>TH.includes(r);
 const roleCls=r=>r[0]==='M'||r[0]==='S'?'t':r[0]==='H'?'h':'d';
@@ -560,6 +612,12 @@ function setInfo(n){
   return res;
 }
 
+/* 散開になったほかの人に付くターゲットマーカー {ロール:マーカー}。攻撃マーカーを、タンヒラの散開・DPSの散開の順に使う（自分の番の番号は空けておき、自分が付けたマーカーとも重ねない）。
+   早デバフの分は、デバフと真偽がすべて出たあと（グランドクロス3回目のデバフが付いた時）から早デバフの着弾まで。遅デバフの分は、その1秒後から遅デバフの着弾まで */
+const ATK=['attack1','attack2','attack3'];
+function spreadMarks(){const t=g.t,n=t>=T0.gc3Db&&t<T0.set1?1:t>=T0.set1+1&&t<T0.set2?2:0,o={};if(!n)return o;
+  const si=setInfo(n),used=[myMark];[si.spread.TH,si.spread.DPS].forEach((r,i)=>{if(r===g.role)return;const k=[ATK[i],...ATK].find(x=>!used.includes(x));used.push(k);o[r]=k});return o}
+
 /* ---------- positions (the 野良主流 solution) ---------- */
 function modeAt(t){
   /* 無の氾濫：青・紫のアイコンが出る詠唱開始（T0.beam[0]）までは中央付近で待ち、出てから左右へ動く */
@@ -606,75 +664,117 @@ function gazeFace(r,n){
 }
 
 /* ---------- checks ---------- */
-function miss(title,why){
-  g.misses.push({t:g.t,title,why});fx('miss',{x:g.me.x,y:g.me.y},1.2);
+/* ミスを記録する。d：bad＝何がダメだったか、good＝どうするべきだったか、why＝そう判断する理由、
+   pred＝その場所なら正解かを返す関数（マップで緑に塗る）、goal＝正解の位置、face＝正解の向き、act＝動く・止まるの正解、draw＝マップに描く範囲。
+   全員の位置と向きは、ミスした瞬間のものを写しておく */
+function miss(title,d){
+  let goal=d.goal||null,pred=d.pred||null;
+  if(pred){if(!goal||!pred(goal)){const q=solve(goal||meP(),pred,0.01);if(pred(q))goal=q;else pred=null}}
+  g.misses.push({t:g.t,title,bad:d.bad,good:d.good+(goal&&!d.noPlace?'（マップの緑の「正解」：'+whereTxt(goal)+'）':''),why:d.why,goal,pred,face:d.face,act:d.act,draw:d.draw,
+    ps:ROLES.map(r=>({r,x:g.m[r].x,y:g.m[r].y,face:g.m[r].face}))});
+  fx('miss',{x:g.me.x,y:g.me.y},1.2);
   if(!setting.cont){g.over=true;g.running=false;setTimeout(()=>showResult(),500)}
   else toast(title);
 }
+/* 位置を言葉にする：中央／北（A）の内側・外側 */
+const whereTxt=p=>{const L=len(p);if(L<0.1)return'中央';const d=Math.atan2(p.x,-p.y)*180/Math.PI,k=Math.round(((d%360)+360)%360/45)%8;return dirName(d)+'（'+['A','2','B','3','C','4','D','1'][k]+'）の'+(L<0.45?'内側':'外側')};
 const meP=()=>({x:g.me.x,y:g.me.y});
 const moving=()=>g.t-g.me.lastMove<0.12;
+/* サンダガ・ブリザガを踏んだか・踏むべきだったかの文。avoid：踏まないのが正解か、hit：踏んでいたか、name：範囲の呼び名 */
+const stepBad=(name,avoid,hit)=>avoid===hit?(hit?name+'を踏んでいました。':name+'を踏んでいませんでした。'):'';
+const stepGood=(name,avoid)=>name+(avoid?'を踏まない':'を踏む');
+const LINE='サンダガの直線',FAN='ブリザガの扇';
 function checkBeam(){
-  fx('beam',{},0.9);const p=meP(),l=lat(p);
-  if(Math.abs(l)<BEAMW)return miss('無の氾濫：正面の直線に当たった','ネオエクスデスの正面の直線は、デバフに関係なく即死です。');
-  const side=Math.sign(l)===g.blue?'blue':'purple',want=beamWant(g.role),m=g.me;
-  if(side!==want)miss('無の氾濫：受ける色を間違えた',`${DB[m.wound].n}（${m.wound==='dead'?'青':'紫'}）＋${m.aragan?'アラガンフィールド':'死の超越'}。無の氾濫は${tf(g.T.beam)}なので、${want==='blue'?'青':'紫'}側で受けるのが正解でした。`);
+  fx('beam',{},0.9);const p=meP(),l=lat(p),m=g.me,want=beamWant(g.role),wj=want==='blue'?'青':'紫',ws=beamSide(g.role);
+  const same=m.aragan?!g.T.beam:g.T.beam;
+  const o={goal:target(g.role,'beam'),pred:q=>Math.abs(lat(q))>=BEAMW&&Math.sign(lat(q))===ws,draw:{k:'beam'},
+    good:`${wj}側で、正面の直線を踏まずにビームを受けます。`,
+    why:`${DB[m.wound].n}（${m.wound==='dead'?'青':'紫'}）＋${m.aragan?'アラガンフィールド':'死の超越'}で、無の氾濫は${tf(g.T.beam)}でした。この組み合わせは傷と${same?'同じ':'逆の'}色なので、${wj}側です。`};
+  if(Math.abs(l)<BEAMW)return miss('無の氾濫：正面の直線に当たった',{...o,bad:'ネオエクスデスの正面の赤い直線の上にいました。デバフに関係なく即死です。'});
+  const side=Math.sign(l)===g.blue?'blue':'purple';
+  if(side!==want)miss('無の氾濫：受ける色を間違えた',{...o,bad:`${side==='blue'?'青':'紫'}側でビームを受けていました。`});
 }
 function checkSet(n){
-  const si=setInfo(n),p=meP(),r=g.role,k=isTH(r)?'TH':'DPS';
+  const si=setInfo(n),p=meP(),r=g.role,k=isTH(r)?'TH':'DPS',kj=isTH(r)?'タンヒラ':'DPS';
   const spreads=[si.spread.TH,si.spread.DPS],stacks=[{h:si.stack.TH,k:'TH'},{h:si.stack.DPS,k:'DPS'}];
   fx('set',{spreads:spreads.map(x=>({x:g.m[x].x,y:g.m[x].y})),stacks:stacks.map(s=>({x:g.m[s.h].x,y:g.m[s.h].y}))},0.9);
   const name=n===1?'早デバフ':'遅デバフ',gcs=`グランドクロス${si.gc}回目（${tf(si.tr)}）`;
+  /* 自分の役目（散開・頭割り）と、その瞬間のほかの人の位置で見た正解の場所 */
+  const isSp=spreads.includes(r),P=ROLES.map(x=>({r:x,x:g.m[x].x,y:g.m[x].y})),at=x=>P.find(q=>q.r===x);
+  const myH=si.stack[k],otH=stacks.find(s=>s.k!==k).h,grp=(isTH(r)?TH:DP).filter(x=>x!==r&&!spreads.includes(x));
+  const pred=isSp?q=>P.every(o=>o.r===r||dist(q,o)>=RSP)
+    :q=>spreads.every(x=>dist(q,at(x))>=RSP)&&dist(q,at(otH))>=RST&&(myH===r?grp.filter(x=>dist(q,at(x))<RST).length>=2:dist(q,at(myH))<RST);
+  const north=n===1?'ネオエクスデスを北として':'Aを北として';
+  const job=isSp?`あなたは散開担当です。${n===1?'ビームを受けた側の外周':'タンヒラは西、DPSは東'}へ離れて、1人で受けます。`
+    :`あなたは頭割り担当です。${north}、ケフカの${isTH(r)?'北':'南'}に${kj}で集まり、${myH===r?'仲間2人以上に自分の円へ入ってもらいます':myH+'の円に一緒に入ります'}。`;
+  const why=`${gcs}で付いたデバフなので、${si.tr?'フォークライトニングが散開・水属性圧縮が頭割り':'フォークライトニングが頭割り・水属性圧縮が散開'}（${si.tr?'真はそのまま':'偽は逆'}）。散開は${spreads.join('・')}、頭割りの対象は${si.stack.TH}（タンヒラ）と${si.stack.DPS}（DPS）でした。`;
+  const o={goal:target(r,n===1?'set1':'set2'),pred,good:job,why,draw:{k:'set',spreads,stacks:stacks.map(s=>s.h)}};
   const accel=g.me.db.find(d=>d.key==='accel'&&d.exp===(n===1?T0.set1:T0.set2));
   if(accel){
-    const stay=accel.truth;
-    if(stay&&moving())return miss(`${name}：加速度爆弾で動いてしまった`,`あなたの加速度爆弾はグランドクロス${g.me.accGC}回目（${tf(accel.truth)}）で付いたので「動かない」が正解でした。`);
-    if(!stay&&!moving())return miss(`${name}：加速度爆弾で止まっていた`,`あなたの加速度爆弾はグランドクロス${g.me.accGC}回目（${tf(accel.truth)}）で付いたので「動く」が正解でした。着弾の瞬間に動き続けてください。`);
+    const stay=accel.truth,aw=`加速度爆弾はグランドクロス${g.me.accGC}回目（${tf(accel.truth)}）で付きました。真は「動かない」、偽は「動く」です。`,ao={draw:o.draw,why:aw,noPlace:true};
+    if(stay&&moving())return miss(`${name}：加速度爆弾で動いてしまった`,{...ao,act:'止まる',bad:'着弾の瞬間に動いていました。',good:'着弾の少し前に自分の場所へ着いて、着弾まで止まります。'});
+    if(!stay&&!moving())return miss(`${name}：加速度爆弾で止まっていた`,{...ao,act:'動く',bad:'着弾の瞬間に止まっていました。',good:'自分の場所で、着弾の瞬間まで小さく動き続けます。'});
   }
-  for(const s of spreads){if(s!==r&&dist(p,g.m[s])<RSP)return miss(`${name}：散開の円範囲に巻き込まれた`,`${s}の円範囲に入っていました。${gcs}なので、散開担当は${s}です。`)}
-  if(spreads.includes(r)){
+  for(const x of spreads){if(x!==r&&dist(p,g.m[x])<RSP)return miss(`${name}：散開の円範囲に巻き込まれた`,{...o,bad:`散開担当の${x}に近すぎて、${x}の円の中にいました。`})}
+  if(isSp){
     const near=ROLES.filter(x=>x!==r&&dist(p,g.m[x])<RSP);
-    if(near.length)return miss(`${name}：散開で他の人を巻き込んだ`,`あなたは${gcs}で散開担当でした（${g.me.fw==='fork'?'フォークライトニング':'水属性圧縮'}）。${n===1?'ビームを受けた側の外周':'タンヒラは西、DPSは東'}へ離れてください。`);
+    if(near.length)return miss(`${name}：散開で他の人を巻き込んだ`,{...o,bad:`あなたの円に${near.join('・')}を巻き込みました。`});
     return;
   }
   const inS=stacks.filter(s=>s.h===r||dist(p,g.m[s.h])<RST);
-  if(!inS.find(s=>s.k===k))return miss(`${name}：頭割りに入れていない`,`${gcs}なので、${k==='TH'?'タンヒラ':'DPS'}の頭割り対象は${si.stack[k]}です。${n===1?'ネオエクスデスを北として、ケフカの北でタンヒラ、南でDPS':'Aを北として、ケフカの北でタンヒラ、南でDPS'}が頭割りします。`);
-  if(inS.length>1)return miss(`${name}：頭割りが重なった`,'タンヒラとDPSの頭割りの両方に入っていました。');
-  if(si.stack[k]===r){const grp=(k==='TH'?TH:DP).filter(x=>x!==r&&!spreads.includes(x)&&dist(p,g.m[x])<RST);if(grp.length<2)return miss(`${name}：頭割りの人数が足りない`,`あなたが頭割り対象でした。${n===1?'ネオエクスデスを北として':'Aを北として'}、ケフカの${k==='TH'?'北':'南'}で仲間と重なってください。`)}
+  if(!inS.find(s=>s.k===k))return miss(`${name}：頭割りに入れていない`,{...o,bad:`${kj}の頭割り（${myH}の円）の外にいました。`});
+  if(inS.length>1)return miss(`${name}：頭割りが重なった`,{...o,bad:'タンヒラとDPSの頭割りの、両方の円に入っていました。'});
+  if(myH===r){const cnt=grp.filter(x=>dist(p,g.m[x])<RST);if(cnt.length<2)return miss(`${name}：頭割りの人数が足りない`,{...o,bad:`あなたの頭割りの円に、仲間が${cnt.length}人しか入っていませんでした（2人必要）。`})}
 }
 function checkThunder(){
-  fx('thunder',{},0.8);
-  if(!thunderOK(meP()))miss('もりもりサンダガ：安置を間違えた',`サンダガは${tf(g.T.cT)}（詠唱中のケフカの球）でした。${g.T.cT?'直線を踏まない':'直線を踏む'}が正解です。`);
+  fx('thunder',{},0.8);const p=meP(),a=g.T.cT;
+  if(!thunderOK(p))miss('もりもりサンダガ：安置を間違えた',{bad:stepBad(LINE,a,stripeHit(g.th,p)),good:stepGood(LINE,a)+'場所で受けます。',
+    why:`詠唱中のケフカの球は${tf(a)}でした。真は「踏まない」、偽は「踏む」です。`,pred:thunderOK,goal:target(g.role,'gaze1'),draw:{k:'tele',th:g.th}});
 }
 function checkMM(i){const q=g.mm[i];fx('mm',{i},0.8);const p=meP();
-  if(stripeHit(q.th,p)===q.tT||quadHit(q.bz,p)===q.tB)miss(`なぞなぞマジック${i+1}回目：安置を間違えた`,`サンダガは${tf(q.tT)}（${q.tT?'直線を踏まない':'直線を踏む'}）、ブリザガは${tf(q.tB)}（${q.tB?'扇を踏まない':'扇を踏む'}）でした。両方を満たす場所が安置です。`);
+  if(!mmOK(i,p))miss(`なぞなぞマジック${i+1}回目：安置を間違えた`,{bad:stepBad(LINE,q.tT,stripeHit(q.th,p))+stepBad(FAN,q.tB,quadHit(q.bz,p)),
+    good:`${stepGood(LINE,q.tT)}・${stepGood(FAN,q.tB)}、の両方を満たす場所で受けます。`,
+    why:`ケフカの上の球（サンダガ）は${tf(q.tT)}、下の球（ブリザガ）は${tf(q.tB)}でした。真は「踏まない」、偽は「踏む」です。`,pred:v=>mmOK(i,v),goal:target(g.role,'mm'+i),draw:{k:'tele',th:q.th,bz:q.bz}});
 }
 function checkBliz(){
-  fx('bliz',{},0.8);
-  if(!blizOK(meP()))miss('ひろげるブリザガ：安置を間違えた',`ブリザガは${tf(g.T.cB)}（詠唱中のケフカの球）でした。${g.T.cB?'扇を踏まない':'扇を踏む'}が正解です。`);
+  fx('bliz',{},0.8);const p=meP(),a=g.T.cB;
+  if(!blizOK(p))miss('ひろげるブリザガ：安置を間違えた',{bad:stepBad(FAN,a,quadHit(g.bz,p)),good:stepGood(FAN,a)+'場所で受けます。',
+    why:`詠唱中のケフカの球は${tf(a)}でした。真は「踏まない」、偽は「踏む」です。`,pred:blizOK,goal:target(g.role,'set2'),draw:{k:'tele',bz:g.bz}});
 }
 function checkGaze(n){
   const holders=ROLES.filter(r=>g.m[r].gazeGC===n),tr=gcT(n),p=meP();
   fx('gaze',{pts:holders.map(r=>({x:g.m[r].x,y:g.m[r].y}))},0.9);
-  const nm=n===1?'早呪詛':'遅呪詛';
-  if(holders.includes(g.role)&&len(p)>RTGT)return miss(`${nm}：呪詛持ちがケフカのタゲサ内にいない`,'呪詛の叫声を持っている人はケフカのターゲットサークル内に入ります。');
+  const nm=n===1?'早呪詛':'遅呪詛',draw={k:'gaze',holders},face=gazeFace(g.role,n);
+  const why=`呪詛の叫声はグランドクロス${n}回目（${tf(tr)}）で付きました。真は「見ない」、偽は「見る」です。`;
+  if(holders.includes(g.role)&&len(p)>RTGT)return miss(`${nm}：呪詛持ちがケフカのタゲサ内にいない`,{bad:'呪詛の叫声を持っているのに、ケフカのターゲットサークルの外にいました。',good:'ケフカのターゲットサークルの中に入ります。',
+    why:'呪詛持ちが中央に固まると、全員が「中央を見る・見ない」だけで処理できます。',pred:q=>len(q)<=RTGT,goal:target(g.role,'gaze'+n),draw});
   const f=vec(g.me.face);
   for(const h of holders){if(h===g.role)continue;const s=g.m[h],v={x:s.x-p.x,y:s.y-p.y},L=len(v);if(L<0.02)continue;
     const ang=Math.acos(Math.max(-1,Math.min(1,(v.x*f.x+v.y*f.y)/L)))*180/Math.PI,look=ang<60;
-    if(tr&&look)return miss(`${nm}：視線を見てしまった`,`呪詛の叫声はグランドクロス${n}回目（真）で付いたので「見ない」が正解でした。中央から外を向きます。`);
-    if(!tr&&!look)return miss(`${nm}：視線を見ていなかった`,`呪詛の叫声はグランドクロス${n}回目（偽）で付いたので「見る」が正解でした。中央の呪詛持ちの方を向きます。`);
+    const who=holders.includes(g.role)?'もう1人の呪詛持ち（'+h+'）':'中央の呪詛持ち';
+    if(tr&&look)return miss(`${nm}：視線を見てしまった`,{bad:`${dirName(g.me.face)}を向いていて、呪詛持ちの${h}が視界に入っていました。`,good:`${who}に背を向けます。あの位置からは${dirName(face)}向きです（マップの緑の矢印）。`,why,face,draw});
+    if(!tr&&!look)return miss(`${nm}：視線を見ていなかった`,{bad:`${dirName(g.me.face)}を向いていて、呪詛持ちの${h}が視界に入っていませんでした。`,good:`${who}の方を向きます。あの位置からは${dirName(face)}向きです（マップの緑の矢印）。`,why,face,draw});
   }
 }
 function checkMark(el){
   const marks=el==='fire'?g.fireMarks:g.waterMarks,shape=el==='fire'?fireShape():waterShape(),p=meP(),nm=el==='fire'?'混沌の炎':'混沌の水';
   fx('mark',{marks,shape},0.8);
-  const tr=el==='fire'?fireTruth():waterTruth();
-  if(shape==='circle'&&marks.some(q=>dist(p,q)<RFIRE))miss(`${nm}：円範囲（タケノコ）を避けていない`,`${nm}は${tf(tr)}なので円範囲でした。デバフが切れて足元に予兆が出たら、すぐ外へ離れます。`);
-  if(shape==='donut'&&marks.some(q=>dist(p,q)>RDONUT))miss(`${nm}：ドーナツの内側にいない`,`${nm}は${tf(tr)}なのでドーナツ範囲でした。全員中央に集まり、着弾までドーナツの穴の中で待ちます。`);
+  const tr=el==='fire'?fireTruth():waterTruth(),me=ROLES.indexOf(g.role),draw={k:'mark',marks,shape};
+  const why=`${nm}は${tf(tr)}でした。${el==='fire'?'真は円範囲、偽はドーナツ':'真はドーナツ、偽は円範囲'}です。`,goal=target(g.role,el==='fire'?(shape==='circle'?'set2pre':'center'):'magicout');
+  if(shape==='circle'&&marks.some(q=>dist(p,q)<RFIRE)){
+    const own=dist(p,marks[me])<RFIRE,oth=ROLES.filter((r,i)=>i!==me&&dist(p,marks[i])<RFIRE);
+    miss(`${nm}：円範囲（タケノコ）を避けていない`,{bad:`${[own?'自分':'',...oth].filter(Boolean).join('・')}の足元に出た円の中に、着弾まで残っていました。`,good:'デバフが切れるまで中央に集まり、足元に円が出たらすぐ円の外へ離れます。',why,pred:q=>marks.every(o=>dist(q,o)>=RFIRE),goal,draw});
+  }
+  if(shape==='donut'&&marks.some(q=>dist(p,q)>RDONUT)){
+    /* 自分のデバフが切れた場所が離れていたか（離れていると、全員の穴が重ならず安全な場所がなくなる） */
+    const far=marks.some((q,i)=>i!==me&&dist(marks[me],q)>RDONUT),others=marks.filter((q,i)=>i!==me);
+    miss(`${nm}：ドーナツの内側にいない`,{bad:far?'デバフが切れた瞬間に中央から離れていたので、あなたのドーナツの穴がほかの人の穴と重なりませんでした。':'着弾のときに、ドーナツの穴の外に出ていました。',good:'デバフが切れる前に全員で中央に集まり、着弾までその穴の中で動かずに待ちます。',why,pred:q=>others.every(o=>dist(q,o)<=RDONUT),goal:far?{x:0,y:0}:goal,draw:{...draw,marks:far?others:marks}});
+  }
 }
 function checkOut(){
-  fx('out',{},0.9);const p=meP();
-  const t=stripeHit(g.oth,p)!==outEffT(),b=quadHit(g.obz,p)!==outEffB();
-  if(!t||!b)miss('マジックアウト：安置を間違えた',`サンダガ：詠唱時${tf(g.T.cT)}・アウト時の上の球${tf(g.T.oT)} →「${outEffT()?'踏まない':'踏む'}」。ブリザガ：詠唱時${tf(g.T.cB)}・アウト時の下の球${tf(g.T.oB)} →「${outEffB()?'踏まない':'踏む'}」。`);
+  fx('out',{},0.9);const p=meP(),aT=outEffT(),aB=outEffB();
+  if(!outOK(p))miss('マジックアウト：安置を間違えた',{bad:stepBad(LINE,aT,stripeHit(g.oth,p))+stepBad(FAN,aB,quadHit(g.obz,p)),good:`${stepGood(LINE,aT)}・${stepGood(FAN,aB)}、の両方を満たす場所で受けます。`,
+    why:`サンダガは詠唱時が${tf(g.T.cT)}・アウト時が${tf(g.T.oT)}で${aT?'同じな':'違う'}ので「${aT?'踏まない':'踏む'}」。ブリザガは詠唱時が${tf(g.T.cB)}・アウト時が${tf(g.T.oB)}で${aB?'同じな':'違う'}ので「${aB?'踏まない':'踏む'}」です。`,pred:outOK,goal:target(g.role,'magicout'),draw:{k:'tele',th:g.oth,bz:g.obz}});
 }
 /* 判定を通った（ミスが増えなかった）ら、自分のキャラのところに「CLEAR！」を出す */
 const judged=fn=>(...a)=>{const n=g.misses.length;fn(...a);if(g.misses.length===n&&!g.over)fx('clear',{},1.4)};
@@ -901,6 +1001,8 @@ function draw(){castRows.length=0;
     /* ターゲットマーカー：いちばん上に出す */
     if(myMark){const im=MARK_IMG[myMark],sz=36;if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-sz/2,top-sz-2,sz,sz)}
   }
+  /* 散開になったほかの人の頭上のターゲットマーカー（自分の分は自分で付ける） */
+  {const mk=spreadMarks();for(const r in mk){const m=g.m[r],im=MARK_IMG[mk[r]],z=36*(1+SK)/2,gz=m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5)?18:0;if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,sx(m)-z/2,sy(m)-15*SK-3-gz-z,z,z)}}
   // ほかのキャラの呪詛（視線）だけはキャラの上に出す
   for(const r of ROLES){if(r===g.role)continue;const m=g.m[r];if(m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5))txt('視線',sx(m),sy(m)-9-15*SK,11,'#ffb070',800)}
   // ケフカの真偽の球（いちばん上のレイヤー）
@@ -1039,15 +1141,53 @@ function hint(){
   return '<div class="now">'+now+'</div><div class="hcs">'+R.join('')+'</div>';
 }
 let toastEl=null;function toast(s){const bar=$('missbar');if(!toastEl){toastEl=document.createElement('div');toastEl.className='m';bar.append(toastEl)}
-  /* フィールドの枠の右端から10px内側にそろえる（マップ右の列の上の空き）。幅はマップの幅まで */{const w=cv.parentElement.getBoundingClientRect(),c=cv.getBoundingClientRect(),fbr=cv.closest('.fieldbox').getBoundingClientRect(),fb=fbr.width?fbr:w;bar.style.right=(w.right-fb.right+10)+'px';bar.style.maxWidth=(c.width-20)+'px';bar.style.top=(c.top-w.top+2)+'px'}
+  /* フィールドの枠の右端から10px内側にそろえる（マップ右の列の上の空き）。幅はマップの幅まで。右上のボタンに重ならないよう、そのすぐ下に出す */{const k=cv.closest('.fieldbox').querySelector('.ctrls').getBoundingClientRect();const w=cv.parentElement.getBoundingClientRect(),c=cv.getBoundingClientRect(),fbr=cv.closest('.fieldbox').getBoundingClientRect(),fb=fbr.width?fbr:w;bar.style.right=(w.right-fb.right+10)+'px';bar.style.maxWidth=(c.width-20)+'px';bar.style.top=(Math.max(w.top+2,k.bottom+4)-w.top)+'px'}
   toastEl.textContent='ミス：'+s;toastEl.classList.add('on');let fs=24;toastEl.style.fontSize=fs+'px';while(fs>11&&toastEl.scrollWidth>toastEl.clientWidth){fs--;toastEl.style.fontSize=fs+'px'}clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('on'),2200)}
 
 /* ---------- result ---------- */
-/* 結果画面のミス一覧：1件ずつカードにする。上に「時刻・ギミック名」、太字で「何を間違えたか」、下に説明（正解の文は緑で強調） */
+/* 結果画面のミス一覧：1件ずつカードにする。左にミスした瞬間のマップ、右に「ダメだったこと」「どうするべきだったか」「理由」 */
 function missListHtml(){if(!g.misses.length)return '<p class="mnone">ミスはありませんでした</p>';
-  return '<div class="mlist">'+g.misses.map((x,i)=>{const k=x.title.indexOf('：'),name=k>=0?x.title.slice(0,k):'',what=k>=0?x.title.slice(k+1):x.title;
-    const why=x.why.replace(/([^。]*正解[^。]*。?)/g,'<b class="mok">$1</b>');
-    return '<div class="mc"><div class="mh"><span class="mi">'+(i+1)+'</span><span class="mt">'+x.t.toFixed(1)+'s</span>'+(name?'<span class="mn">'+name+'</span>':'')+'</div><div class="mw">'+what+'</div><p class="my">'+why+'</p></div>'}).join('')+'</div>'}
+  return '<p class="mleg"><span class="lg-me">赤い輪</span>＝ミスした瞬間のあなた　<span class="lg-ok">緑</span>＝正解の場所・向き</p><div class="mlist">'+g.misses.map((x,i)=>{const k=x.title.indexOf('：'),name=k>=0?x.title.slice(0,k):'',what=k>=0?x.title.slice(k+1):x.title;
+    return '<div class="mc"><canvas class="mmap" data-i="'+i+'" role="img" aria-label="'+what+'。ミスした瞬間のマップ"></canvas><div class="mbody"><div class="mh"><span class="mi">'+(i+1)+'</span><span class="mt">'+x.t.toFixed(1)+'s</span>'+(name?'<span class="mn">'+name+'</span>':'')+'</div><div class="mw">'+what+'</div>'
+      +'<dl class="mdl"><dt class="ng">ダメだったこと</dt><dd>'+x.bad+'</dd><dt class="ok">どうするべきだったか</dt><dd class="ok">'+x.good+'</dd><dt>理由</dt><dd>'+x.why+'</dd></dl></div></div>'}).join('')+'</div>'}
+/* ミスした瞬間のマップを1枚描く。本番のマップと同じ描き方の関数を使うため、描くあいだだけ描き先と大きさ（ctx・W・S・CX・CY）を差し替える */
+const MMAP=340;
+function drawMissMap(c,x){
+  const sv=[ctx,W,S,CX,CY],d=Math.max(1.5,window.devicePixelRatio||1);
+  c.width=c.height=Math.round(MMAP*d);ctx=c.getContext('2d');W=MMAP;S=W/2.25;CX=CY=W/2;ctx.setTransform(d,0,0,d,0,0);
+  try{
+    const D=x.draw,me=x.ps.find(q=>q.r===g.role),at=r=>x.ps.find(q=>q.r===r);
+    const gr=ctx.createRadialGradient(CX,CY,0,CX,CY,S);gr.addColorStop(0,'#2a2140');gr.addColorStop(1,'#151022');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(CX,CY,S,0,Math.PI*2);ctx.fill();
+    if(D.k==='beam'){ctx.save();clipArena();for(const s of[1,-1]){ctx.fillStyle=s===g.blue?'rgba(61,139,255,.32)':'rgba(180,92,255,.32)';ctx.fillRect(s>0?CX:0,0,W/2,W)}ctx.fillStyle='rgba(230,20,30,.8)';ctx.fillRect(CX-BEAMW*S,0,BEAMW*2*S,W);ctx.restore()}
+    if(D.th)drawStripes(D.th,TELE_FILL);
+    if(D.bz)drawQuads(D.bz,TELE_FILL);
+    if(D.k==='mark')drawMarks(D.marks,D.shape,0.3);
+    if(D.k==='set'){D.spreads.forEach(r=>circ(at(r),RSP,'rgba(190,90,255,.25)','#d8a8ff',1.5));D.stacks.forEach(r=>circ(at(r),RST,'rgba(255,200,60,.22)','#ffd76a',1.5))}
+    /* 正解の場所を緑に塗る */
+    if(x.pred){const st=3;ctx.save();clipArena();ctx.fillStyle='rgba(50,230,140,.38)';for(let a=0;a<W;a+=st)for(let b=0;b<W;b+=st){const q={x:(a+st/2-CX)/S,y:(b+st/2-CY)/S};if(q.x*q.x+q.y*q.y<=1.02&&x.pred(q))ctx.fillRect(a,b,st,st)}ctx.restore()}
+    ctx.strokeStyle='rgba(255,93,122,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,S,0,Math.PI*2);ctx.stroke();
+    [['A',0,'#ff5d6c'],['2',45,'#f0d040'],['B',90,'#f0d040'],['3',135,'#4aa8ff'],['C',180,'#4aa8ff'],['4',225,'#b67cff'],['D',270,'#b67cff'],['1',315,'#ff5d6c']].forEach(([l,a,col])=>{const v=mul(vec(a),0.88);txt(l,sx(v),sy(v),12,col,800)});
+    circ({x:0,y:0},RTGT,null,'rgba(255,80,110,.8)',1.5);circ({x:0,y:0},0.035,'#c33a62','rgba(255,255,255,.6)',1);
+    if(D.k==='beam')for(const s of[1,-1]){const im=BEAM_IMG[s===g.blue?'blue':'purple'],bx=CX+s*58,by=20;if(im.complete&&im.naturalWidth)ctx.drawImage(im,bx-15,by-15,30,30)}
+    const arrow=(p,deg,col,L0,L1)=>{const f=vec(deg),n=vec(deg+90),X=sx(p),Y=sy(p);ctx.strokeStyle=ctx.fillStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(X+f.x*L0,Y+f.y*L0);ctx.lineTo(X+f.x*L1,Y+f.y*L1);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(X+f.x*(L1+11),Y+f.y*(L1+11));ctx.lineTo(X+f.x*L1+n.x*8,Y+f.y*L1+n.y*8);ctx.lineTo(X+f.x*L1-n.x*8,Y+f.y*L1-n.y*8);ctx.closePath();ctx.fill()};
+    const col=r=>({t:'#3f7fe6',h:'#3cb067',d:'#d24848'})[roleCls(r)];
+    for(const q of x.ps){if(q.r===g.role)continue;const X=sx(q),Y=sy(q);ctx.globalAlpha=.8;ctx.fillStyle=col(q.r);ctx.beginPath();ctx.arc(X,Y,10,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;txt(q.r,X,Y,9,'#fff',800);
+      if(D.k==='gaze'&&D.holders.includes(q.r)){ctx.strokeStyle='#ffb070';ctx.lineWidth=3;ctx.beginPath();ctx.arc(X,Y,13,0,Math.PI*2);ctx.stroke()}}
+    /* 自分がいた場所 → 正解の場所 */
+    const X=sx(me),Y=sy(me);
+    if(x.goal){const a=sx(x.goal),b=sy(x.goal),L=Math.hypot(a-X,b-Y);
+      if(L>34){const ux=(a-X)/L,uy=(b-Y)/L;ctx.strokeStyle='#eafff4';ctx.lineWidth=2.5;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(X+ux*17,Y+uy*17);ctx.lineTo(a-ux*15,b-uy*15);ctx.stroke();ctx.setLineDash([])}
+      ctx.fillStyle='rgba(10,60,35,.85)';ctx.strokeStyle='#5fe0b0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(a,b,12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a-5,b);ctx.lineTo(a-1,b+4);ctx.lineTo(a+6,b-5);ctx.stroke()}
+    if(x.face!=null){arrow(me,me.face,'#ff5d6c',14,34);arrow(me,x.face,'#5fe0b0',14,44)}
+    ctx.fillStyle=col(g.role);ctx.beginPath();ctx.arc(X,Y,12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ff3348';ctx.lineWidth=4;ctx.beginPath();ctx.arc(X,Y,14,0,Math.PI*2);ctx.stroke();txt(g.role,X,Y,10,'#fff',800);
+    /* 名前札。上下のうち、マップからはみ出さず、もう一方の札と重ならない側に置く */
+    const lab=(s,px,py,fc,up)=>{ctx.font='900 13px "M PLUS 1p",sans-serif';const w=ctx.measureText(s).width+12,lx=Math.max(w/2+2,Math.min(W-w/2-2,px)),ly=Math.max(11,Math.min(W-11,py+(up?-27:27)));ctx.fillStyle='rgba(10,6,20,.86)';ctx.beginPath();ctx.roundRect(lx-w/2,ly-10,w,20,5);ctx.fill();txt(s,lx,ly+1,13,fc,900)};
+    const up=x.goal?Y<=sy(x.goal):x.face!=null?vec(me.face).y+vec(x.face).y>0:true;
+    lab('あなた',X,Y,'#ff9aa6',up);if(x.goal)lab('正解',sx(x.goal),sy(x.goal),'#7ff0c4',!up);
+    if(x.act)lab('正解：'+x.act,X,Y,'#7ff0c4',!up);
+  }finally{[ctx,W,S,CX,CY]=sv}
+}
 function showResult(){
   const T=g.T,ok=!g.misses.length,me=g.me;
   const s1=setInfo(1),s2=setInfo(2);
@@ -1070,6 +1210,7 @@ function showResult(){
   <section><h3>今回の真偽</h3><table class="rv"><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></section></div>
   <div class="btns"><button id="bAgain" type="button" style="background:linear-gradient(90deg,#ff5d7a,#ff9a5d)">もう一度（${g.role}）</button><button id="bRole" type="button">ロールを変える</button><button id="bLook" type="button">フィールドを見る</button></div>`;
   $('res').classList.remove('hide');
+  $('resCard').querySelectorAll('.mmap').forEach(c=>drawMissMap(c,g.misses[+c.dataset.i]));
   $('bAgain').onclick=()=>{$('res').classList.add('hide');start()};
   $('bRole').onclick=()=>{$('res').classList.add('hide');$('start').classList.remove('hide')};
   $('bLook').onclick=()=>$('res').classList.add('hide');
