@@ -958,11 +958,14 @@ function setInfo(n){
   return res;
 }
 
-/* 散開になったほかの人に付くターゲットマーカー {ロール:マーカー}。攻撃マーカーを、タンヒラの散開・DPSの散開の順に使う（自分の番の番号は空けておき、自分が付けたマーカーとも重ねない）。
+/* 散開になったほかの人に付くターゲットマーカー {ロール:マーカー}。タンヒラ＝早 攻撃1・遅 攻撃2、DPS＝早 足止め1・遅 足止め2。
+   ゲームと同じく、同じマーカーは1人にしか付かない（自分があとから付けたら自分へ、ほかの人があとから付けたらその人へ移る）。
    早デバフの分は、デバフと真偽がすべて出たあと（グランドクロス3回目のデバフが付いた時）から早デバフの着弾まで。遅デバフの分は、その1秒後から遅デバフの着弾まで */
-const ATK=['attack1','attack2','attack3'];
+const SPREAD_MK={1:{TH:'attack1',DPS:'bind1'},2:{TH:'attack2',DPS:'bind2'}};
 function spreadMarks(){const t=g.t,n=t>=T0.gc3Db&&t<T0.set1?1:t>=T0.set1+1&&t<T0.set2?2:0,o={};if(!n)return o;
-  const si=setInfo(n),used=[myMark];[si.spread.TH,si.spread.DPS].forEach((r,i)=>{if(r===g.role)return;const k=[ATK[i],...ATK].find(x=>!used.includes(x));used.push(k);o[r]=k});return o}
+  const sp=setInfo(n).spread;for(const k of['TH','DPS']){const r=sp[k],m=SPREAD_MK[n][k];if(r!==g.role&&m!==myMark)o[r]=m}return o}
+/* ほかの人がマーカーを付ける時点で、自分が同じマーカーを付けていたら、自分のは外れる */
+function takeMark(n){const sp=setInfo(n).spread;for(const k of['TH','DPS'])if(sp[k]!==g.role&&SPREAD_MK[n][k]===myMark){myMark=null;renderMarks()}}
 
 /* ---------- positions (the 野良主流 solution) ---------- */
 function modeAt(t){
@@ -1959,7 +1962,7 @@ function autoPress(name){if(!setting.autoMac)return;const m=findMacro(name);/* �
   if(!m){chatAdd('auto','（マクロ自動流し）「'+name+'」のマクロがありません');return}
   runMacro(m)}
 const tv=b=>b?'本当':'嘘';
-function autoSchedule(){const E=(t,fn)=>g.ev.push({t,fn});const chN=n=>{const el=n===1?g.ch1:(g.ch1==='fire'?'water':'fire');return el==='fire'?'ほのお':'つなみ'};
+function autoSchedule(){const E=(t,fn)=>g.ev.push({t,fn});E(T0.gc3Db,()=>takeMark(1));E(T0.set1+1,()=>takeMark(2));const chN=n=>{const el=n===1?g.ch1:(g.ch1==='fire'?'water':'fire');return el==='fire'?'ほのお':'つなみ'};
   /* 真偽の球が見えたらすぐ押す（詠唱開始の0.3秒後）。早水雷・遅水雷・加速度は、GC1とGC2の真偽がそろった時点で0.3秒おきに続けて押す */
   E(T0.gc1[0]+0.3,()=>autoPress('GC1'+tv(gcT(1))));
   E(T0.ch1[0]+0.3,()=>autoPress(chN(1)+tv(g.T.ch1)));
