@@ -480,7 +480,7 @@ fitPC();addEventListener("resize",fitPC);</script>
   <div class="roles jobs" id="jobs"></div>
   <label class="ck"><input type="checkbox" id="ckGuide" checked>ガイド（正解の位置とヒント）を表示する</label>
   <label class="ck"><input type="checkbox" id="ckCont">ミスしても最後まで続ける</label>
-  <label class="ck"><input type="checkbox" id="ckSkip">冒頭のおちょくりソウルを飛ばす（なぞなぞマジック1回目の手前から始める）</label>
+  <label class="ck"><input type="checkbox" id="ckSkip">冒頭のおちょくりソウルを飛ばす（なぞなぞマジック1回目の2秒前から始める）</label>
   <button class="go" id="bStart" type="button">決定</button>
 </div></div>
 <div id="res" class="modal hide"><div class="card" id="resCard"></div></div>
@@ -531,8 +531,8 @@ if(setting.charGuide===undefined)setting.charGuide=true;
 /* ---------- game setup ---------- */
 function newGame(){
   const T={gc1:rb(),gc2:rb(),gc3:rb(),ch1:rb(),ch2:rb(),beam:rb(),cT:rb(),cB:rb(),oT:rb(),oB:rb()};
-  /* おちょくりソウルを飛ばすときは、その詠唱が終わった時点（T0.soul[1]）から始める */
-  g={T,role:setting.role,t:setting.skipSoul?T0.soul[1]:0,ch1:rb()?'fire':'water',fwEarly:rb()?1:2,ex:45,chaos:315,blue:rb()?1:-1,
+  /* おちょくりソウルを飛ばすときは、なぞなぞマジック1回目の詠唱が始まる2秒前から始める（詠唱の終わりから始めると約5秒なにも起きず、止まって見えるため） */
+  g={T,role:setting.role,t:setting.skipSoul?T0.mm[0][0]-2:0,ch1:rb()?'fire':'water',fwEarly:rb()?1:2,ex:45,chaos:315,blue:rb()?1:-1,
      th:{dir:rb()?45:135,flip:rb()?1:-1},bz:rb()?'NWSE':'NESW',oth:{dir:rb()?45:135,flip:rb()?1:-1},obz:rb()?'NWSE':'NESW',
      mm:[0,1,2].map(()=>({th:{dir:rb()?45:135,flip:rb()?1:-1},bz:rb()?'NWSE':'NESW',tT:rb(),tB:rb()})),
      m:{},misses:[],fx:[],cache:{},fireMarks:null,waterMarks:null,over:false,running:true,ev:[],click:null};
