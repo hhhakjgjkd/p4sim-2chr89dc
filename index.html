@@ -147,7 +147,8 @@ canvas{width:min(100%,max(320px,calc(100vh - 232px)))}
 #partyPanel h2{margin-bottom:4px}
 /* 開始ボタン：フィールドの真ん中。押すまで時間は進まない */
 #bGo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;min-width:180px;padding:16px 40px;font-size:24px;font-weight:800;border-radius:14px;background:linear-gradient(90deg,#ff5d7a,#ff9a5d);box-shadow:0 6px 24px rgba(0,0,0,.55)}
-#bGo[hidden]{display:none}
+#bGo[hidden],#bResult[hidden]{display:none}
+#bResult{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:4;min-height:0;height:36px;padding:0 20px;font-size:15px;font-weight:800;white-space:nowrap;border-radius:10px;background:linear-gradient(90deg,#ff5d7a,#ff9a5d);box-shadow:0 3px 12px rgba(0,0,0,.55)}
 /* ターゲットマーカー：マップの左下。押すと自分のキャラクターの上に出る（もう一度押すと消える） */
 #markbox{align-self:flex-start;background:rgba(20,13,28,.78);border:1px solid var(--line);border-radius:10px;padding:6px}
 #markbox .mh{font-size:11px;font-weight:700;color:var(--mute);margin:0 0 4px 2px}
@@ -324,7 +325,7 @@ html.layedit [data-ly]::after{content:'✥ ' attr(data-ly);position:absolute;rig
 html.layedit [data-ly].lygrab{cursor:grabbing;opacity:.85;outline-color:#ffe066;z-index:8}
 html.layedit #castbox{min-height:64px;background:rgba(20,13,28,.7);pointer-events:auto}
 html.layedit #hintPanel.off,html.layedit #tlPanel.off{visibility:visible}
-html.layedit #bGo{visibility:hidden}
+html.layedit #bGo,html.layedit #bResult{visibility:hidden}
 html.layedit .cvwrap{opacity:.45}
 .mi.drag,#party .row.drag{outline:2px solid #ffe066;opacity:.8}
 #lyBar{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:7px 10px;border:1px solid #7ff0c4;border-radius:12px;background:#17241f;box-shadow:0 6px 24px rgba(0,0,0,.6)}
@@ -390,7 +391,8 @@ header,aside,.notes,.botrow,.keys,.ctrls,.fside,#markbox .mh,#missbar,#copy,#wip
 .hud,.fside{zoom:1}
 /* マーカー：大きさ（--c）・列の数（.two）・マップを左へ寄せる量（--shift）は、fitMarks() が画面の実際の大きさから決める */
 #cv{position:relative;left:calc(-1*var(--shift,0px))}
-#bGo{left:calc(50% - var(--shift,0px))}
+#bGo,#bResult{left:calc(50% - var(--shift,0px))}
+#bResult{top:calc(var(--map) + 17px);bottom:auto;height:28px;padding:0 14px;font-size:13px}
 #markbox{align-self:flex-end;margin:0 -2px 0 0;padding:0;border:0;background:none}
 #markgrid{grid-template-columns:var(--c,26px);gap:2px}
 #markgrid button{width:var(--c,26px);height:var(--c,26px);min-width:0;min-height:0;padding:0;border-radius:6px;background:#0d0814;border-color:#4a3566;touch-action:manipulation}
@@ -499,7 +501,7 @@ fitPC();addEventListener("resize",fitPC);</script>
     <div id="spL" class="spb"><button id="spPause" type="button">一時停止</button><button id="spReset" type="button">リセット</button></div><div id="spR" class="spb"><button id="spTurn" type="button" aria-label="その場で回る"><b>↻</b>回る</button><button id="spAuto" type="button">マクロ<br>自動流し<br>ON</button></div>
     <div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bReset" type="button">リセット</button><button id="bGuide" type="button">全体ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bLayout" type="button" title="画面の配置や並び順を変える">HUD配置を変える</button></div>
     <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="missbar" role="alert"></div>
-    <button id="bGo" type="button" hidden>開始</button>
+    <button id="bGo" type="button" hidden>開始</button><button id="bResult" type="button" hidden>結果を見る</button>
 </div>
     <div class="fside"><div id="markbox"><div class="mh">マーカー</div><div id="markgrid"></div></div>
     <div class="panel" id="partyPanel"><h2>パーティ</h2><div id="party"></div></div></div>
@@ -1593,7 +1595,8 @@ function showResult(){
   $('resCard').querySelectorAll('.mmap').forEach(c=>drawMissMap(c,g.misses[+c.dataset.i]));
   $('bAgain').onclick=()=>{$('res').classList.add('hide');start()};
   $('bRole').onclick=()=>{$('res').classList.add('hide');$('start').classList.remove('hide')};
-  $('bLook').onclick=()=>$('res').classList.add('hide');
+  $('bLook').onclick=()=>{$('res').classList.add('hide');$('bResult').hidden=false};
+  $('bResult').hidden=true;$('bResult').onclick=()=>{$('bResult').hidden=true;$('res').classList.remove('hide')};
 }
 
 /* ---------- input ---------- */
@@ -1618,7 +1621,7 @@ function setPause(v){paused=v;$('bPause').textContent=v?'再開':'一時停止';
 function togglePause(){if(g&&g.running)setPause(!paused)}
 $('bPause').onclick=()=>{togglePause();cv.focus?.()};
 /* リセット：ゲームを止めて、ロール選択の画面からやり直す */
-$('bReset').onclick=()=>{$('res').classList.add('hide');setPause(false);if(g){g.running=false;g.ready=false}$('bGo').hidden=true;selRole();$('start').classList.remove('hide')};
+$('bReset').onclick=()=>{$('res').classList.add('hide');$('bResult').hidden=true;setPause(false);if(g){g.running=false;g.ready=false}$('bGo').hidden=true;selRole();$('start').classList.remove('hide')};
 /* ガイドOFFのときはHINT欄の中身を隠す */
 function syncGuide(){{const b=$('bCharGuide');b.textContent=setting.charGuide?'キャラガイドON':'キャラガイドOFF';b.style.background=setting.charGuide?'#2b8fb8':'#4a3566';b.disabled=!gd();b.title=gd()?'キャラの上の文字を出す・消す':'全体ガイドがOFFのときは出ません'}$('hintPanel').classList.toggle('off',!gd());$('tlPanel').classList.toggle('off',!gd());$('bGuide').textContent=gd()?'全体ガイドON':'全体ガイドOFF';$('bGuide').style.background=gd()?'#2b8fb8':'#4a3566';$('ckGuide').checked=gd()}
 function save(){try{localStorage.setItem('p4sim',JSON.stringify(setting))}catch(e){}}
@@ -1669,7 +1672,7 @@ function nextMech(t){const c1=g.ch1==='fire'?'ほのお':'つなみ',c2=g.ch1===
   const L=[[T0.mm[0][1],'なぞなぞマジック1'],[T0.gc1[1],'グランドクロス1'],[T0.ch1[1],c1+'1'],[T0.mm[1][1],'なぞなぞマジック2'],[T0.gc2[1],'グランドクロス2'],[T0.ch2[1],c2+'2'],[T0.mm[2][1],'なぞなぞマジック3'],[T0.gc3[1],'グランドクロス3'],
     [T0.beamHit,'無の氾濫'],[T0.set1,'早デバフ着弾'],[T0.thunder[1],'もりもりサンダガ'],[T0.gaze1,'早呪詛'],[T0.ult[1],'どきどきアルテマ'],[T0.fireLand,'混沌の炎'],[T0.set2,'遅デバフ着弾'],[T0.bliz[1],'ひろげるブリザガ'],[T0.gaze2,'遅呪詛'],[T0.waterLand,'混沌の水'],[T0.outRes,'マジックアウト']];
   return L.find(x=>x[0]>t)||null}
-function start(){setPause(false);myMark=null;renderMarks();mitCd={};if(setting.rand)setting.role=ROLES[Math.random()*8|0];newGame();renderMit();g.running=false;g.ready=true;$('bGo').hidden=false;$('bGo').focus()}
+function start(){setPause(false);$('bResult').hidden=true;myMark=null;renderMarks();mitCd={};if(setting.rand)setting.role=ROLES[Math.random()*8|0];newGame();renderMit();g.running=false;g.ready=true;$('bGo').hidden=false;$('bGo').focus()}
 $('bGo').onclick=()=>{if(!g||!g.ready)return;/* 開始したらマクロの編集モードを解除する */if(macEditing){if(macEdIdx>=0)closeMacEd();$('bMacEdit').click()}g.ready=false;g.running=true;$('bGo').hidden=true;cv.focus?.()};
 cv.tabIndex=0;
 syncHealer();selRole();syncGuide();
