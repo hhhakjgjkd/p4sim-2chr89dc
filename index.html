@@ -360,16 +360,16 @@ body>*:not(#rotateMsg){display:none!important}
 #rotateMsg{display:grid;position:fixed;inset:0;z-index:100;place-items:center;padding:24px;background:var(--bg);color:var(--ink);text-align:center;font-size:20px;font-weight:800;line-height:1.6}
 #rotateMsg small{display:block;margin-top:8px;font-size:13px;font-weight:400;color:var(--mute)}
 }
-/* スマートフォン（縦画面専用）：上から詠唱バー・マップ・チャット・スティックだけを、スクロールなしの1画面に収める。
-   マップは画面の幅いっぱい。縦が足りない機種では、詠唱バー・チャット・スティックの分（250px）を残して小さくする */
+/* スマートフォン（縦画面専用）：上から詠唱バー・マップ・チャット・マクロボタンだけを、スクロールなしの1画面に収める。
+   マップは画面の幅いっぱい。縦が足りない機種では、ほかの3つの分を残して小さくする。--sl＝マクロボタンの高さ、164px＝チャット14行の高さ */
 @media (max-width:540px){
-:root{--map:min(100vw,calc(100dvh - 250px));--stk:clamp(84px,25vw,108px)}
+:root{--sl:clamp(30px,calc((100dvh - 100vw - 237px)/4.5),44px);--bars:calc(var(--sl)*4 + 9px);--map:min(100vw,calc(100dvh - 228px - var(--bars)))}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-header,aside,.notes,.botrow,.keys,.ctrls,.fside,#missbar,#copy,#wipNote,#lyBar,.hud .sp,.hud #macwrap,#bChatClr,.chathead>span,.hsw,#jobLabel,#jobs,label.ck:has(#ckGuide){display:none!important}
-.fieldbox{position:fixed;inset:0;height:100dvh;padding:0 0 max(8px,env(safe-area-inset-bottom));border:0;border-radius:0;gap:6px 0;grid-template-columns:1fr 1fr;grid-template-rows:38px var(--map) minmax(0,1fr) var(--stk)}
-#castbox{position:static;grid-column:1/3;grid-row:1;width:auto;zoom:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px 4px 0}
+header,aside,.notes,.botrow,.keys,.ctrls,.fside,#missbar,#copy,#wipNote,#lyBar,.hud .sp,.hud .machead,.hud .patrow,.hud .patform,.hud .machelp,#bChatClr,.chathead>span,.hsw,#jobLabel,#jobs,label.ck:has(#ckGuide){display:none!important}
+.fieldbox{position:fixed;inset:0;height:100dvh;padding:0 0 max(8px,env(safe-area-inset-bottom));border:0;border-radius:0;gap:6px 0;grid-template-columns:1fr 1fr;grid-template-rows:38px var(--map) minmax(0,1fr) var(--bars)}
+#castbox{position:static;grid-column:1/3;grid-row:1;width:auto;zoom:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px 64px 0 4px}
 .castrow{height:34px;border-radius:4px;visibility:visible!important}
-.castrow b{left:0;right:0;height:auto;line-height:14px;padding-top:1px;font-size:12px;text-align:center;white-space:pre-line}
+.castrow b{left:0;right:0;height:auto;line-height:14px;padding-top:1px;font-size:min(12px,3.05vw);text-align:center;white-space:pre}
 .castrow b::first-line{font-size:10px;color:#cbbfe0}
 .castrow i{height:4px}
 .castrow.idle{opacity:.5}.castrow.idle i{visibility:hidden}
@@ -379,12 +379,24 @@ header,aside,.notes,.botrow,.keys,.ctrls,.fside,#missbar,#copy,#wipNote,#lyBar,.
 #bGo{top:calc(var(--map)/2 + 44px)}
 .hud .chat{grid-column:1/3;grid-row:3;height:auto;min-height:0;margin:0 8px;padding:4px 6px}
 .chathead{display:contents}
-.chat .log{font-size:clamp(11px,3.2vw,13px);scrollbar-width:none}
-/* メニューは、左右のスティックのあいだに置く */
-#bMenu{display:block;position:absolute;left:50%;bottom:calc(var(--stk)/2 - 12px);transform:translateX(-50%);min-height:44px;padding:4px 18px;font-size:14px}
-.fieldbox .stick{display:block;position:relative;left:auto!important;right:auto!important;bottom:auto;grid-row:4;width:var(--stk);height:var(--stk)}
-.fieldbox #stickL{grid-column:1;justify-self:start;margin-left:18px}.fieldbox #stickR{grid-column:2;justify-self:end;margin-right:18px}
-.fieldbox .stick i{width:44%;height:44%;margin:-22% 0 0 -22%}
+.chat .log{scrollbar-width:none;touch-action:pan-y}
+/* マクロボタン：左右のホットバーを並べる（横6×縦4）。アイコンの右に名前。空きマスは出さない */
+.hud #macwrap{grid-column:1/3;grid-row:4;margin:0 6px;padding:0;border:0;background:none;min-width:0}
+.hud .bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hud .bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:var(--sl);gap:3px;padding:0;border:0;background:none}
+.hud .slot{width:100%;height:100%;min-width:0;align-items:center;justify-content:flex-start}
+.hud .slot.empty{visibility:hidden}
+.hud .slot img,.hud .slot img.mi{position:static;flex:none;width:20px;height:20px;border-radius:4px;margin-left:1px;object-fit:cover}
+.hud .slot span,.hud .slot.hasimg span{display:block;position:static;flex:1;min-width:0;padding:0 0 0 1px;background:none;font-size:min(9.5px,2.35vw);line-height:1.15;text-align:left;white-space:normal;word-break:break-all}
+/* 縦がとても短い機種：マクロボタンを横12×縦2にして、マップの大きさを残す */
+@media (max-height:600px){:root{--sl:36px;--bars:75px;--map:min(100vw,calc(100dvh - 212px - var(--bars)))}
+.hud .bar{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,var(--sl));grid-auto-columns:minmax(0,1fr);gap:3px 2px}
+.hud .slot:nth-child(-n+3),.hud .slot:nth-child(n+7):nth-child(-n+9){grid-row:1}.hud .slot:nth-child(n+4):nth-child(-n+6),.hud .slot:nth-child(n+10){grid-row:2}
+.hud .slot:nth-child(3n+1){grid-column:1}.hud .slot:nth-child(3n+2){grid-column:2}.hud .slot:nth-child(3n){grid-column:3}
+.hud .slot:nth-child(n+7):nth-child(3n+1){grid-column:4}.hud .slot:nth-child(n+7):nth-child(3n+2){grid-column:5}.hud .slot:nth-child(n+7):nth-child(3n){grid-column:6}
+.hud .slot{flex-direction:column;justify-content:flex-start}.hud .slot img,.hud .slot img.mi{width:16px;height:16px;margin:1px 0 0}.hud .slot span,.hud .slot.hasimg span{flex:none;width:100%;padding:0;font-size:7px;line-height:1.1;text-align:center}}
+/* メニューは、詠唱バーの右に置く */
+#bMenu{display:block;position:absolute;right:4px;top:4px;z-index:4;width:58px;min-height:34px;height:34px;padding:0;font-size:12px;border-radius:6px}
 /* 始める画面：1画面に収まる大きさ */
 .modal{padding:10px}
 .card{padding:14px;max-height:calc(100dvh - 20px)}
@@ -405,7 +417,7 @@ label.ck{font-size:14px}
 #spMenu .btns{margin:0;gap:6px}#spMenu .btns button{flex:1 1 40%;padding:6px;font-size:13px}
 #spMenu #smRetry{background:#c8364d}
 #spMenu #macwrap{background:none;border:0;padding:0}
-#spMenu .machead>span:first-child,#spMenu #bMacAuto,#spMenu #bMacEdit,#spMenu #macHelp,#spMenu .patrow label{display:none}
+#spMenu .machead>span:first-child,#spMenu #bMacEdit,#spMenu #macHelp,#spMenu .patrow label{display:none}
 #spMenu .machead,#spMenu .patrow{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:0 0 6px}
 #spMenu .machead>span:last-child,#spMenu #patBtns:not([hidden]){display:flex;flex-wrap:wrap;gap:6px}
 #spMenu .machead button,#spMenu .patrow button{min-height:36px;font-size:12px}
@@ -416,15 +428,10 @@ label.ck{font-size:14px}
 /* 入力欄は16px以上にする（小さいと、iPhoneでは押したときに画面が拡大される） */
 #macEd input,#macEd textarea,#macEd select,#patName,#macPat,#macSet{font-size:16px}
 }
-/* タッチ操作の端末（スマートフォン・タブレット）：マップ左下に移動用のスティックを出す・マクロの名前を常に出す・操作説明をタッチ用にする */
-.stick{display:none;position:absolute;bottom:6px;z-index:4;width:84px;height:84px;border-radius:50%;background:rgba(74,53,102,.45);border:2px solid rgba(154,127,208,.8);touch-action:none}
-.stick i{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(241,235,247,.85);box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none}
-.stick.on{background:rgba(74,53,102,.65)}
-#stickL{left:6px}#stickR{right:6px}
+/* タッチ操作の端末（スマートフォン・タブレット）：マクロの名前を常に出す・操作説明をタッチ用にする */
 .k-sp{display:none}
 button{touch-action:manipulation}
 @media (max-width:540px),(hover:none) and (pointer:coarse){
-.stick{display:block}
 .slot.hasimg span{display:block}
 .slot span{font-size:8px}
 #macTip{display:none!important}
@@ -451,7 +458,6 @@ fitPC();addEventListener("resize",fitPC);</script>
     <div id="castbox" aria-live="off"></div>
     <div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bReset" type="button">リセット</button><button id="bGuide" type="button">全体ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bLayout" type="button" title="部品の場所と、軽減・パーティの並びを変えます">HUD配置を変える</button></div>
     <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="missbar" role="alert"></div>
-    <div id="stickL" class="stick" role="application" aria-label="移動用のスティック（左）。倒した方向へ動く"><i></i></div><div id="stickR" class="stick" role="application" aria-label="移動用のスティック（右）。倒した方向へ動く"><i></i></div>
     <button id="bGo" type="button" hidden>開始</button>
 </div>
     <div class="fside"><div id="markbox"><div class="mh">マーカー</div><div id="markgrid"></div></div>
@@ -470,7 +476,7 @@ fitPC();addEventListener("resize",fitPC);</script>
     <div class="dbbox"><div class="mithead"><span>デバフ</span></div><div id="mybar" class="mybar" aria-label="自分のデバフ"></div></div>
     <div id="mitbar" class="mitbar"><div class="mithead"><span id="mitTtl">軽減</span><b id="mitJob"></b><small id="mitWait">開始後に押せます</small></div><div id="mitlist"></div></div>
   </div>
-  <p class="keys"><span class="k-pc">WASD / 矢印で移動 ・ 左クリックで移動先指定 ・ 右クリックかQ/Eで向きを変える（向きは最後に動いた方向で固定）<br>Pキーかボタンで一時停止<br>左のマクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）<br>ヒーラーモード：スキルを押すか、1〜0・-・^・Z・Xキーで使う。1人用のスキル（緑の枠）は、パーティ欄で押して選んだ人に使う</span><span class="k-sp">マップ左下か右下のスティックを倒した方向へ移動 ・ マップをタップした所へ移動（指を付けたまま動かすと移動先も動く）（向きは最後に動いた方向で固定）<br>一時停止は上のボタン<br>マクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</span></p>
+  <p class="keys"><span class="k-pc">WASD / 矢印で移動 ・ 左クリックで移動先指定 ・ 右クリックかQ/Eで向きを変える（向きは最後に動いた方向で固定）<br>Pキーかボタンで一時停止<br>左のマクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）<br>ヒーラーモード：スキルを押すか、1〜0・-・^・Z・Xキーで使う。1人用のスキル（緑の枠）は、パーティ欄で押して選んだ人に使う</span><span class="k-sp">マップをタップした所へ移動（指を付けたまま動かすと移動先も動く）（向きは最後に動いた方向で固定）<br>一時停止は上のボタン<br>マクロを押すとチャット欄に流れる（「編集」で中身と置き場所を変更）</span></p>
 </section>
 <aside>
   <div class="panel" id="healPanel"><h2>ヒール</h2><div id="healBox"></div></div>
@@ -520,7 +526,7 @@ fitPC();addEventListener("resize",fitPC);</script>
   <div class="roles jobs" id="jobs"></div>
   <label class="ck"><input type="checkbox" id="ckGuide" checked>ガイド（正解の位置とヒント）を表示する</label>
   <label class="ck"><input type="checkbox" id="ckCont">ミスしても最後まで続ける</label>
-  <label class="ck"><input type="checkbox" id="ckSkip">冒頭のおちょくりソウルを飛ばす（なぞなぞマジック1回目の2秒前から始める）</label>
+  <label class="ck"><input type="checkbox" id="ckSkip">冒頭のおちょくりソウルを飛ばす</label>
   <button class="go" id="bStart" type="button">決定</button>
   <p class="wip cpy">&copy; SQUARE ENIX</p>
 </div></div>
@@ -529,7 +535,7 @@ fitPC();addEventListener("resize",fitPC);</script>
 <div id="spMenu" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="spMenuT"><div class="card">
   <h2 id="spMenuT">メニュー</h2>
   <h3>マクロの設定</h3>
-  <p class="small">マスを押すと、中身・アイコン・文字の色を変えられます。真偽が分かると「GC1本当」のような名前のマクロが自動で流れるので、名前は変えないでください。</p>
+  <p class="small">マスを押すと、中身・アイコン・文字の色を変えられます。「自動打ち ON」のあいだは、真偽が分かると「GC1本当」のような名前のマクロが自動で流れます。自動で流したいマクロの名前は変えないでください。</p>
   <div id="spMac"></div>
   <div class="btns"><button id="smRetry" type="button">最初からやり直す</button><button id="smClose" type="button">閉じる</button></div>
 </div></div>
@@ -549,7 +555,7 @@ fitPC();addEventListener("resize",fitPC);</script>
 <script>
 {
 const $=id=>document.getElementById(id);
-/* スマートフォンの画面か（縦画面。マップ・チャット・スティックだけを出す） */
+/* スマートフォンの画面か（縦画面。詠唱バー・マップ・チャット・マクロボタンだけを出す） */
 const SPQ=matchMedia('(max-width:540px)'),isSP=()=>SPQ.matches,gd=()=>setting.guide&&!isSP();
 const cv=$('cv');let ctx=cv.getContext('2d');/* ctx は、結果画面のマップを描くあいだだけ差し替える */
 const TH=['MT','ST','H1','H2'],DP=['D1','D2','D3','D4'],ROLES=[...TH,...DP];
@@ -1025,7 +1031,7 @@ function update(dt){
   const me=g.me;let vx=0,vy=0;
   if(keys.has('a')||keys.has('arrowleft'))vx--;if(keys.has('d')||keys.has('arrowright'))vx++;
   if(keys.has('w')||keys.has('arrowup'))vy--;if(keys.has('s')||keys.has('arrowdown'))vy++;
-  let sp=SPEED;if(!vx&&!vy&&stick.on){vx=stick.x;vy=stick.y;sp=SPEED*TOUCH_SPD}
+  let sp=SPEED;
   const ox=me.x,oy=me.y;
   if(vx||vy){g.click=null;const L=Math.hypot(vx,vy);me.x+=vx/L*sp*dt;me.y+=vy/L*sp*dt;me.face=Math.atan2(vx,-vy)*180/Math.PI}
   else if(g.click){const v={x:g.click.x-me.x,y:g.click.y-me.y},L=len(v);if(L<0.004)g.click=null;else{const k=Math.min(1,SPEED*(g.clickTouch?TOUCH_SPD:1)*dt/L);me.x+=v.x*k;me.y+=v.y*k;me.face=Math.atan2(v.x,-v.y)*180/Math.PI}}
@@ -1478,19 +1484,6 @@ cv.addEventListener('pointerdown',e=>{if(!g||!g.running||paused)return;const p=t
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 /* タッチ：指を付けたまま動かすと、移動先も指の位置に付いていく */
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||!e.buttons||!g||!g.running||paused)return;const p=toWorld(e),L=len(p);g.click=L>0.95?mul(p,0.95/L):p;g.clickTouch=true});
-/* 移動用のスティック：倒した方向へ、キー移動と同じ速さで動く（向きも倒した方向になる）。離すと止まる */
-/* stick：いま倒しているスティックの向き（左右どちらのスティックでもよい。両方なら後から触った方） */
-const stick={on:false,x:0,y:0};const sticks=[];
-function syncStick(){const st=[...sticks].reverse().find(o=>o.on);stick.on=!!st;stick.x=st?st.x:0;stick.y=st?st.y:0}
-for(const sid of ['stickL','stickR']){const el=$(sid),knob=el.firstElementChild,o={on:false,x:0,y:0,id:null,t:0};sticks.push(o);
-  const reset=()=>{o.id=null;o.on=false;o.x=o.y=0;knob.style.transform='';el.classList.remove('on');syncStick()};
-  const upd=e=>{const r=el.getBoundingClientRect(),MAXR=r.width*.36;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy);if(L>MAXR){dx*=MAXR/L;dy*=MAXR/L}knob.style.transform='translate('+dx+'px,'+dy+'px)';if(Math.min(L,MAXR)/MAXR>0.25){o.x=dx/MAXR;o.y=dy/MAXR;o.on=true}else{o.x=o.y=0;o.on=false}syncStick()};
-  const end=e=>{if(o.id===e.pointerId)reset()};
-  el.addEventListener('pointerdown',e=>{e.preventDefault();o.id=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');sticks.push(sticks.splice(sticks.indexOf(o),1)[0]);upd(e)});
-  el.addEventListener('pointermove',e=>{if(o.id===e.pointerId)upd(e)});
-  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
-  el.addEventListener('contextmenu',e=>e.preventDefault());
-  addEventListener('blur',reset)}
 $('bGuide').onclick=()=>{setting.guide=!gd();save();syncGuide()};
 $('bCharGuide').onclick=()=>{setting.charGuide=!setting.charGuide;save();syncGuide()};
 let paused=false;
@@ -1791,11 +1784,18 @@ $('meClear').onclick=()=>{const i=macEdIdx;if(i<0)return;macSets[editSet][i]=nul
 /* チャット欄：/p はパーティ、/e・/echo はエコー、/ で始まるほかの行は何もしない、/ のない行は発言（say）。bar があれば最後に右のバーを切り替える */
 /* パーティ発言：名前の部分を半角18文字分の幅にそろえる。マクロのエコー行（/e）は全角スペースでこの幅に合わせて書かれているので、列がずれない */
 function chatAddP(who,text,color){chatAdd('p','',color);const d=$('chatlog').lastElementChild,pre=document.createElement('span');pre.className='pre';pre.textContent='(★'+who+')';d.append(pre,document.createTextNode(text))}
+/* スマートフォンのチャット：流れた行が全部見えるように、行の高さと文字の大きさを決める。
+   製作者用のマクロは1戦で14行なので、はじめから14行分で割り、途中で大きさが変わらないようにする。それより多いときは文字を9pxまで縮め、まだ入らなければ指でさかのぼれる */
+function fitChat(){const log=$('chatlog');if(!isSP()){log.style.fontSize=log.style.lineHeight='';return}
+  const n=Math.max(14,log.childElementCount),h=log.clientHeight/n,f=Math.max(9,Math.min(13,innerWidth*.032,h));log.style.fontSize=f.toFixed(2)+'px';log.style.lineHeight=Math.max(f,Math.min(h,f*1.5)).toFixed(2)+'px';log.scrollTop=log.scrollHeight}
+addEventListener('resize',()=>fitChat());
 function chatAdd(cls,text,color){const log=$('chatlog'),d=document.createElement('div');d.className=cls;d.textContent=text;if(color)d.style.color=color;log.appendChild(d);
-  while(log.childElementCount>300)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
+  while(log.childElementCount>300)log.firstElementChild.remove();fitChat();log.scrollTop=log.scrollHeight}
 function switchBar(n){const set=macSets[String(n)];if(!set)return;if(n===1){macResetBars();return}
   for(let k=12;k<24;k++){const v=set[k];macCur[k]=v?{...v}:null}if(!macEditing)renderMacros()}
-function runMacro(m){if(!m)return;const who=(g&&g.role)||setting.role||'あなた';
+/* この1戦で流したマクロの名前 */
+const sentMac=new Set();
+function runMacro(m){if(!m)return;if(m.name&&g&&g.running)sentMac.add(m.name);const who=(g&&g.role)||setting.role||'あなた';
   for(let line of m.text.split('\n')){line=line.replace(/<(se|wait)\.\d+>/g,'').replace(/[ \t\r]+$/,'');if(!line.trim())continue;
     let mt;
     if((mt=line.match(/^\/(?:p|party)(?:\s(.*))?$/i))){if(mt[1]!=null&&mt[1]!=='')chatAddP(who,mt[1],m.color)}
@@ -1808,7 +1808,7 @@ $('bChatClr').onclick=()=>{$('chatlog').textContent=''};
 /* マクロ自動打ちモード：ONのとき、真偽がわかった時点で、その真偽に合う名前のマクロを自動で押す。
    いま選んでいるパターンのホットバー1〜3から、名前が同じマクロを探して使う（自分で中身を変えたマクロもそのまま使われる） */
 function findMacro(name){for(const k of ['1','2','3']){const m=(macSets[k]||[]).find(x=>x&&x.name===name);if(m)return m}return null}
-function autoPress(name){if(!setting.autoMac&&!isSP())return;const m=findMacro(name);
+function autoPress(name){if(!setting.autoMac)return;const m=findMacro(name);/* 自分で先に押したマクロは、もう一度流さない */if(m&&sentMac.has(m.name))return;
   if(!m){chatAdd('auto','（自動打ち）「'+name+'」という名前のマクロが見つかりません');return}
   runMacro(m)}
 const tv=b=>b?'本当':'嘘';
@@ -1828,13 +1828,13 @@ function syncAuto(){const b=$('bMacAuto');b.textContent=setting.autoMac?'自動�
 $('bMacAuto').onclick=()=>{setting.autoMac=!setting.autoMac;save();syncAuto();cv.focus?.()};syncAuto();
 /* スマートフォンのメニュー：開いているあいだは止まる。マクロの欄をこの中へ移して、いつも編集できる状態にする */
 {const home=document.querySelector('.hud'),wrap=$('macwrap'),chat=home.querySelector('.chat');let mine=false;
-  const place=()=>{if(isSP())$('spMac').append(wrap);else{if(!$('spMenu').classList.contains('hide'))close();home.insertBefore(wrap,chat)}};
-  const open=()=>{mine=!!(g&&g.running&&!paused);if(mine)setPause(true);if(!macEditing)$('bMacEdit').click();$('spMenu').classList.remove('hide')};
-  const close=()=>{$('spMenu').classList.add('hide');if(macEditing)$('bMacEdit').click();if(mine)setPause(false);mine=false};
+  const place=()=>{if(!isSP()&&!$('spMenu').classList.contains('hide'))close();setting.autoMac=isSP();syncAuto()};
+  const open=()=>{mine=!!(g&&g.running&&!paused);if(mine)setPause(true);$('spMac').append(wrap);if(!macEditing)$('bMacEdit').click();$('spMenu').classList.remove('hide')};
+  const close=()=>{$('spMenu').classList.add('hide');if(macEditing)$('bMacEdit').click();home.insertBefore(wrap,chat);if(mine)setPause(false);mine=false};
   $('bMenu').onclick=open;$('smClose').onclick=close;$('spMenu').addEventListener('click',e=>{if(e.target===$('spMenu'))close()});
   $('smRetry').onclick=()=>{mine=false;close();$('bReset').click()};
   place();SPQ.addEventListener('change',()=>{place();renderCast();syncGuide();syncHealer();selRole();lyApply()})}
-{const ng0=newGame;newGame=function(...a){const r=ng0.apply(this,a);macResetBars();$('chatlog').textContent='';autoSchedule();return r}}
+{const ng0=newGame;newGame=function(...a){const r=ng0.apply(this,a);macResetBars();sentMac.clear();$('chatlog').textContent='';autoSchedule();return r}}
 renderMacros();chatAdd('sys','マクロのボタンを押すと、ここにチャットが流れます。');
 
 }
