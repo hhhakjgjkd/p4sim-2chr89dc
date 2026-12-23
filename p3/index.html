@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>絶妖星乱舞 P3 ブラックホール シミュレーター｜ケフカ・エクスデス・カオス【FF14】</title>
+<meta name="description" content="FF14（FFXIV）絶妖星乱舞 フェーズ3（P3）後半を練習できるシミュレーター。エクスデスのブラックホールを、攻撃・足止め・禁止マーカーの線取りで処理します。ケフカのびんびんビンタ・ありのままのボクチン・どんどこ地団駄、カオスのじしん・ダミングイーディクト・インプロージョン・着弾せよ、サンダガ、強化ブリザガも再現。ミスすると理由と正しい位置をマップで表示。ブラウザですぐ遊べて、スマートフォン（縦画面）にも対応。Dancing Mad (Ultimate) Phase 3 Black Hole simulator.">
+<link rel="canonical" href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="絶妖星乱舞 P3 ブラックホール シミュレーター｜ケフカ・エクスデス・カオス【FF14】">
+<meta property="og:description" content="FF14（FFXIV）絶妖星乱舞 フェーズ3（P3）後半を練習できるシミュレーター。エクスデスのブラックホールを、攻撃・足止め・禁止マーカーの線取りで処理します。ケフカのびんびんビンタ・ありのままのボクチン・どんどこ地団駄、カオスのじしん・ダミングイーディクト・インプロージョン・着弾せよ、サンダガ、強化ブリザガも再現。ミスすると理由と正しい位置をマップで表示。ブラウザですぐ遊べて、スマートフォン（縦画面）にも対応。Dancing Mad (Ultimate) Phase 3 Black Hole simulator.">
+<meta property="og:url" content="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140d1c;--panel:#241935;--panel2:#1a1127;--line:#3a2a52;--ink:#f1ebf7;--mute:#b3a6c4;--acc:#ff5d7a;--ok:#5fe0b0;--L:clamp(330px,22vw,470px);--map:min(calc(100dvh - 104px),calc(100vw - var(--L) - 608px))}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip}
+button{font:700 14px "M PLUS 1p",sans-serif;color:#fff;background:#4a3566;border:0;border-radius:7px;padding:7px 10px;cursor:pointer}
+button:hover{filter:brightness(1.15)}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+header{background:linear-gradient(180deg,#2b1638,#140d1c);padding:9px 16px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:24px;line-height:1.25;font-weight:800}header p{margin:0;color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;padding:12px;align-items:start;max-width:2600px;margin:0 auto}
+.fieldbox{background:#1e1429;border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-columns:var(--L) minmax(0,1fr) 236px;gap:10px}
+#dbP,#pt{margin-top:auto}
+.col{display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.panel h2{margin:0 0 6px;font-size:14px;color:var(--acc);font-weight:800}
+.cvwrap{position:relative;width:max(420px,var(--map));margin:0 auto}
+#cv{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair}
+#toast{position:absolute;right:0;top:0;max-width:62%;pointer-events:none}
+#toast div{background:rgba(120,14,34,.94);border-radius:8px;padding:5px 11px;font-weight:700;font-size:14px}
+#toast div.i{background:rgba(24,52,70,.94)}
+.big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;font-weight:800;padding:14px 40px;border-radius:14px;background:linear-gradient(90deg,#ff5d7a,#ff9a5a);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.cb{position:absolute;width:52px;height:52px;padding:0;border-radius:12px;background:#4a3566e6;font-size:12px;line-height:1.25;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.cb b{display:block;font-size:24px;line-height:26px}.cb small{display:block;font-size:11px;line-height:12px;color:var(--mute)}#bL{left:0;bottom:0}#bR{right:0;bottom:0}#bN{left:0;top:0}
+#bResult{top:auto;bottom:4%;font-size:17px;padding:10px 26px}
+/* 詠唱：P4と同じ */
+#casts{display:flex;flex-direction:column;gap:7px;width:min(100%,320px);padding:2px 0 0 2px}
+.cast{position:relative;height:36px;background:rgba(0,0,0,.55);border-radius:2px;overflow:hidden;visibility:hidden}.cast.on{visibility:visible}
+.cast b{position:absolute;left:8px;top:0;height:28px;line-height:28px;font-size:16px;font-weight:700;color:#fff;white-space:nowrap}.cast i{position:absolute;left:0;bottom:0;height:8px;background:#ffb3c1}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px}#bPause{background:#d08a1c}#bReset{background:#cc3650}#bGuide{background:#2b8fb8;grid-column:1/3}#bGuide.off{background:#4a3566}
+#mkP{background:#150e20;border:1px solid var(--line);border-radius:10px;padding:5px 7px 7px}.mh{font-size:12px;color:var(--mute);line-height:1.4;margin-bottom:3px}
+.mkb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.mkb button{padding:1px;background:#0d0814;border:1px solid transparent;border-radius:6px;aspect-ratio:1;display:grid;place-items:center}.mkb img{width:100%;height:100%;object-fit:contain}
+.mkb button.on{background:rgba(255,215,106,.35)}.mkb button.need{border-color:#ffe066;background:#4a3566}.mkb button.used{opacity:.35}
+.pr{display:flex;align-items:center;gap:7px;min-height:39px;border-top:1px solid var(--line)}.pr:first-child{border:0}
+.chip{width:32px;text-align:center;border-radius:5px;font-weight:800;font-size:12px;line-height:22px}.t{background:#2f66cf}.h{background:#27894f}.d{background:#b93a3a}.pr.me .chip{outline:2px solid #fff}
+.pr img{height:26px;width:26px;object-fit:contain;display:block}.one{display:flex;flex-direction:column;align-items:center}.one small{font-size:10px;line-height:11px;color:var(--mute)}
+#dbs{min-height:58px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.db{text-align:center;font-size:11px;line-height:1.3;white-space:nowrap}.db img{height:32px;display:block;margin:0 auto}
+table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size:13px;color:var(--mute);font-weight:700;padding:1px;line-height:1.3}.lt td{text-align:center;padding:1px;border:1px solid var(--line);height:42px}.lt img{width:min(100%,38px);aspect-ratio:1;height:auto;object-fit:contain;vertical-align:middle}
+.lt .now{background:#ffe06640}.lt td.mine{box-shadow:inset 0 0 0 2px #7ff0c4}.lt .gs{border-left:2px solid #8a72b0}
+#hNow{font-size:19px;font-weight:800;line-height:1.35;min-height:52px}#hSub{color:var(--mute);font-size:13px;min-height:42px;line-height:1.5}
+.nx{background:var(--panel2);border-radius:8px;padding:7px 10px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}.nx span{font-size:14px;line-height:1.35}.nx b{flex:none;font-size:22px;color:#ffc04a;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tl{list-style:none;margin:0;padding:0;max-height:calc(100dvh - 330px);min-height:180px;overflow:auto;position:relative}#tl li{display:flex;justify-content:space-between;gap:8px;padding:2px 8px;border-radius:5px;font-size:13px;color:var(--mute)}#tl li.now{background:#4a3566;color:#fff;font-weight:700}#tl li.past{opacity:.45}
+.notes{max-width:1500px;margin:0 auto;padding:4px 16px 50px}.notes h2{font-size:18px;margin:14px 0 6px}.notes table.n{border-collapse:collapse;width:100%;font-size:14px}.n th,.n td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}.n th{background:var(--panel)}.notes ul{margin:4px 0;padding-left:20px}.notes a{color:#ff9ab0}
+.scroll{overflow-x:auto}
+.modal{position:fixed;inset:0;background:rgba(8,4,14,.78);display:grid;place-items:center;z-index:20;padding:12px;overflow:auto}
+.card{background:#211631;border:1px solid var(--line);border-radius:16px;padding:18px 20px;width:min(560px,100%);max-height:calc(100dvh - 24px);overflow:auto}.card h2{margin:0;font-size:23px;line-height:1.3}.card p{margin:6px 0;color:var(--mute);font-size:14px}
+.sel{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.sel.c2{grid-template-columns:repeat(2,1fr)}.sel button{background:#392a50;padding:10px 4px}.sel button.on{background:var(--acc)}#mks button{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 2px;font-size:13px;white-space:nowrap}#mks img{width:24px;height:24px;object-fit:contain}
+.ck{display:flex;gap:9px;align-items:center;margin:9px 0;cursor:pointer}.ck input{width:18px;height:18px}
+.ckS{margin:9px 0 0;font-size:13px;gap:7px}
+.go{width:100%;padding:11px;font-size:17px;background:linear-gradient(90deg,#ff5d7a,#ff9a5a);margin-top:6px}
+#res .card{width:min(860px,100%)}.ms{display:grid;grid-template-columns:300px 1fr;gap:14px;border-top:1px solid var(--line);padding:12px 0}.ms img{width:100%;border-radius:10px;background:var(--panel2)}.ms h3{margin:0 0 6px;font-size:16px;color:#ff9ab0}.ms dl{margin:0;font-size:14px}.ms dt{font-weight:800;color:var(--ok);margin-top:6px}.ms dd{margin:0}
+.leg{font-size:12px;color:var(--mute)}.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.btns button{flex:1;padding:10px}
+#copy{position:fixed;right:10px;bottom:6px;font-size:12px;color:var(--mute);background:#140d1ccc;padding:1px 6px;border-radius:5px}
+#pcTouch{display:none}
+@media(min-width:541px){.gOff #ltP{display:none}}
+.pgnav{display:flex;gap:4px;white-space:nowrap}.pgnav a{padding:2px 14px;border-radius:7px;background:#392a50;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-decoration:none}.pgnav a:hover{filter:brightness(1.2)}.pgnav a:focus-visible{outline:2px solid #fff;outline-offset:2px}.pgnav a.on{background:var(--acc)}header .pgnav{margin-left:auto;align-self:center}.card .pgnav{margin-bottom:10px}.card .pgnav a{flex:1;text-align:center;padding:5px 8px}@media(max-width:1230px){header:has(.pgnav) p{display:none}}@media(max-width:760px){header .pgnav{display:none}}
+@media(max-width:1500px){:root{--L:clamp(270px,25vw,370px);--map:min(calc(100dvh - 104px),calc(100vw - var(--L) - 316px))}main{grid-template-columns:minmax(0,1fr)}#aside{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:1010px){.fieldbox{display:flex;flex-direction:column;gap:8px}.fieldbox>.col{display:contents}.cvwrap{width:min(100%,82dvh)}#casts{width:100%;display:grid;grid-template-columns:repeat(3,1fr);order:0}.cast b{font-size:13px}main .mid{order:1}#mkP{order:2}#ctlP{order:3}#pt{order:4;margin:0}#dbP{order:5;margin:0}#ltP{order:6}#party{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.mkb{max-width:420px}}
+@media(max-width:540px){
+ header p,header .pgnav,#aside,#bGuide,#pt,.notes .pcOnly,.spH,.mh{display:none}
+ header{padding:6px 10px}h1{font-size:16px}
+ main{display:block;padding:4px}.fieldbox{--c:min(38px,calc((100dvh - 372px)/8.6));display:grid;grid-template-columns:minmax(0,1fr) var(--c);gap:6px 4px;padding:4px;align-items:end}
+ #casts{grid-column:1/3;gap:4px;padding:0}.cast{height:34px;border-radius:4px;visibility:visible}.cast b{left:0;right:0;height:auto;line-height:14px;padding-top:1px;font-size:min(12px,3.05vw);text-align:center;white-space:pre}.cast b::first-line{font-size:10px;color:#cbbfe0}.cast i{height:4px}.cast:not(.on){opacity:.5}.cast:not(.on) i{visibility:hidden}
+ main .mid{grid-column:1}.cvwrap{width:min(100%,calc(100dvh - 346px));min-width:236px}
+ #mkP{grid-column:2;align-self:center;padding:0;border:0;background:none}.mkb{grid-template-columns:var(--c);gap:2px}.mkb button{width:var(--c);height:var(--c)}
+ #dbP{order:3;grid-column:1/3;padding:4px 7px}#dbP h2{display:none}#dbs{min-height:32px;gap:10px;align-items:center;flex-wrap:nowrap}.db{display:flex;align-items:center;gap:4px;text-align:left;line-height:1.2}.db img{height:26px;margin:0}
+ #ltP{order:4;grid-column:1/3;padding:5px 7px}#ltP h2{display:none}.lt td{height:26px}.lt img{width:24px}.lt th{font-size:11px}
+ #ctlP{order:5;grid-column:1/3}#ctlP button{min-height:42px}.big{font-size:20px;padding:12px 30px;white-space:nowrap}
+ #toast{max-width:78%}.cb{width:42px;height:42px}.cb small{display:none}.cb b{font-size:22px;line-height:40px}#bN{font-size:11px}#toast div{font-size:12px}
+ .ms{grid-template-columns:1fr}.sel{gap:5px}#roles button{white-space:nowrap;font-size:14px;padding:10px 0}.sel.c2 button{font-size:12px;padding:10px 2px}#mks button{flex-direction:column;gap:0;font-size:11px;padding:4px 0}.card{padding:14px}.card h2{font-size:19px}#copy{display:none}
+}
+</style>
+</head>
+<body>
+<header><h1>絶妖星乱舞 P3 ブラックホール シミュレーター</h1><p>攻撃・足止め・禁止マーカーの線取りと、どんどこ地団駄を練習できます。</p><nav class="pgnav" aria-label="フェーズの切り替え"><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/" class="on" aria-current="page">P3 ブラックホール</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/">P4</a></nav></header>
+<main>
+<div class="fieldbox">
+<div class="col" id="colL">
+ <div id="casts"><div class="cast"><b></b><i></i></div><div class="cast"><b></b><i></i></div><div class="cast"><b></b><i></i></div></div>
+ <div class="panel" id="dbP"><h2>自分のデバフ</h2><div id="dbs"></div></div>
+ <div class="panel" id="ltP"><h2>線取り表</h2><div id="lt"></div></div>
+</div>
+<div class="mid"><div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="toast" role="alert"></div><button id="bN" class="cb" type="button" hidden aria-label="Aを上に戻す">Aを<br>上に</button><button id="bL" class="cb" type="button" aria-label="マップを左に回す"><b>↺</b><small>Q</small></button><button id="bR" class="cb" type="button" aria-label="マップを右に回す"><b>↻</b><small>E</small></button><button id="bGo" class="big" type="button" hidden>開始</button><button id="bResult" class="big" type="button" hidden>結果を見る</button></div></div>
+<div class="col" id="colR">
+ <div id="ctlP"><div class="ctl"><button id="bPause" type="button">一時停止</button><button id="bReset" type="button">リセット</button><button id="bGuide" type="button">ガイドON</button></div><label class="ck ckS spH"><input type="checkbox" id="ckN2">ケフカを自動で北に向ける</label></div>
+ <div id="mkP"><div class="mh">マーカー</div><div class="mkb" id="mkb"></div></div>
+ <div class="panel" id="pt"><h2>パーティ</h2><div id="party"></div></div>
+</div>
+</div>
+<div class="col" id="aside">
+ <div class="panel"><h2>HINT</h2><div id="hNow"></div><div id="hSub"></div><div class="nx"><span id="hNext">-</span><b id="hSec">-</b></div></div>
+ <div class="panel"><h2>TIMELINE</h2><ol id="tl"></ol></div>
+</div>
+</main>
+<section class="notes">
+<h2>早見表</h2>
+<div class="scroll"><table class="n"><tbody>
+<tr><th>マーカー</th><td>ファーストターゲット＝攻撃1〜3、セカンドターゲット＝足止め（バインド）1〜3、サードターゲット＝禁止（ストップ）1・2。番号は付けた順</td></tr>
+<tr><th>線の取り方</th><td>巨大ケフカから時計回りに、番号の小さい人から取る。取ったら時計回りに伸ばす（ブラックホール1回目の1本目だけ反時計回り）。線を取らない人は中央</td></tr>
+<tr><th>1回目の2本目</th><td>攻撃1は近くの線、攻撃2は1本目の反対側の線</td></tr>
+<tr><th>受け渡し（4回）</th><td>2回目：ビーム1回後に攻撃1→足止め1、2回後に攻撃2→足止め2。3回目：1回後に足止め1→禁止1、2回後に足止め2→禁止2。渡す人は、受け取る人が線に入るまで動かない</td></tr>
+<tr><th>ビームを受けた回数</th><td>1回＝無の浸食、2回＝無の蝕み、3回＝HP1になって混沌の土が解除</td></tr>
+<tr><th>びんびんビンタ</th><td>ケフカを見て左の手が上がる：右が安地、全員で頭割り。右の手が上がる：左が安地、ロールごとに頭割り（ケフカ側からタンク・ヒーラー・DPS）。どちらも中央から出る</td></tr>
+<tr><th>ダミングイーディクト</th><td>カオスが向いた側の半面。後ろへ</td></tr>
+<tr><th>ありのままのボクチン</th><td>ケフカから中央を通る太い直線。横へ</td></tr>
+<tr><th>インプロージョン</th><td>ホリゾンタル：前後が安地→左右が安地。ヴァーティカル：左右が安地→前後が安地</td></tr>
+<tr><th>サンダガ</th><td>エクスデスに一番近い人へ2回。1発目MT、2発目ST</td></tr>
+<tr><th>どんどこ地団駄</th><td>北＝最後のボクチンのときのケフカの位置。①中央でブリザガを誘導 ②2人組で散開（北側の左MT・H1、右ST・H2／南側の左D1・D3、右D2・D4）して2回目を捨てる ③頭割り（着弾せよ）が付いたロールは中央、付かなかったロールは左右の塔（左が先） ④交代して、もう一度頭割りと塔</td></tr>
+<tr><th>強化ブリザガ・突出せよ</th><td>着弾まで動き続ける。頭割りをした中央には入らない</td></tr>
+</tbody></table></div>
+<h2>操作</h2>
+<ul><li>移動：マップをクリック（タップ）、またはWASD・矢印キー</li><li>マップを回す：マップの左下・右下のボタン、またはQ・Eキー。1回押すと45度、押し続けると回り続けます</li><li>マーカー：アイコンを押す。1（攻撃）・2（足止め）・3（禁止）キーなら、空いている番号が付きます。一時停止はEsc</li></ul>
+<h2>このシミュレーターについて</h2>
+<ul>
+<li>技の時刻は cactbot のタイムライン、範囲と詠唱時間はゲームデータ、処理は <a href="https://yan-flash.com/ultimate/yosei-ranbu" target="_blank" rel="noopener">ヤーン速報の攻略</a> と <a href="https://kanatan.info/archives/41970818.html" target="_blank" rel="noopener">イディルシャイアの攻略</a> を元にしています。</li>
+<li>実際のゲームと違うかもしれない点（確認できていません）：最初の線が付く相手（ここでは一番近い人）、扇の角度（約30度）、ブラックホールに触れたと判定される大きさ、最後の1本の線が出る時刻、サードターゲットの混沌の土の秒数、エクスデスとカオスがタンクを追い始める距離、地団駄の塔の位置（攻略の図から中央より10m）、2回目の着弾せよのマーカーが付く時刻、強化ブリザガで動いているかを見られる長さ。</li>
+<li>混沌の泥土の回復と、ホワイトホール前の全回復は自動です。</li>
+<li>エクスデスはMT、カオスはSTを追いかけ、詠唱中はその場で止まります（ヤーン速報の担当。イディルシャイアの攻略では逆です）。</li>
+</ul>
+<p class="leg">&copy; SQUARE ENIX</p>
+</section>
+<div id="copy">&copy; SQUARE ENIX</div>
+<div id="start" class="modal"><div class="card">
+ <nav class="pgnav" aria-label="フェーズの切り替え"><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/" class="on" aria-current="page">P3 ブラックホール</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/">P4</a></nav>
+ <h2>絶妖星乱舞 P3<br>ブラックホール シミュレーター</h2>
+ <p>ロールを選ぶ</p><div class="sel" id="roles"></div>
+ <p>練習するターゲットマーカーを選ぶ</p><div class="sel" id="mks"></div>
+ <p>始める場所を選ぶ</p><div class="sel c2" id="chs"></div>
+ <label class="ck spH"><input type="checkbox" id="ckGuide">ガイド（正解の位置とヒント）を出す</label>
+ <label class="ck"><input type="checkbox" id="ckN">ケフカが現れたら、自動でそこを北（画面の上）に向ける</label>
+ <label class="ck"><input type="checkbox" id="ckMk">自分のマーカーを自動で付ける</label>
+ <label class="ck"><input type="checkbox" id="ckCont">ミスしても最後まで続ける</label>
+ <button class="go" id="bStart" type="button">決定</button>
+</div></div>
+<div id="res" class="modal" hidden><div class="card" id="resCard"></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SPQ=matchMedia('(max-width:540px)'),isSP=()=>SPQ.matches,gd=()=>setting.guide&&!isSP();
+const TANK=['MT','ST'],HEAL=['H1','H2'],DPS=['D1','D2','D3','D4'],TH=[...TANK,...HEAL],ROLES=[...TH,...DPS];
+const cls=r=>TANK.includes(r)?'t':HEAL.includes(r)?'h':'d',COL={t:'#3f7fe6',h:'#3cb067',d:'#d24848'};
+/* 長さの単位：マップの半径20mを1とする */
+const M=1/20,SPEED=6*M,TOUCH=1.5,BEAM=3*M,RSLAP=13*M,RMID=6*M,CONE=15,STRIP=8*M,RTHU=5*M,RHOLE=1.5*M,GRAB=.045;
+const rb=()=>Math.random()<.5,ri=n=>Math.random()*n|0,rr=(a,b)=>a+Math.random()*(b-a);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const V=(d,k=1)=>{const r=d*Math.PI/180;return{x:Math.sin(r)*k,y:-Math.cos(r)*k}};
+const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}),sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),mul=(a,k)=>({x:a.x*k,y:a.y*k}),dot=(a,b)=>a.x*b.x+a.y*b.y,len=a=>Math.hypot(a.x,a.y),dist=(a,b)=>len(sub(a,b));
+const norm=d=>((d%360)+360)%360,degOf=p=>norm(Math.atan2(p.x,-p.y)*180/Math.PI),adiff=(a,b)=>Math.abs(norm(a-b+180)-180);
+const dirName=d=>['A','2','B','3','C','4','D','1'][Math.round(norm(d)/45)%8];
+const MK={attack1:'攻撃1',attack2:'攻撃2',attack3:'攻撃3',bind1:'足止め1',bind2:'足止め2',bind3:'足止め3',stop1:'禁止1',stop2:'禁止2'},MKT=['','attack','bind','stop'],MKN=['','攻撃','足止め','禁止'];
+const IMG={};for(const k of[...Object.keys(MK),'n1','n2','n3','h1','h2','crust','mud']){IMG[k]=new Image();IMG[k].src='icons/'+k+'.png'}
+
+/* 秒数は「じしん」の詠唱開始を0秒とした、実際のタイムライン */
+const T={quake:[0,5],db:7.4,mud:[10.1,14.2],
+ K:[13.2,43.6,71,109,129],
+ slap:[{c:[15.5,20.5],h:[21.3,22.1,22.8],e:23.8},{c:[45.9,50.9],h:[51.8,52.4,53.2],e:54.2},{c:[113.9,118.9],h:[119.7,120.2,120.9],e:122.2}],
+ thu:[{c:[36.5,41.5],h:[41.5,44.5]},{c:[77.8,82.8],h:[82.8,85.8]}],
+ dam:[[44.6,49.6],[71.9,76.9]],
+ bok:[{c:[73.3,77.3],h:78.4},{c:[131.3,135.3],h:136.4}],
+ imp:{c:[112.4,117.4],h:[118.2,120.2]},
+ bh:[[24.1,38.7],[54.6,72.3],[89.1,106.6],[122.4,137.2]],
+ /* どんどこ地団駄：gather=足元のブリザガを誘導する詠唱、pud=[置かれる,爆発]、kd=着弾せよ[マーカー,着弾]、mole=[左,右,左,右]の塔、ice=強化ブリザガ、bang=突出せよ */
+ feet:138.5,gather:[142.7,145.7],pud:[[145.8,148.8],[148.8,151.8]],stomp:[144.7,149.7],kdc:[146.3,151.3],kd:[[146.3,151.3],[151.8,156.8]],mole:[151.3,152.6,153.9,155.2],ice:[156,160],bang:[156.3,161.3],end:163};
+const RPUD=6*M,RSTK=6*M,RTOW=5*M;
+/* ビーム10回：set=何回目のブラックホールか、show=線が出る（または受け渡せる）時刻、hit=ビーム */
+const BM=[{set:0,n:0,show:24.3,hit:31.2},{set:0,n:1,show:31.2,hit:38.3},{set:1,n:0,show:54.8,hit:61.7},{set:1,n:1,show:61.7,hit:66.8},{set:1,n:2,show:66.8,hit:71.9},{set:2,n:0,show:89.3,hit:96},{set:2,n:1,show:96,hit:101.1},{set:2,n:2,show:101.1,hit:106.2},{set:3,n:0,show:122.6,hit:129.6},{set:3,n:1,show:129.7,hit:136.8}];
+const WHO=[['attack1'],['attack1','attack2'],['attack1','attack2','attack3'],['bind1','attack2','attack3'],['bind1','bind2','attack3'],['bind1','bind2','bind3'],['stop1','bind2','bind3'],['stop1','stop2','bind3'],['stop1','stop2'],['stop2']];
+const CH=[['最初から（じしん）',0],['ブラックホール2回目から',38.8],['ブラックホール3回目から',79],['ブラックホール4回目から',107],['どんどこ地団駄から',138]];
+const TL=[[0,5,'じしん'],[15.5,23.8,'びんびんビンタ'],[24.3,31.2,'ブラックホール1回目 1本'],[31.2,38.3,'ブラックホール1回目 2本'],[41.5,44.5,'サンダガ'],[44.6,49.6,'ダミングイーディクト'],[50.9,54.2,'びんびんビンタ'],[54.8,61.7,'ブラックホール2回目 3本①'],[61.7,66.8,'ブラックホール2回目 3本②'],[66.8,71.9,'ブラックホール2回目 3本③'],[71.9,76.9,'ダミングイーディクト'],[77,78.4,'ありのままのボクチン'],[82.8,85.8,'サンダガ'],[89.3,96,'ブラックホール3回目 3本①'],[96,101.1,'ブラックホール3回目 3本②'],[101.1,106.2,'ブラックホール3回目 3本③'],[112.4,120.2,'インプロージョン・ホワイトホール'],[120.3,122.2,'びんびんビンタ'],[122.6,129.6,'ブラックホール4回目 2本'],[129.7,136.4,'ありのままのボクチン'],[136.5,136.8,'ブラックホール4回目 1本'],[142.7,148.8,'ブリザガ 1回目'],[148.9,151.3,'着弾せよ 1回目・左の塔'],[151.4,151.8,'ブリザガ 2回目'],[151.9,152.6,'右の塔'],[152.7,153.9,'左の塔'],[154,155.2,'右の塔'],[155.3,156.8,'着弾せよ 2回目'],[156.9,160,'強化ブリザガ（動き続ける）'],[160.1,161.3,'突出せよ']];
+
+const setting={role:'MT',ch:0,mk:'',autoNorth:false,guide:true,autoMk:false,cont:false};
+try{Object.assign(setting,JSON.parse(localStorage.getItem('p3sim')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('p3sim',JSON.stringify(setting))}catch(e){}};
+let g=null,paused=false;
+/* マップの回転。cam＝画面の上に来ている方角（0＝A）。camT へなめらかに近づける */
+let cam=0,camT=0;
+const toView=p=>{const r=cam*Math.PI/180,c=Math.cos(r),n=Math.sin(r);return{x:p.x*c+p.y*n,y:p.y*c-p.x*n}},toWorld=p=>{const r=cam*Math.PI/180,c=Math.cos(r),n=Math.sin(r);return{x:p.x*c-p.y*n,y:p.x*n+p.y*c}};
+/* 近い側へ回す */
+const camTo=d=>{camT=cam+norm(d-cam+180)-180};
+const north=()=>{const k=g?kI(g.t):-1;if(setting.autoNorth&&k>=0)camTo(g.K[k])};
+
+/* ---------- 戦闘の用意 ---------- */
+function newGame(){
+  const K=[];for(let i=0;i<5;i++){let k;do k=ri(8)*45;while(i&&k===K[i-1]);K.push(k)}
+  const role=setting.role==='ランダム'?ROLES[ri(8)]:setting.role;
+  g={t:CH[setting.ch][1],role,K,slap:[0,1,2].map(()=>rb()?'party':'role'),hor:rb(),imF:0,damF:[null,null],
+     sets:[0,1,2,3].map(()=>({pat:rb()?'X':'Y',miss:ri(4)*90})),teth:{},who:{},m:{},fx:[],misses:[],ev:[],cache:{},marks:{},running:false,over:false,click:null,holesOn:-1,stk:shuf([TH,DPS]).map(L=>L[ri(4)]),pud:[],bang:[],still:0,stop:0,ex:V(300,.2),ch:V(60,.2),exF:0,chF:0};
+  /* 混沌の土の番号：1番3人・2番3人・3番2人。混沌の泥土はヒーラー1人とDPS1人で、片方が1番、もう片方が2番 */
+  const pick=MK[setting.mk]?setting.mk:'',pn=MKT.findIndex(k=>k&&pick.startsWith(k));let mudH,mudD,num;
+  do{mudH=HEAL[ri(2)];mudD=DPS[ri(4)];const hf=rb();num={[mudH]:hf?1:2,[mudD]:hf?2:1};
+    shuf(TH.filter(r=>r!==mudH)).forEach((r,i)=>num[r]=i+1);shuf(DPS.filter(r=>r!==mudD)).forEach((r,i)=>num[r]=i+1)}while(pick&&num[role]!==pn);
+  g.pick=pick;
+  ROLES.forEach((r,i)=>{const p=V(i*45,.17);g.m[r]={r,x:p.x,y:p.y,face:i*45,num:num[r],mud:r===mudH?1:r===mudD?2:0,hits:0,free:false,has:g.t>=T.db,mark:null,jit:V(i*137+20,.05),lost:''}});
+  g.me=g.m[role];
+  /* 各ビームで、どのマーカーがどのブラックホールの線を取るか */
+  const cw=k=>(a,b)=>norm(a-k)-norm(b-k);
+  g.as=BM.map((b,i)=>{const s=g.sets[b.set],m=s.miss,o={};
+    if(i===0)o.attack1=norm(m+270);
+    else if(i===1){o.attack1=norm(m+180);o.attack2=norm(m+90)}
+    else if(i===8){[m+90,m+180].map(norm).sort(cw(g.K[3])).forEach((h,k)=>o[WHO[8][k]]=h)}
+    else if(i===9)o.stop2=norm(m+270);
+    else{const L=[m+90,m+180,m+270].map(norm).sort(cw(g.K[b.set===1?1:2]));WHO[i].forEach((w,k)=>o[w]=L[k])}
+    return o});
+  const E=(t,fn)=>g.ev.push({t,fn});T.K.forEach(t=>E(t,north));
+  E(T.quake[1],()=>fx('quake',{},.7));E(T.db,()=>{ROLES.forEach(r=>g.m[r].has=true);planMarks();panels()});
+  T.mud.forEach((t,i)=>E(t,()=>{ROLES.forEach(r=>{if(g.m[r].mud===i+1)g.m[r].mud=0});fx('quake',{},.5)}));
+  T.slap.forEach((s,n)=>{s.h.forEach((t,i)=>E(t,()=>slapHit(n,i)));E(s.e,()=>slapEnd(n))});
+  T.thu.forEach((o,n)=>o.h.forEach((t,i)=>E(t,()=>thunder(n,i))));
+  T.dam.forEach((c,n)=>{E(c[0],()=>{const p=g.m[ROLES[ri(8)]],o=g.ch;g.damF[n]=dist(p,o)>.01?degOf(sub(p,o)):g.chF;g.chF=g.damF[n]});E(c[1],()=>damning(n))});
+  T.bok.forEach((b,n)=>E(b.h,()=>bokuchin(n)));
+  E(T.imp.c[0],()=>g.imF=g.chF);T.imp.h.forEach((t,i)=>E(t,()=>implosion(i)));
+  T.bh.forEach((b,n)=>{E(b[0],()=>g.holesOn=n);E(b[1],()=>{g.holesOn=-1;g.teth={}})});
+  BM.forEach((b,i)=>{E(b.show,()=>showT(i));E(b.hit,()=>beam(i))});
+  T.pud.forEach((p,i)=>{E(p[0],()=>g.pud=ROLES.map(r=>({r,x:g.m[r].x,y:g.m[r].y})));E(p[1]-.001,()=>puddle(i))});
+  T.kd.forEach((k,i)=>E(k[1],()=>stack(i)));T.mole.forEach((t,i)=>E(t,()=>tower(i)));E(T.ice[1]-.3,()=>g.stop=0);E(T.ice[1]+.3,ice);E(T.bang[1],bang);
+  E(T.end,finish);g.ev.sort((a,b)=>a.t-b.t);
+  /* 途中から始めるとき：それまでのビームは正しく受けたことにする */
+  if(g.t>0){g.ev=g.ev.filter(e=>e.t>g.t);for(const n of[1,2,3])shuf(ROLES.filter(r=>g.m[r].num===n)).sort((a,b)=>(b===role)-(a===role)).forEach((r,i,L)=>setMark(r,nextMark(n,r,!g.pick&&L.length)));ROLES.forEach(r=>g.m[r].mud=0);
+    BM.forEach((b,i)=>{if(b.hit<=g.t)for(const w in g.as[i])gain(g.marks[w])});g.fx=[]}
+}
+/* エクスデスはMT、カオスはSTを追いかける。詠唱中と、サンダガ2発のあいだは動かず、向きも変えない */
+const REACH=.27,busyEx=t=>inW([21.1,24.1],t)||inW(T.imp.c,t)||T.thu.some(o=>t>=o.c[0]&&t<o.h[1])||inW(T.gather,t)||inW(T.ice,t),busyCh=t=>inW(T.quake,t)||T.dam.some(d=>inW(d,t))||t>=T.imp.c[0]&&t<T.imp.h[1]||inW(T.kdc,t)||inW(T.bang,t);
+function follow(b,p,dt){const v=sub(p,b),L=len(v);return L>REACH?add(b,mul(v,Math.min(L-REACH,SPEED*1.15*dt)/L)):b}
+const kI=t=>{let k=-1;T.K.forEach((x,i)=>{if(t>=x)k=i});return k};
+const inW=(a,t=g.t)=>t>=a[0]&&t<a[1];
+function setMark(r,k){g.m[r].mark=k;g.marks[k]=r}
+/* 次に付く番号。練習するマーカーを選んだときは、その番号を自分のために空けておく */
+function nextMark(n,r,any){if(r===g.role&&g.pick)return g.pick;const L=[1,2,3].slice(0,n===3?2:3).map(i=>MKT[n]+i).filter(k=>!g.marks[k]&&!(k===g.pick&&r!==g.role));return any?L[ri(L.length)]:L[0]}
+function planMarks(){ROLES.forEach(r=>{const m=g.m[r];if(r!==g.role||setting.autoMk)g.ev.push({t:T.db+rr(.9,3.6),fn:()=>{if(!m.mark)setMark(r,nextMark(m.num,r));panels()}})});
+  if(!setting.autoMk)g.ev.push({t:T.db+9,fn:()=>{if(!g.me.mark){setMark(g.role,nextMark(g.me.num,g.role));toast('マーカーを付けていなかったので、自動で付けました',1);panels()}}});
+  g.ev.sort((a,b)=>a.t-b.t)}
+function pressMark(n,k){if(!g||!g.running||paused)return;const m=g.me;if(!m.has)return toast('ターゲットの番号が付いてから押してください',1);if(m.mark)return toast('もう付いています（'+MK[m.mark]+'）',1);
+  if(m.num!==n)return toast('自分は'+['','ファースト','セカンド','サード'][m.num]+'ターゲットなので、'+MKN[m.num]+'です',1);
+  if(k&&g.marks[k])return toast(MK[k]+'は'+g.marks[k]+'に付いています。空いている番号を押してください',1);if(k&&g.pick&&k!==g.pick)return toast('練習するマーカーは'+MK[g.pick]+'です',1);
+  setMark(g.role,k||nextMark(n,g.role));panels()}
+function gain(r){const m=g.m[r];m.hits++;if(m.hits>=3){m.free=true;m.hits=0;m.done=true}}
+
+/* ---------- ブラックホールと線 ---------- */
+const outerP=d=>V(d,17*M);
+function holeList(n){const s=g.sets[n],X=s.pat==='X',L=[];
+  for(let k=0;k<4;k++){L.push(V(k*90+(X?45:0),9*M));L.push(V(k*90+(X?337.5:22.5),13.5*M));if(k*90!==s.miss)L.push(outerP(k*90))}return L}
+const segPt=(a,b,p,lo=0,hi=1)=>{const d=sub(b,a),L=dot(d,d)||1e-9,s=Math.max(lo,Math.min(hi,dot(sub(p,a),d)/L));return{...add(a,mul(d,s)),s}};
+const rawS=(a,b,p)=>{const d=sub(b,a);return dot(sub(p,a),d)/(dot(d,d)||1e-9)};
+function showT(i){const b=BM[i],L=Object.values(g.as[i]);
+  ROLES.forEach(r=>g.m[r].lost='');if(b.n===0||b.set===0||b.set===3){for(const h of L){if(g.teth[h])continue;const p=outerP(h);let best=null;for(const r of ROLES)if(!best||dist(g.m[r],p)<dist(g.m[best],p))best=r;g.teth[h]={h,r:best}}}
+  g.cur=i}
+/* 線を伸ばす位置。時計回りの場所（1回目の1本目だけ反時計回り） */
+function spot(i,h){const b=BM[i],X=g.sets[b.set].pat==='X';if(i===9)return lastSpot().me;return i===0?V(h-(X?80:45),X?.43:.47):V(h+(X?80:45),X?.43:.47)}
+const beamD=(h,p,q)=>{const a=outerP(h),u=mul(sub(p,a),1/(dist(p,a)||1e-9)),v=sub(q,a);return dot(v,u)<=0?9:Math.abs(v.x*u.y-v.y*u.x)};
+const latOf=(k,p)=>dot(p,V(k+90));
+function lastSpot(){return cached('last',()=>{const h=g.as[9].stop2,k=g.K[4],H=holeList(3),far=p=>H.every(o=>dist(o,p)>.13);
+  const pref=V(h+35,.92);let me=solve(pref,p=>Math.abs(latOf(k,p))>STRIP+.09&&far(p)&&dist(p,outerP(h))>.2,.93)||pref;
+  const sd=latOf(k,me)>0?-1:1,gp=solve(mul(V(k+90),sd*.6),p=>latOf(k,p)*sd>STRIP+.12&&far(p)&&beamD(h,me,p)>.3,.85);return{me,gp:gp||mul(V(k+90),sd*.6)}})}
+const cached=(k,f)=>g.cache[k]||(g.cache[k]=f());
+function solve(pref,ok,R=.9,st=.03){let best=null,bd=9;for(let x=-R;x<=R;x+=st)for(let y=-R;y<=R;y+=st){const p={x,y};if(len(p)>R||!ok(p))continue;const d=dist(p,pref);if(d<bd){bd=d;best=p}}return best}
+
+/* ---------- 動き方：NPCとガイドで同じ。画面に出ている情報だけを使う ---------- */
+const hitSide=n=>g.slap[n]==='party'?-90:90; /* ケフカの方角から見た、叩く側 */
+const inDam=(n,p,m=0)=>g.damF[n]!==null&&dot(sub(p,g.ch),V(g.damF[n]))>-m;
+const inStrip=(k,p,m=0)=>Math.abs(latOf(k,p))<STRIP+m;
+/* インプロージョン：カオスの向きを基準にした前後か左右か */
+const isFB=p=>{const a=adiff(degOf(sub(p,g.ch)),g.imF);return a<45||a>135};
+const impEdge=p=>{const q=sub(p,g.ch);return Math.abs(Math.abs(dot(q,V(g.imF)))-Math.abs(dot(q,V(g.imF+90))))/Math.SQRT2}; /* 扇の境目までの距離 */
+const impSpot=(i,seen,r)=>cached('im'+i+seen+(i?r:''),()=>{const a=i&&impSpot(0,seen),pf=i?slapSpot(r,2):seen?V(g.K[3]-hitSide(2),.46):V(g.K[3]+90,.46),ok=m=>p=>!impHit(i,p)&&(!i||dist(p,a)<(m>.05?.42:.55))&&impEdge(p)>m&&(!seen||[0,1,2].every(j=>dist(p,slapC(2,j))>RSLAP+.05));return solve(pf,ok(.09))||solve(pf,ok(.03))||pf});
+const impHit=(i,p)=>g.hor?(i===0?!isFB(p):isFB(p)):(i===0?isFB(p):!isFB(p));
+const KS=[0,1,3]; /* びんびんビンタの回ごとの、ケフカの移動の番号 */
+function slapSpot(r,n){const k=g.K[KS[n]];return g.slap[n]==='party'?V(k+90,.5):V(k+(TANK.includes(r)?-45:HEAL.includes(r)?-90:-135),.5)}
+/* サンダガのとき、エクスデスから見てタンクが受ける方角（中央と反対側） */
+const exDir=n=>cached('ex'+n,()=>len(g.ex)>.06?degOf(g.ex):g.K[n===0?0:2]);
+function want(r){
+  const t=g.t,m=g.m[r],J=m.jit,c=mul(J,1.3),R=(p,l,j=J)=>({...(j?add(p,mul(j,.7)):p),l});
+  const nJ=null;
+  /* 線 */
+  const bi=BM.findIndex(b=>t>=b.show&&t<b.hit);
+  if(bi>=0&&m.mark){const h=g.as[bi][m.mark];
+    if(h!==undefined){const te=g.teth[h];if(te&&te.r!==r){const a=outerP(h),b=g.m[te.r],q=segPt(a,b,m,.22,.9);return R(q,bi&&BM[bi].n&&BM[bi].set%3?'線を受け取る':'線を取る',nJ)}
+      return R(spot(bi,h),bi===9?'線を外へ':'線を伸ばす',nJ)}
+    const mine=Object.values(g.teth).find(x=>x.r===r);
+    if(mine&&bi&&g.as[bi-1][m.mark]===mine.h&&BM[bi-1].set===BM[bi].set)return R(spot(bi-1,mine.h),'受け渡しを待つ',nJ)}
+  if(bi===9)return R(lastSpot().gp,'ボクチンを避ける');
+  if(bi>=0)return R({x:0,y:0},'中央で待つ',c);
+  if(t<T.slap[0].c[0])return R(V(ROLES.indexOf(r)*45,.17),'待機',nJ);
+  if(t<T.slap[0].e+.1)return R(slapSpot(r,0),g.slap[0]==='party'?'頭割り':'ロールで頭割り');
+  if(t<T.bh[0][1])return R({x:0,y:0},'中央で待つ',c);
+  /* サンダガ */
+  for(const n of[0,1]){const o=T.thu[n],from=n?T.bok[0].h:BM[1].hit;if(t>=from&&t<o.h[1]+.05){const k=exDir(n),e=g.ex,first=t<o.h[0]+.05;
+    if(r===(first?'MT':'ST'))return R(add(e,V(k,.06)),'サンダガを受ける',nJ);
+    if(TANK.includes(r))return R(V(k+(r==='MT'?100:-100),.42),first?'次に受ける':'離れる',nJ);
+    return R(V(k+180,.42),'エクスデスから離れる')}}
+  /* ダミングイーディクト＋びんびんビンタ */
+  if(t<T.slap[1].e+.1){const seen=t>=T.slap[1].c[0];if(t<T.dam[0][1]+.05){const pf=seen?slapSpot(r,1):V((g.damF[0]??0)+180,.35);return R(cached('d0'+r+seen+(g.damF[0]!==null),()=>solve(pf,p=>!inDam(0,p,.13)&&len(p)>.12)||pf),'カオスの後ろ')}
+    return R(slapSpot(r,1),g.slap[1]==='party'?'頭割り':'ロールで頭割り')}
+  if(t<T.dam[1][0])return R({x:0,y:0},'中央で待つ',c);
+  if(t<T.bok[0].h+.05){return R(cached('db'+(t>=T.dam[1][0]),()=>solve({x:0,y:0},p=>!inDam(1,p,.13)&&!inStrip(g.K[2],p,.13))||V(g.K[2]+90,.55)),'後ろ・ボクチンの横')}
+  if(t<T.K[3])return R({x:0,y:0},'中央で待つ',c);
+  /* インプロージョン＋びんびんビンタ */
+  if(t<T.imp.h[1]+.05){const seen=t>=T.slap[2].c[0];if(t<T.imp.c[0]){if(r!=='ST')return R({x:0,y:0},'中央で待つ',c);const o=dist(m,g.ch)>.02?degOf(sub(m,g.ch)):0,a=[45,135,225,315].map(d=>norm(g.K[3]+d)).sort((a,b)=>adiff(a,o)-adiff(b,o))[0];return R(add(g.ch,V(a,.2)),'カオスを45度に向ける',nJ)}
+    const i=t<T.imp.h[0]+.05?0:1;return R(impSpot(i,seen,r),'安地'+(i?'2つ目':'1つ目'),mul(J,.4))}
+  if(t<T.slap[2].e+.1)return R(slapSpot(r,2),g.slap[2]==='party'?'頭割り':'ロールで頭割り');
+  if(t<T.K[4])return R({x:0,y:0},'中央で待つ',c);
+  if(t<T.bok[1].h)return R({x:0,y:0},'中央で待つ',c);
+  if(t<T.end)return mole(r,R,c);
+  return R({x:0,y:0},'おつかれさまでした',c)}
+
+/* どんどこ地団駄。北＝ボクチンのときのケフカの位置。左の組：MT・H1・D1・D3、右の組：ST・H2・D2・D4 */
+const leftTeam=r=>['MT','H1','D1','D3'].includes(r),moleN=()=>g.K[4],pairSpot=r=>V(moleN()+(leftTeam(r)?-1:1)*(TH.includes(r)?35:145),.6);
+const towC=i=>V(moleN()+(i%2?90:-90),.5),inRole=(r,q)=>TH.includes(r)===TH.includes(q),moleOf=r=>(inRole(r,g.stk[0])?2:0)+(leftTeam(r)?0:1);
+function mole(r,R,c){const t=g.t,m=g.m[r],i=moleOf(r),first=inRole(r,g.stk[0]),sd=leftTeam(r)?'左':'右',ctr={x:0,y:0},tw=()=>R(add(towC(i),mul(towC(i),.14)),sd+'の塔に入る',mul(m.jit,.4));
+  if(t<T.pud[0][0]+.02)return R(ctr,t<T.gather[0]?'中央に集まる':'中央でブリザガを誘導',mul(m.jit,.6));
+  if(t<T.pud[1][0]+.02)return R(pairSpot(r),'散開してブリザガを捨てる',mul(m.jit,.4));
+  if(first){if(t<T.kd[0][1]+.02)return R(ctr,'中央で頭割り',mul(m.jit,.6));if(t<T.mole[i]+.02)return tw()}
+  else{if(t<T.mole[i]+.02)return tw();if(t<T.kd[1][1]+.02)return R(ctr,'中央で頭割り',mul(m.jit,.6))}
+  /* 中央を避けて、円を描いて動き続ける */
+  if(t<T.ice[0])return R(add(towC(i),mul(towC(i),.14)),'次は動き続ける',mul(m.jit,.4));
+  if(t<T.ice[1]+.35){const a=len(m)>.06?degOf(m):moleN()+(leftTeam(r)?-90:90);return{...V(a+(len(m)>.4?24:0),.58),l:'動き続ける'}}
+  if(t<T.bang[1]+.1)return{...V(len(m)>.06?degOf(m):0,Math.max(.5,len(m))),l:'中央から離れる'};
+  return R(V(ROLES.indexOf(r)*45,.45),'おつかれさまでした',null)}
+
+/* 内側のブラックホールをよける道順 */
+function route(p,d){if(g.holesOn<0)return d;let w=null,bs=9;for(const h of holeList(g.holesOn)){const q=segPt(p,d,h),e=dist(q,h);if(e<.12&&q.s>0&&q.s<bs&&(q.s<1||dist(d,h)>=.12)){let n=e>.002?mul(sub(q,h),1/e):V(degOf(sub(d,p))+90);bs=q.s;w=add(h,mul(n,.15))}}return w&&dist(w,p)>.01?w:d}
+
+/* ---------- 判定 ---------- */
+function fx(type,d,dur){g.fx.push({type,...d,from:g.t,until:g.t+dur})}
+const me=()=>({x:g.me.x,y:g.me.y});
+let toastT=0;
+function toast(s,info){const d=document.createElement('div');d.textContent=s;if(info)d.className='i';$('toast').replaceChildren(d);clearTimeout(toastT);toastT=setTimeout(()=>$('toast').replaceChildren(),info?2600:4000)}
+function miss(name,why,how,good){if(g.over)return;const p=good||want(g.role);fx('miss',me(),1.3);
+  g.misses.push({t:g.t,name,why,how,img:shot(p)});toast('ミス：'+name);if(!setting.cont)g.over=true,setTimeout(finish,700)}
+const ok=()=>fx('clear',{},1.2);
+const judge=(fn)=>{const n=g.misses.length;fn();if(n===g.misses.length)ok()};
+const slapC=(n,i)=>{const k=g.K[KS[n]];return V(k+hitSide(n)+(hitSide(n)>0?-1:1)*(i===0?51.5:i===1?0:-51.5),i===1?.65:.9)};
+const sideW=n=>hitSide(n)<0?'右':'左';
+function slapHit(n,i){const c=slapC(n,i);fx('circ',{p:c,r:RSLAP,c:'255,255,255'},.45);
+  if(dist(g.me,c)<RSLAP)miss('びんびんビンタ','叩かれる側にいた。',`ケフカを見て${sideW(n)}が安地。${sideW(n)}へ動く。`)}
+function slapEnd(n){judge(()=>{const party=g.slap[n]==='party';fx('circ',{p:{x:0,y:0},r:RMID,c:'255,120,60'},.5);
+  const pick=L=>{const a=L.filter(r=>r!==g.role);return a[ri(a.length)]},cones=party?[[ROLES,pick(ROLES)]]:[TANK,HEAL,DPS].map(L=>[L,pick(L)]);
+  cones.forEach(c=>fx('cone',{d:c[2]=degOf(g.m[c[1]]),w:CONE,c:'255,110,50'},.6));
+  if(len(g.me)<RMID)return miss('びんびんビンタ（中央）','中央の円に当たった。','中央から離れて受ける。');
+  const a=degOf(g.me);
+  if(party){if(adiff(a,cones[0][2])>CONE)miss('びんびんビンタ（頭割り）','頭割りに入っていなかった。','ケフカを見て真右（3時）に全員で集まる。')}
+  else for(const[L,,d]of cones){const mine=L.includes(g.role),inn=adiff(a,d)<=CONE;if(mine&&!inn)return miss('びんびんビンタ（ロール）','自分のロールの頭割りに入っていなかった。','ケフカを見て左側。ケフカ側からタンク・ヒーラー・DPSの順に並ぶ。');if(!mine&&inn)return miss('びんびんビンタ（ロール）','ほかのロールの頭割りに入った。','ケフカを見て左側。ケフカ側からタンク・ヒーラー・DPSの順に並ぶ。')}})}
+function thunder(n,i){judge(()=>{let q=ROLES[0];for(const r of ROLES)if(dist(g.m[r],g.ex)<dist(g.m[q],g.ex))q=r;const p={x:g.m[q].x,y:g.m[q].y},w=i?'ST':'MT';fx('circ',{p,r:RTHU,c:'150,90,255'},.5);
+  const nm='サンダガ '+(i+1)+'発目';if(g.role===w&&q!==w)miss(nm,'エクスデスに一番近くなかったので、'+q+'に当たった。',(i?'2':'1')+'発目は'+w+'が一番近くで受ける。');
+  else if(g.role===q&&q!==w)miss(nm,'エクスデスに一番近かったので、自分に当たった。','エクスデスから離れる。'+(i?'2発目はST':'1発目はMT')+'が受ける。');
+  else if(g.role!==q&&dist(g.me,p)<RTHU)miss(nm,q+'への攻撃に巻き込まれた。','受けるタンクから5m以上離れる。')})}
+function damning(n){judge(()=>{fx('half',{d:g.damF[n]},.5);if(inDam(n,g.me))miss('ダミングイーディクト','カオスの前にいた。','カオスが向いた方角の反対側（後ろ）へ動く。')})}
+function bokuchin(n){judge(()=>{const k=g.K[n?4:2];fx('strip',{d:k},.6);if(inStrip(k,g.me))miss('ありのままのボクチン','中央を通る直線に当たった。','ケフカと中央を結ぶ線から横へ8m以上離れる。')})}
+function implosion(i){judge(()=>{const fb=g.hor?i===1:i===0;[0,180].forEach(a=>fx('cone',{d:norm(g.imF+a+(fb?0:90)),w:45,o:g.ch,c:'255,130,60'},.5));
+  if(impHit(i,g.me))miss((g.hor?'ホリゾンタル':'ヴァーティカル')+'インプロージョン '+(i+1)+'回目','カオスの'+(fb?'前後':'左右')+'の扇に当たった。',(g.hor?'前後→左右':'左右→前後')+'の順に安地へ動く。びんびんビンタの安地側で、扇の境目の近くに立つと移動が短い。')})}
+function beam(i){const A=g.as[i],exp={};for(const w in A)exp[g.marks[w]]=A[w];
+  const good=want2(i),got={};ROLES.forEach(r=>got[r]=[]);
+  for(const h in g.teth){const te=g.teth[h],p={x:g.m[te.r].x,y:g.m[te.r].y};fx('beam',{h:+h,p},.7);for(const r of ROLES)if(beamD(+h,p,g.m[r])<BEAM)got[r].push(te)}
+  judge(()=>{const r=g.role,L=got[r],mine=exp[r],nm='ブラックホール'+(BM[i].set+1)+'回目 '+(BM[i].n+1)+'回目のビーム',mk=MK[g.me.mark];
+    if(mine!==undefined){const te=g.teth[mine];
+      if(!te||te.r!==r){const wh=Object.values(g.teth).find(x=>x.r===r);return miss(nm,wh?`${dirName(+wh.h)}の線を持っていた。${mk}の担当は${dirName(mine)}の線。`:`${mk}の担当の、${dirName(mine)}の線を取れていなかった。`,howLine(i,g.me.mark),good)}
+      if(L.length>1)return miss(nm,'ほかの人のビームにも当たった。','線を時計回りに伸ばし、ビームが重ならない位置に立つ。',good);
+      const o=ROLES.find(q=>q!==r&&got[q].includes(te));if(o)return miss(nm,`自分のビームが${o}にも当たった。`,'中央の人にビームが当たらないよう、線を外側へ伸ばす。',good)}
+    else if(L.length){const own=L.some(x=>x.r===r);return miss(nm,own?'取る番ではない線を持っていた。':'ほかの人のビームに当たった。',own?'線を取らない番のときは中央で待ち、線をまたがない。':'線を取らないときは中央で待つ。',good)}});
+  g.npcBad=(g.npcBad||0)+ROLES.filter(r=>r!==g.role&&got[r].length!==(exp[r]!==undefined?1:0)).length;
+  for(const w in A)gain(g.marks[w]);if(BM[i].n===0&&BM[i].set===0||i===8)g.teth={};
+  if(Object.keys(exp).some(r=>g.m[r].free))g.ev.push({t:g.t+1.6,fn:()=>fx('quake',{},.5)}),g.ev.sort((a,b)=>a.t-b.t);panels()}
+function npcErr(f){g.npcBad=(g.npcBad||0)+ROLES.filter(r=>r!==g.role&&f(r,g.m[r])).length}
+function puddle(n){const L=g.pud,me=g.me;judge(()=>{const nm='ブリザガ '+(n+1)+'回目',how=n?'散開した位置で2回目を捨てたら、頭割りか塔へすぐ動く。':'中央で誘導したら、すぐに外の担当位置へ散開する。';
+    if(L.some(p=>dist(p,me)<RPUD))miss(nm,'足元に出た円範囲から出ていなかった。',how);
+    else{const p=L.find(p=>p.r===g.role),o=ROLES.find(r=>r!==g.role&&dist(g.m[r],p)<RPUD&&!L.some(q=>q.r!==g.role&&dist(g.m[r],q)<RPUD));if(o)miss(nm,`自分が置いた円範囲が${o}に当たった。`,n?'中央と左右の塔にかからないよう、北か南の外側で捨てる。':'中央に集まって、全員の円範囲を1か所に重ねる。',n?pairSpot(g.role):{x:0,y:0})}});
+  npcErr((r,m)=>L.some(p=>p.r!==g.role&&dist(p,m)<RPUD));L.forEach(p=>fx('circ',{p,r:RPUD,c:'110,225,240'},.35));g.pud=[]}
+function stack(n){const tr=g.stk[n],p={x:g.m[tr].x,y:g.m[tr].y},r=g.role;g.bang.push(p);fx('circ',{p,r:RSTK,c:'255,150,60'},.5);
+  const mine=inRole(r,tr),nm='着弾せよ '+(n+1)+'回目',who=TH.includes(tr)?'タンク・ヒーラー':'DPS',nx=n?'':'';
+  judge(()=>{if(mine){const inn=ROLES.filter(q=>q!==r&&inRole(q,tr)&&dist(g.m[q],p)<RSTK).length;if(r===tr?inn<3:dist(g.me,p)>=RSTK)miss(nm,`頭割りに入っていなかった（${who}の番）。`,(n?'塔を踏んだら、':'ブリザガを捨てたら、')+'中央に戻って4人で受ける。',{x:0,y:0})}
+    else if(dist(g.me,p)<RSTK)miss(nm,`${who}の頭割りに入ってしまった。`,'塔の中の、中央から遠い側に立つ。')});
+  npcErr((q,m)=>inRole(q,tr)!==(dist(m,p)<RSTK)&&tr!==g.role)}
+function tower(i){const c=towC(i),sd=i%2?'右':'左',own=moleOf(g.role)===i;fx('circ',{p:c,r:RTOW,c:'255,70,70'},.45);
+  const f=()=>{if(own&&dist(g.me,c)>=RTOW)miss('どんどこ地団駄 '+(i+1)+'本目（'+sd+'の塔）','担当の塔に入っていなかった。',`ケフカの足を北に見て${sd}の塔。${i<2?'頭割りが付かなかったロールが先に踏む。':'頭割りを受けてから、すぐ塔へ動く。'}${i%2?'':'左が先に来るので急ぐ。'}`,add(c,mul(c,.14)))};if(own)judge(f);
+  npcErr((r,m)=>moleOf(r)===i&&dist(m,c)>=RTOW)}
+function ice(){fx('ice',{},.6);judge(()=>{if(g.stop>.2)miss('強化ブリザガ','動きを止めていた（氷漬けになる）。','着弾が終わるまで動き続ける。キーを押し続けるか、マップを押したまま動かす。')})}
+function bang(){g.bang.forEach(p=>fx('circ',{p,r:RSTK,c:'190,120,60'},.6));judge(()=>{if(g.bang.some(p=>dist(p,g.me)<RSTK))miss('突出せよ','頭割りをした場所の円範囲に当たった。','頭割りを2回受けた中央から、6m以上離れる。')});npcErr((r,m)=>g.bang.some((p,i)=>g.stk[i]!==g.role&&dist(p,m)<RSTK))}
+/* 結果画面に出す「正しい位置」 */
+const want2=i=>{const h=g.as[i][g.me.mark];return h===undefined?(i===9?lastSpot().gp:{x:0,y:0}):spot(i,h)};
+function howLine(i,mk){const b=BM[i],k=MK[mk],d=dirName(g.as[i][mk]);
+  if(i===0)return `攻撃1が${d}の線を取り、ここだけ反時計回りに伸ばす。`;
+  if(i===1)return mk==='attack1'?`1本目を受けた場所に近い、${d}の線を取る。`:`1本目の反対側にある、${d}の線を取る。`;
+  if(i===9)return `最後の${d}の線を取り、ボクチンの直線の外で外周へ伸ばす。`;
+  const j=WHO[i].indexOf(mk),pv=b.n?WHO[i-1][j]:null;
+  if(pv&&pv!==mk)return `前のビームのあと、${MK[pv]}から${d}の線を受け取る。`;
+  return `ケフカから時計回りに${j+1}本目（${d}）が${k}の線。取ったら時計回りに伸ばす。`}
+function holeTouch(){const n=g.holesOn;if(n<0||g.t<T.bh[n][0]+1.6||g.t-(g.hol||-9)<3)return;const h=holeList(n).find(p=>dist(p,g.me)<RHOLE);if(h){g.hol=g.t;miss('ブラックホールに触れた','与ダメージ低下が付いた。','内側のブラックホールを避けて動く。')}}
+
+/* ---------- 進行 ---------- */
+const keys=new Set();
+function step(p,d,sp){const v=sub(d,p),L=len(v);if(L<.003)return false;const k=Math.min(1,sp/L);p.x+=v.x*k;p.y+=v.y*k;p.face=degOf(v);return true}
+function update(dt){if(!g||!g.running)return;g.t+=dt;
+  while(g.ev.length&&g.ev[0].t<=g.t){const e=g.ev.shift();if(!g.over)e.fn();if(!g.running)return}
+  const t=g.t;
+  for(const r of ROLES)if(r!==g.role)step(g.m[r],route(g.m[r],want(r)),SPEED*1.02*dt);
+  if(!busyEx(t))g.ex=follow(g.ex,g.m.MT,dt);if(!busyCh(t))g.ch=follow(g.ch,g.m.ST,dt);
+  /* 2体が重なって見えなくならないよう、少し離す */
+  {const d=sub(g.ex,g.ch),L=len(d),u=L>.01?mul(d,1/L):V(270),k=Math.min(.25-L,SPEED*1.6*dt);if(k>0){if(!busyEx(t))g.ex=add(g.ex,mul(u,k));else if(!busyCh(t))g.ch=add(g.ch,mul(u,-k))}}
+  if(!busyEx(t)){if(dist(g.m.MT,g.ex)>.03)g.exF=degOf(sub(g.m.MT,g.ex))}
+  if(!busyCh(t)){if(dist(g.m.ST,g.ch)>.03)g.chF=degOf(sub(g.m.ST,g.ch))}
+  const px=g.me.x,py=g.me.y;
+  const p=g.me,x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),y=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
+  if(x||y){g.click=null;const w=toWorld({x,y}),L=len(w);p.x+=w.x/L*SPEED*dt;p.y+=w.y/L*SPEED*dt;p.face=degOf(w)}else if(g.click&&!step(p,g.click,SPEED*(g.clickT?TOUCH:1)*dt))g.click=null;
+  const R=len(p);if(R>.96){p.x*=.96/R;p.y*=.96/R}
+  g.still=x||y||Math.hypot(p.x-px,p.y-py)>1e-6?0:g.still+dt;g.stop=Math.max(g.stop,g.still);
+  /* 線：自分が線に入ると取る。NPCは自分の担当の線だけを取る */
+  const bi=BM.findIndex(b=>t>=b.show&&t<b.hit);
+  for(const h in g.teth){const te=g.teth[h],a=outerP(+h);for(const r of ROLES){if(te.r===r)continue;const m=g.m[r];if(r!==g.role&&!(bi>=0&&m.mark&&g.as[bi][m.mark]===+h))continue;const b=g.m[te.r],s=rawS(a,b,m),near=dist(segPt(a,b,m),m);
+    /* 渡した人は、次のビームまでその線を取り返さない（担当の人だけは0.7秒後に取り返せる） */
+    if(m.lost===h){const own=bi>=0&&m.mark&&g.as[bi][m.mark]===+h;if(own&&t-m.lostT>.7)m.lost='';continue}if(s<.04||s>.985)continue;if(near<GRAB){b.lost=h;b.lostT=t;te.r=r;break}}}
+  holeTouch();
+  g.fx=g.fx.filter(f=>f.until>t)}
+function finish(){if(!g||g.done)return;g.running=false;g.done=true;showRes()}
+
+/* ---------- 描画 ---------- */
+const cv=$('cv');let ctx=cv.getContext('2d'),W=600,C=300,S=245,dpr=1,SK=1;
+function resize(){const w=cv.getBoundingClientRect().width||600;dpr=(window.devicePixelRatio||1)*Math.max(1,w/760);W=w/Math.max(1,w/760);cv.width=cv.height=Math.round(w*(window.devicePixelRatio||1));C=W/2;S=W/(W<420?2.5:2.46);SK=Math.min(1,Math.max(.62,W/560))}
+new ResizeObserver(resize).observe(cv);
+const X=p=>C+toView(p).x*S,Y=p=>C+toView(p).y*S,FN='"M PLUS 1p",sans-serif';
+function txt(s,x,y,z=12,c='#fff',w=800){ctx.font=`${w} ${z}px ${FN}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(s,x,y);ctx.fillStyle=c;ctx.fillText(s,x,y)}
+function circ(p,r,f,s,l=2){ctx.beginPath();ctx.arc(X(p),Y(p),r*S,0,7);if(f){ctx.fillStyle=f;ctx.fill()}if(s){ctx.strokeStyle=s;ctx.lineWidth=l;ctx.stroke()}}
+const poly=(L,f)=>{ctx.beginPath();L.forEach((p,i)=>i?ctx.lineTo(X(p),Y(p)):ctx.moveTo(X(p),Y(p)));ctx.closePath();ctx.fillStyle=f;ctx.fill()};
+const clip=fn=>{ctx.save();ctx.beginPath();ctx.arc(C,C,S,0,7);ctx.clip();fn();ctx.restore()};
+const quad=(a,u,w,L0,L1,f)=>{const n={x:-u.y,y:u.x};poly([add(add(a,mul(u,L0)),mul(n,w)),add(add(a,mul(u,L1)),mul(n,w)),add(add(a,mul(u,L1)),mul(n,-w)),add(add(a,mul(u,L0)),mul(n,-w))],f)};
+const strip=(d,f)=>clip(()=>quad({x:0,y:0},V(d),STRIP,-2,2,f)),half=(d,f)=>clip(()=>quad(g.ch,V(d),3,0,3,f));
+const cone=(d,w,f,o={x:0,y:0})=>clip(()=>{ctx.beginPath();ctx.moveTo(X(o),Y(o));ctx.arc(X(o),Y(o),S*2.2,(d-cam-w-90)*Math.PI/180,(d-cam+w-90)*Math.PI/180);ctx.closePath();ctx.fillStyle=f;ctx.fill()});
+function pic(k,x,y,z){const im=IMG[k];if(im&&im.complete&&im.naturalWidth){const w=z*Math.min(1,im.naturalWidth/im.naturalHeight),h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,x-w/2,y-h/2,w,h)}}
+function boss(p,n,c,h,r,f,al=1.7){const x=X(p),y=Y(p),q=r*SK,gr=ctx.createRadialGradient(x-q*.3,y-q*.3,1,x,y,q);gr.addColorStop(0,h);gr.addColorStop(1,c);if(f!==undefined){const v=V(f-cam);ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.moveTo(x+v.x*q*al,y+v.y*q*al);ctx.lineTo(x+(v.x*.8-v.y*.8)*q,y+(v.y*.8+v.x*.8)*q);ctx.lineTo(x+(v.x*.8+v.y*.8)*q,y+(v.y*.8-v.x*.8)*q);ctx.fill()}ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,q,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2;ctx.stroke();txt(n,x,y+q+9,11)}
+function hand(p,t,z){const x=X(p),y=Y(p)+z*.4-z*.4*Math.abs(Math.sin(t*6));ctx.fillStyle='#ffd9b8';ctx.strokeStyle='#7a2540';ctx.lineWidth=1.5;for(const[a,l]of[[-50,1.3],[-24,1.7],[0,1.85],[24,1.7],[62,1.35]]){const v=V(a);ctx.beginPath();ctx.ellipse(x+v.x*z*l*.8,y+v.y*z*l*.8,z*.32,z*.75,a*Math.PI/180,0,7);ctx.fill();ctx.stroke()}ctx.beginPath();ctx.arc(x,y,z,0,7);ctx.fill();ctx.stroke()}
+function holeD(p,a){const x=X(p),y=Y(p),r=.088*S,gr=ctx.createRadialGradient(x,y,r*.2,x,y,r);gr.addColorStop(0,'#000');gr.addColorStop(.62,'#04040c');gr.addColorStop(.85,'#274b86');gr.addColorStop(1,'rgba(60,120,210,0)');ctx.globalAlpha=a;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1}
+/* 着弾せよ：頭割りの矢印 */
+function stackD(p,t){circ(p,RSTK,'rgba(255,150,60,.1)','rgba(255,170,80,.85)',2);const x=X(p),y=Y(p),r=RSTK*S,o=(t*1.4%1)*.22;ctx.fillStyle='#ffa040';for(let a=0;a<360;a+=90){const v=V(a),n=V(a+90);for(const q of[.95,.72]){const k=(q-o)*r,z=r*.15;ctx.beginPath();ctx.moveTo(x+v.x*(k-z),y+v.y*(k-z));ctx.lineTo(x+v.x*k+n.x*z,y+v.y*k+n.y*z);ctx.lineTo(x+v.x*k-n.x*z,y+v.y*k-n.y*z);ctx.fill()}}}
+/* 北側に見えるケフカの足。踏む側の足が上がる */
+function foot(d,up){const k=moleN(),q=add(V(k,up?.86:.74),V(k+90,d*.5)),x=X(q),y=Y(q),z=S*(up?.115:.1);ctx.save();ctx.translate(x,y);ctx.rotate((k-cam)*Math.PI/180);ctx.globalAlpha=up?.95:.7;ctx.fillStyle=up?'#ffb3c6':'#b9a3c9';ctx.strokeStyle='#5a2340';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,z*.62,z*1.35,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(0,-z*1.35,z*.42,z*.8,0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+/* 頭上に出すデバフ */
+const debs=m=>{const L=[];if(m.has&&!m.done)L.push('n'+m.num);if(m.has&&m.mud)L.push('mud');if(m.hits)L.push('h'+m.hits);return L};
+function castNow(){const t=g.t,L=[null,null,null],c=(i,w,n)=>{if(inW(w,t))L[i]={n,p:(t-w[0])/(w[1]-w[0])}};
+  T.slap.forEach(s=>c(0,s.c,'びんびんビンタ'));T.bok.forEach(b=>c(0,b.c,'ありのままのボクチン'));
+  c(1,[21.1,24.1],'ブラックホール');T.thu.forEach(o=>c(1,o.c,'サンダガ'));c(1,T.imp.c,'ホワイトホール');
+  c(0,T.stomp,'どんどこ地団駄');c(1,T.gather,'ブリザガ');c(1,T.ice,'ブリザガ');c(2,T.kdc,'着弾せよ');c(2,T.bang,'突出せよ');
+  c(2,T.quake,'じしん');T.dam.forEach(d=>c(2,d,'ダミングイーディクト'));c(2,T.imp.c,(g.hor?'ホリゾンタル':'ヴァーティカル')+'インプロージョン');return L}
+/* エクスデスとカオスの頭上の詠唱バー。2本が重なるときは上へずらす */
+function overCast(){const L=castNow(),done=[];[[1,g.ex],[2,g.ch]].forEach(([i,p])=>{const c=L[i];if(!c)return;const z=12*Math.max(.85,SK);ctx.font=`800 ${z}px ${FN}`;const w=Math.max(84*SK,ctx.measureText(c.n).width+12),h=z+11;let x=Math.max(2,Math.min(W-w-2,X(p)-w/2)),y=Math.max(2,Y(p)-30*SK-h-5);
+  for(const d of done)if(x<d.x+d.w+3&&d.x<x+w+3&&y<d.y+h+2&&d.y<y+h+2)y=d.y-h-3<2?d.y+h+3:d.y-h-3;done.push({x,y,w});
+  ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffb3c1';ctx.fillRect(x,y+h-5,w*Math.min(1,c.p),5);txt(c.n,x+w/2,y+(h-5)/2+1,z)})}
+const slapN=t=>T.slap.findIndex(s=>t>=s.c[0]&&t<s.e);
+function scene(good){const t=g?g.t:0;
+  const gr=ctx.createRadialGradient(C,C,0,C,C,S);gr.addColorStop(0,'#2a2140');gr.addColorStop(1,'#151022');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(C,C,S,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(200,180,255,.1)';ctx.lineWidth=1;for(let k=1;k<4;k++){ctx.beginPath();ctx.arc(C,C,S*k/4,0,7);ctx.stroke()}for(let a=0;a<360;a+=22.5){const v=V(a);ctx.beginPath();ctx.moveTo(C,C);ctx.lineTo(X(v),Y(v));ctx.stroke()}
+  circ({x:0,y:0},1,null,'rgba(255,93,122,.5)');
+  [['A',0,'#ff5d6c'],['B',90,'#f0d040'],['C',180,'#4aa8ff'],['D',270,'#b67cff'],['1',315,'#ff5d6c'],['2',45,'#f0d040'],['3',135,'#4aa8ff'],['4',225,'#b67cff']].forEach(([l,a,c])=>{const p=V(a,.71),x=X(p),y=Y(p),z=12*SK;ctx.globalAlpha=.8;ctx.strokeStyle=c;ctx.fillStyle=c+'33';ctx.lineWidth=2;ctx.beginPath();if(/\d/.test(l))ctx.rect(x-z,y-z,z*2,z*2);else ctx.arc(x,y,z,0,7);ctx.fill();ctx.stroke();ctx.globalAlpha=1;txt(l,x,y,13*SK,c)});
+  if(!g)return;
+  T.dam.forEach((c,n)=>{if(inW(c)&&g.damF[n]!==null)half(g.damF[n],'rgba(255,190,40,.3)')});
+  T.bok.forEach((b,n)=>{if(t>=b.c[0]&&t<b.h)strip(g.K[n?4:2],'rgba(255,255,255,.22)')});
+  T.slap.forEach(s=>{if(t>=s.e-1.5&&t<s.e)circ({x:0,y:0},RMID,'rgba(255,110,50,.28)','rgba(255,140,80,.8)')});
+  g.pud.forEach(p=>circ(p,RPUD,'rgba(110,225,240,.13)','rgba(150,240,250,.7)',1.5));
+  T.mole.forEach((h,i)=>{if(t>=h-1.5&&t<h)circ(towC(i),RTOW,'rgba(255,70,70,.25)','#ff8a8a',3)});
+  T.kd.forEach((k,i)=>{if(inW(k))stackD(g.m[g.stk[i]],t)});
+  if(!good&&gd()&&t>=T.bang[0]&&t<T.bang[1]){ctx.setLineDash([6,6]);g.bang.forEach(p=>circ(p,RSTK,null,'rgba(255,170,90,.6)',2));ctx.setLineDash([])}
+  for(const f of g.fx){const a=Math.min(1,(f.until-t)/.3);if(f.type==='ice')clip(()=>{ctx.fillStyle=`rgba(130,215,255,${.4*a})`;ctx.fillRect(0,0,W,W)});
+    if(f.type==='circ')circ(f.p,f.r,`rgba(${f.c},${.42*a})`,`rgba(${f.c},${a})`);if(f.type==='cone')cone(f.d,f.w,`rgba(${f.c},${.45*a})`,f.o);if(f.type==='half')half(f.d,`rgba(255,190,40,${.6*a})`);if(f.type==='strip')strip(f.d,`rgba(255,255,255,${.6*a})`);
+    if(f.type==='quake')clip(()=>{ctx.fillStyle=`rgba(200,140,60,${.25*a})`;ctx.fillRect(0,0,W,W)});
+    if(f.type==='beam'){const o=outerP(f.h);clip(()=>quad(o,mul(sub(f.p,o),1/(dist(f.p,o)||1e-9)),BEAM,0,3,`rgba(70,90,255,${.55*a})`))}}
+  if(g.holesOn>=0){const n=g.holesOn,a=Math.min(1,(t-T.bh[n][0])/.6);holeList(n).forEach(p=>holeD(p,a))}
+  if(t>=T.feet)[-1,1].forEach((d,i)=>foot(d,T.mole.some((h,j)=>j%2===i&&t>=h-1.5&&t<h)));
+  const k=kI(t);if(k>=0&&t<T.feet){const kp=V(g.K[k],1.055),sn=slapN(t),kr=.165*S;boss(kp,'','#c33a62','#ff9ab8',kr/SK,g.K[k]+180,1.35);txt('ケフカ',X(kp),Y(kp),Math.max(12,kr*.42),'#fff',900);if(sn>=0){const s=hitSide(sn);hand(add(V(g.K[k],1.0),V(g.K[k]+s,.25)),t,.068*S)}}
+  boss(g.ex,'','#6a2fb8','#c79bff',30,g.exF);boss(g.ch,'','#b8860b','#ffe58a',30,g.chF);txt('エクスデス',X(g.ex),Y(g.ex)+30*SK+9,11);txt('カオス',X(g.ch),Y(g.ch)+30*SK+9,11);
+  for(const h in g.teth){const a=outerP(+h),b=g.m[g.teth[h].r];ctx.lineCap='round';ctx.strokeStyle='rgba(255,60,90,.35)';ctx.lineWidth=8*SK;ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));ctx.stroke();ctx.strokeStyle='#ffd0d8';ctx.lineWidth=2.5;ctx.setLineDash([9,6]);ctx.lineDashOffset=-t*40;ctx.stroke();ctx.setLineDash([])}
+  if(!good&&gd()&&(g.running||!g.done)){const p=want(g.role);ctx.setLineDash([5,4]);circ(p,.05,'rgba(95,224,176,.2)','#5fe0b0',2.5);ctx.setLineDash([]);if(dist(p,g.me)>.1){ctx.strokeStyle='rgba(95,224,176,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(g.me),Y(g.me));const w=route(g.me,p);ctx.lineTo(X(w),Y(w));ctx.lineTo(X(p),Y(p));ctx.stroke()}g.gTag=p}
+  for(const r of[...ROLES.filter(q=>q!==g.role),g.role]){const m=g.m[r],x=X(m),y=Y(m),I=r===g.role,q=13*SK,f=V(m.face-cam),n=V(m.face-cam+90);
+    ctx.fillStyle=I?'#fff':'rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(x+f.x*q*1.7,y+f.y*q*1.7);ctx.lineTo(x+f.x*q*.8+n.x*q*.6,y+f.y*q*.8+n.y*q*.6);ctx.lineTo(x+f.x*q*.8-n.x*q*.6,y+f.y*q*.8-n.y*q*.6);ctx.fill();
+    ctx.fillStyle=COL[cls(r)];ctx.beginPath();ctx.arc(x,y,q,0,7);ctx.fill();ctx.strokeStyle=I?'#fff':'rgba(0,0,0,.5)';ctx.lineWidth=I?3:1.5;ctx.stroke();txt(r,x,y,11*Math.max(.85,SK));
+    if(I)txt('YOU',x,y+q+9,11,'#7fe7ff')}
+  /* 頭上：デバフの上にターゲットマーカー。ほかの人の体に隠れないよう、最後に描く */
+  for(const r of[...ROLES.filter(q=>q!==g.role).sort((a,b)=>Y(g.m[a])-Y(g.m[b])),g.role]){const m=g.m[r],x=X(m),I=r===g.role,L=debs(m),z=(I?23:19)*SK;let y=Y(m)-13*SK;
+    if(L.length){y-=z/2+1;L.forEach((k,i)=>pic(k,x+(i-(L.length-1)/2)*z*.92,y,z));y-=z/2}
+    if(m.mark){const w=(I?40:34)*SK;pic(m.mark,x,y-w/2+1,w)}}
+  overCast();
+  if(!good&&gd()&&g.gTag&&g.running){const p=g.gTag,s=p.l,x=X(p),y=Y(p)+(dist(p,g.me)<.12?38:22)*SK;ctx.font=`800 13px ${FN}`;const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(8,20,16,.88)';ctx.strokeStyle='#5fe0b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,21,5);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#7ff0c4';ctx.fillText(s,x,y+1)}
+  for(const f of g.fx){const z=(t-f.from)/(f.until-f.from);if(f.type==='clear'&&!good)txt('CLEAR！',X(g.me),Y(g.me)+(56-z*12)*SK,22*Math.max(.8,SK),`rgba(125,255,168,${Math.min(1,(1-z)*3)})`,900);if(f.type==='miss'&&!good)circ(f,.05+z*.2,null,`rgba(255,60,80,${1-z})`,4)}
+  if(good){circ(good,.075,'rgba(95,224,176,.25)','#5fe0b0',4);txt('正しい位置',X(good),Y(good)+27*SK,14,'#7ff0c4');const x=X(g.me),y=Y(g.me),z=20*SK;ctx.strokeStyle='#ff3d55';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-z,y-z);ctx.lineTo(x+z,y+z);ctx.moveTo(x+z,y-z);ctx.lineTo(x-z,y+z);ctx.stroke()}}
+function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,W);scene()}
+function shot(good){const c=document.createElement('canvas'),o=[ctx,W,C,S,SK];c.width=c.height=600;try{ctx=c.getContext('2d');W=440;C=220;S=176;SK=.8;ctx.setTransform(600/440,0,0,600/440,0,0);scene(good);return c.toDataURL('image/webp',.85)}finally{[ctx,W,C,S,SK]=o}}
+
+/* ---------- 画面の部品 ---------- */
+const img=(k,a='')=>`<img src="icons/${k}.png" alt="${a}" draggable="false">`;
+function lineTable(){const cur=g?BM.findIndex(b=>g.t<b.hit):-1,mk=g&&g.me.mark;let h='<table class="lt"><tr>';[2,3,3,2].forEach((n,i)=>h+=`<th colspan="${n}" class="${i?'gs':''}">${i+1}回目</th>`);h+='</tr>';
+  for(let r=0;r<3;r++){h+='<tr>';WHO.forEach((L,i)=>{const k=L[r];h+=`<td class="${[i===cur&&gd()?'now':'',BM[i].n===0&&i?'gs':'',k&&k===mk?'mine':''].join(' ')}">${k?img(k,MK[k]):''}</td>`});h+='</tr>'}return h+'</table>'}
+
+const one=(k,n,s)=>`<span class="one">${img(k,n)}${s?`<small>${s}</small>`:''}</span>`;
+function panels(){if(!g)return;$('party').innerHTML=[g.role,...ROLES.filter(r=>r!==g.role)].map(r=>{const m=g.m[r],C=remT(EXP[m.num]-g.t);return `<div class="pr ${r===g.role?'me':''}"><span class="chip ${cls(r)}">${r}</span>${m.mark?img(m.mark,MK[m.mark]):''}${m.has&&!m.done?one('n'+m.num,['','ファースト','セカンド','サード'][m.num]+'ターゲット')+one('crust','混沌の土',C):''}${m.has&&m.mud?one('mud','混沌の泥土',remT(T.db+15-g.t)):''}${m.hits?one('h'+m.hits,m.hits===1?'無の浸食':'無の蝕み'):''}</div>`}).join('');
+  $('lt').innerHTML=lineTable();const m=g.me,need=m.has&&!m.mark&&gd()?MKT[m.num]:'';[...$('mkb').children].forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',m.mark===k);b.classList.toggle('used',!!g.marks[k]&&m.mark!==k);b.classList.toggle('need',!!need&&k.startsWith(need)&&!g.marks[k]&&(!g.pick||g.pick===k))})}
+const EXP={1:79.4,2:113.4,3:147.4},remT=s=>{s=Math.max(0,Math.ceil(s));return s>60?Math.floor(s/60)+'m':String(s)};
+let dbk='';
+function debuffs(){const m=g.me,L=[];if(m.has&&!m.done){L.push(['n'+m.num,['','ファースト','セカンド','サード'][m.num]+'ターゲット',''],['crust','混沌の土',remT(EXP[m.num]-g.t)])}if(m.has&&m.mud)L.push(['mud','混沌の泥土',remT(T.db+15-g.t)]);if(m.hits)L.push(['h'+m.hits,m.hits===1?'無の浸食':'無の蝕み','']);
+  const h=L.map(x=>`<div class="db">${img(x[0])}${x[1]}${x[2]?'<br>'+x[2]:''}</div>`).join('')||'<span class="leg">デバフなし</span>';if(h!==dbk)$('dbs').innerHTML=dbk=h}
+function moleHint(t,r){const L=leftTeam(r),sd=L?'左':'右',ns=TH.includes(r)?'北':'南',first=inRole(r,g.stk[0]),i=moleOf(r);
+  if(t<T.pud[0][0])return '北＝ボクチンのときのケフカの位置（足が見える側）。中央に集まって足元の円を重ねる。';
+  if(t<T.kd[0][0])return `${ns}側の${sd}へ。2人組で散開する。`;
+  const who=TH.includes(g.stk[0])?'タンク・ヒーラー':'DPS';
+  if(t<T.pud[1][0])return `${ns}側の${sd}で2回目を捨てる。頭割りは${who}から。次は${first?'中央':sd+'の塔'}。`;
+  if(first?t<T.kd[0][1]:t<T.mole[i])return first?`頭割りが付いたロール。このあと${sd}の塔。`:'頭割りが付かなかったロール。中央から遠い側に立つ。このあと中央で頭割り。';
+  if(first?t<T.mole[i]:t<T.kd[1][1])return first?'足が上がった側に塔が出る。'+(L?'左が先。':'左の次。'):'今度は自分のロールの頭割り。';
+  return t<T.ice[1]+.3?'止まると氷漬け。中央（頭割りの場所）には入らない。':'頭割りをした中央に円範囲が来る。'}
+function hint(){const t=g.t,m=g.me,w=want(g.role);let a=w.l,b='';const bi=BM.findIndex(x=>t>=x.show&&t<x.hit),nb=BM.findIndex((x,i)=>t<x.hit&&m.mark&&g.as[i][m.mark]!==undefined);
+  if(m.has&&!m.mark){a=MKN[m.num]+'マーカーを付ける';b='自分のターゲットの番号に合ったボタンを押す。'}
+  else if(bi>=0){const h=g.as[bi][m.mark];if(h!==undefined)b=howLine(bi,m.mark);else if(bi===9)b='ケフカと中央を結ぶ線の横へ。最後の線は禁止2が反対側で受ける。';else b='線をまたがず中央で待つ。'+(nb>=0&&BM[nb].set===BM[bi].set?`次は${BM[nb].n+1}回目のビームで線を取る。`:'')}
+  else if(t>=T.slap[0].c[0]&&slapN(t)>=0){const n=slapN(t);b=`ケフカを見て${sideW(n)==='右'?'左':'右'}の手が上がっている。${sideW(n)}が安地。`}
+  else if(t>=T.bok[1].h&&t<T.end)b=moleHint(t,g.role);
+  else if(m.mark&&nb>=0)b=`${MK[m.mark]}の次の線：ブラックホール${BM[nb].set+1}回目の${BM[nb].n+1}回目のビーム。`;
+  else if(m.done)b='混沌の土は解除済み。もう線は取らない。';
+  $('hNow').textContent=gd()?a:'ガイドOFF';$('hSub').textContent=gd()?b:'';
+  const n=TL.find(x=>x[1]>t);$('hNext').textContent=n?n[2]:'終わり';$('hSec').textContent=n?Math.max(0,n[1]-t).toFixed(1)+'s':'-';
+  const li=TL.indexOf(n);[...$('tl').children].forEach((e,i)=>{e.className=i===li?'now':i<li||li<0?'past':''});if(li>=0&&hint.li!==li){hint.li=li;const e=$('tl').children[li],b=$('tl');if(e)b.scrollTop=e.offsetTop-b.clientHeight/2}}
+$('tl').innerHTML=TL.map(x=>`<li><span>${x[2]}</span></li>`).join('');
+let curCol=-2,secK=-1;
+function ui(){if(!g)return;const L=castNow();[...$('casts').children].forEach((e,i)=>{const c=L[i],n=['ケフカ','エクスデス','カオス'][i],s=isSP()?n+'\n'+(c?c.n:''):c?n+'：'+c.n:'';e.classList.toggle('on',!!c);if((c||isSP())&&e.firstChild.textContent!==s)e.firstChild.textContent=s;if(c)e.lastChild.style.width=(c.p*100).toFixed(1)+'%'});debuffs();hint();const k=BM.findIndex(b=>g.t<b.hit);const sc=Math.floor(g.t);if(k!==curCol||sc!==secK){curCol=k;secK=sc;panels()}}
+function showRes(){$('bResult').hidden=true;const L=g.misses;$('resCard').innerHTML=`<h2>${L.length?'結果：ミス'+L.length+'回':'結果：ミスなし！'}</h2><p>${g.role}${g.me.mark?'・'+MK[g.me.mark]:''}　${L.length&&!setting.cont?'ミスしたところで終了':'最後まで処理'}</p>`+(L.length?'<p class="leg">赤い×＝自分がいた位置、緑の円＝正しい位置</p>':'')+L.map(x=>`<div class="ms"><img src="${x.img}" alt="ミスしたときのマップ"><div><h3>${x.name}</h3><dl><dt style="color:#ff9ab0">ダメだったこと</dt><dd>${x.why}</dd><dt>どうするべきだったか</dt><dd>${x.how}</dd></dl></div></div>`).join('')+'<div class="btns"><button type="button" id="rAgain" style="background:#cc3650">もう一度</button><button type="button" id="rSet">設定を変える</button><button type="button" id="rClose">フィールドを見る</button></div>';
+  $('res').hidden=false;$('rAgain').onclick=()=>{$('res').hidden=true;ready();go()};$('rSet').onclick=()=>{$('res').hidden=true;openStart()};$('rClose').onclick=()=>{$('res').hidden=true;$('bResult').hidden=false};$('rAgain').focus({preventScroll:true});$('resCard').scrollTop=0}
+function setPause(v){paused=v;$('bPause').textContent=v?'再開':'一時停止'}
+function ready(){setPause(false);newGame();cam=camT=0;turnD=0;north();cam=camT;curCol=-2;dbk='';hint.li=-1;$('bResult').hidden=true;$('res').hidden=true;$('bGo').hidden=false;$('toast').replaceChildren();panels();ui()}
+function go(){$('bGo').hidden=true;g.running=true}
+function openStart(){if(g)g.running=false;$('bGo').hidden=true;$('bResult').hidden=true;$('start').hidden=false}
+function syncG(){$('bGuide').textContent=setting.guide?'ガイドON':'ガイドOFF';$('bGuide').classList.toggle('off',!setting.guide);$('ckGuide').checked=setting.guide;document.body.classList.toggle('gOff',!setting.guide);panels()}
+const mkBtn=(box,L,get,set)=>{L.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{set(k);sync();save()};b.dataset.k=k;box.append(b)});const sync=()=>[...box.children].forEach(b=>b.classList.toggle('on',b.dataset.k===String(get())));sync()};
+mkBtn($('roles'),[...ROLES,'ランダム'].map(r=>[r,r]),()=>setting.role,k=>setting.role=k);
+mkBtn($('mks'),[['','おまかせ'],...Object.entries(MK)],()=>setting.mk,k=>setting.mk=k);[...$('mks').children].forEach(b=>{if(b.dataset.k)b.innerHTML=img(b.dataset.k)+MK[b.dataset.k]});
+mkBtn($('chs'),CH.map((c,i)=>[i,c[0]]),()=>setting.ch,k=>setting.ch=+k);
+const syncN=()=>{$('ckN').checked=$('ckN2').checked=setting.autoNorth};syncN();for(const i of['ckN','ckN2'])$(i).onchange=e=>{setting.autoNorth=e.target.checked;save();syncN();north();e.target.blur()};
+$('ckGuide').checked=setting.guide;$('ckMk').checked=setting.autoMk;$('ckCont').checked=setting.cont;
+$('ckGuide').onchange=e=>{setting.guide=e.target.checked;save();syncG()};$('ckMk').onchange=e=>{setting.autoMk=e.target.checked;save()};$('ckCont').onchange=e=>{setting.cont=e.target.checked;save()};
+$('bStart').onclick=()=>{$('start').hidden=true;ready()};$('bGo').onclick=go;$('bResult').onclick=()=>{$('res').hidden=false;$('bResult').hidden=true};
+$('bPause').onclick=()=>{if(g&&g.running)setPause(!paused)};$('bReset').onclick=openStart;$('bGuide').onclick=()=>{setting.guide=!setting.guide;save();syncG()};
+$('mkb').innerHTML=Object.keys(MK).map(k=>`<button type="button" data-k="${k}" title="${MK[k]}" aria-label="${MK[k]}">${img(k)}</button>`).join('');[...$('mkb').children].forEach(b=>b.onclick=()=>{pressMark(MKT.findIndex(x=>x&&b.dataset.k.startsWith(x)),b.dataset.k);b.blur()});
+syncG();$('lt').innerHTML=lineTable();
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(!$('start').hidden||!$('res').hidden)return;if(/^(w|a|s|d|arrow(up|down|left|right))$/.test(k)){keys.add(k);if(g&&g.running)e.preventDefault()}if((k==='q'||k==='e')&&!e.repeat)turnOn(k==='q'?-1:1);if(k==='escape'&&g&&g.running)setPause(!paused);if(/^[123]$/.test(k))pressMark(+k)});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='q')turnOff(-1);if(k==='e')turnOff(1)});addEventListener('blur',()=>{keys.clear();turnOff()});
+let down=false;const pt=e=>{const r=cv.getBoundingClientRect(),u=r.width/W;return toWorld({x:((e.clientX-r.left)/u-C)/S,y:((e.clientY-r.top)/u-C)/S})};
+cv.addEventListener('pointerdown',e=>{if(!g||!g.running)return;down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}g.click=pt(e);g.clickT=e.pointerType!=='mouse'});
+cv.addEventListener('pointermove',e=>{if(down&&g&&g.running)g.click=pt(e)});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>down=false);
+let turnD=0,turnAt=0;
+function turnOn(d){if(turnD===d)return;turnD=d;turnAt=performance.now();camT=Math.round((camT-d*45)/45)*45}
+const turnOff=d=>{if(!d||turnD===d)turnD=0};
+for(const[id,d]of[['bL',-1],['bR',1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}turnOn(d)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>turnOff(d));
+  b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{if(e.detail===0){turnOn(d);turnOff(d)}})}
+$('bN').onclick=()=>{camTo(0);$('bN').blur()};
+function camStep(dt,now){if(turnD&&now-turnAt>380)camT-=turnD*130*dt;const v=camT-cam;cam+=Math.abs(v)<.05?v:Math.sign(v)*Math.min(Math.abs(v),Math.max(60,Math.abs(v)*9)*dt);if(cam===camT&&!turnD&&Math.abs(cam)>=360){cam%=360;camT=cam}$('bN').hidden=Math.abs(norm(cam+180)-180)<1}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;camStep(dt,now);if(!paused)update(dt);draw();ui();requestAnimationFrame(loop)}
+resize();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

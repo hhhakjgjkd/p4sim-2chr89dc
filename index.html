@@ -481,6 +481,7 @@ button{touch-action:manipulation}
 .k-sp{display:inline}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.pgnav{display:flex;gap:4px;white-space:nowrap}.pgnav a{padding:2px 14px;border-radius:7px;background:#392a50;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-decoration:none}.pgnav a:hover{filter:brightness(1.2)}.pgnav a:focus-visible{outline:2px solid #fff;outline-offset:2px}.pgnav a.on{background:var(--acc)}header .pgnav{margin-left:auto;align-self:center}.card .pgnav{margin-bottom:10px}.card .pgnav a{flex:1;text-align:center;padding:5px 8px}@media(max-width:1000px){header:has(.pgnav) p{display:none}}@media(max-width:760px){header .pgnav{display:none}}
 </style>
 <script>/* パソコン（横幅 1501px 以上）：フィールドの枠の高さ --fh と、左右の列の縮める割合 --sf を決める。
    196＝見出し49＋上下のすき間・枠・デバフと軽減の欄98。742＝右の列（マーカー＋パーティ）が縮めずに入る高さ。848＝左右の列の幅の合計。マップには、残りの幅の45%以上（高さが足りなければ高さいっぱい）を必ず残す */
@@ -492,6 +493,7 @@ fitPC();addEventListener("resize",fitPC);</script>
 <header><div class="in"><div class="ttl">
 <h1>絶妖星乱舞 P4 シミュレーター</h1>
 <p>ケフカ・ネオエクスデス・カオスの真偽ギミックを、野良主流の処理で練習できます。</p>
+<nav class="pgnav" aria-label="フェーズの切り替え"><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/">P3 ブラックホール</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/" class="on" aria-current="page">P4</a></nav>
 </div></div></header>
 
 <main>
@@ -556,6 +558,7 @@ fitPC();addEventListener("resize",fitPC);</script>
 </section>
 
 <div id="start" class="modal"><div class="card">
+  <nav class="pgnav" aria-label="フェーズの切り替え"><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/">P3 ブラックホール</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/" class="on" aria-current="page">P4</a></nav>
   <h2>絶妖星乱舞 P4 シミュレーター</h2>
   <p class="wip wipStart">スマートフォン版は～現在工事中～</p>
   <p>ネオエクスデスのグランドクロスと、カオスのほのお・つなみの真偽を覚えて、ケフカのマジックアウトまで処理します。真偽は毎回変わります。</p>
