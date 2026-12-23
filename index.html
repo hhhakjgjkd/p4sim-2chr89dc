@@ -1181,7 +1181,7 @@ const MAP_BASE=832;let W=600,S=250,CX=300,CY=300,dpr=1,UK=1;
 /* 小さいマップ（スマートフォン）では、カオス・ネオエクスデス・キャラクターを小さく描く。SK＝本体の縮小率、SKH＝自分の頭上のデバフ表示の縮小率（文字が読めるよう控えめ） */
 let SK=1,SKH=1;
 function scl(x,y,k,fn){if(k===1)return fn();ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);fn();ctx.restore()}
-function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;UK=Math.max(1,r.width/MAP_BASE);W=r.width/UK;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*dpr);S=W/2.45;CX=CY=W/2;SK=Math.min(1,Math.max(0.65,W/520));SKH=(1+SK)/2}
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,isSP()?2:9);UK=Math.max(1,r.width/MAP_BASE);W=r.width/UK;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*dpr);S=W/2.45;CX=CY=W/2;SK=Math.min(1,Math.max(0.65,W/520));SKH=(1+SK)/2}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 const sx=p=>CX+p.x*S,sy=p=>CY+p.y*S;
 function circ(p,r,fill,stroke,lw=2){ctx.beginPath();ctx.arc(sx(p),sy(p),Math.max(0,r*S),0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
@@ -1403,15 +1403,17 @@ function hPanel(){const t=g.t,h=hNext(),foe=h&&h[5],r=g.role,k=1-hMit(r,'m',foe)
   q+='<div class="hst"><span>いまの軽減 <b>'+Math.round(k*100)+'％</b></span><span>バリア <b>'+man(b)+'</b></span></div><div class="hef">'+ics.map(e=>'<span title="'+e.n+'"><img src="icons/mit/'+e.ic+'.png" alt="'+e.n+'"><small>'+Math.ceil(e.until-t)+'</small></span>').join('')+'</div>';
   if(gd()){const L=hPlanNow();q+='<div class="hrec"><span>次に使うスキル</span>'+(L.length?L.map(p=>{const a=hActs(H.me).find(x=>x.n===p.n),x=hNow(H.me,a),d=p.t-t;return '<div class="'+(d<=.5?'now':'')+'"><img src="icons/mit/'+x.ic+'.png" alt=""><b>'+x.n+(p.on==='ME'?'<small>（自分に）</small>':p.on?'<small>（'+p.on+'に）</small>':'')+'</b><em>'+(d<=.5?'いま':d.toFixed(0)+'s')+'</em></div>'}).join(''):(isHeal(H.me)?'<div><b>減っている人を回復</b></div>':'<div><b>もうありません</b></div>'))+'</div>'}
   $('healBox').innerHTML=q}
+/* 中身が変わったときだけ書きかえる */
+const htm=(e,h)=>{if(e._h!==h)e.innerHTML=e._h=h};
 function panels(){
   if(!g)return;
-  $('mybar').innerHTML=g.me.db.length?dbView(g.me).map(d=>icon(d,false,!gd())).join(''):'<span style="color:var(--mute);align-self:center">デバフなし</span>';
-  /* パーティ一覧：自分のロールを一番上に。ほかはいつもの順（MT→ST→H1→H2→D1〜D4） */$('party').innerHTML=partyOrder().map(r=>`<div class="row${H?' hp':''}${H&&H.tgt===r?' tgt':''}${edRow===r?' drag':''}" data-r="${r}"><span class="chip ${roleCls(r)} ${r===g.role?'me':''}">${r}</span><div class="dbs">${dbView(g.m[r]).reverse().map(d=>icon(d,true,!gd())).join('')}</div>${H?hpRow(r):''}</div>`).join('');if(H)hPanel();
+  htm($('mybar'),g.me.db.length?dbView(g.me).map(d=>icon(d,false,!gd())).join(''):'<span style="color:var(--mute);align-self:center">デバフなし</span>');
+  /* パーティ一覧：自分のロールを一番上に。ほかはいつもの順（MT→ST→H1→H2→D1〜D4） */htm($('party'),partyOrder().map(r=>`<div class="row${H?' hp':''}${H&&H.tgt===r?' tgt':''}${edRow===r?' drag':''}" data-r="${r}"><span class="chip ${roleCls(r)} ${r===g.role?'me':''}">${r}</span><div class="dbs">${dbView(g.m[r]).reverse().map(d=>icon(d,true,!gd())).join('')}</div>${H?hpRow(r):''}</div>`).join(''));if(H)hPanel();
   {const nx=nextMech(g.t);$('sNext').textContent=nx?nx[1]:'終了';$('sTime').textContent=nx?(nx[0]-g.t).toFixed(1)+'s':'-'}
   const lis=$('tl').children;let cur=0;TL.forEach((x,k)=>{if(g.t>=x[0])cur=k});
   {const p=$('tlPanel');if(p.scrollHeight>p.clientHeight+2&&p._cur!==cur&&lis[cur]){p._cur=cur;p.scrollTop=Math.max(0,lis[cur].offsetTop-24)}}
-  [...lis].forEach((li,k)=>{li.className=k===cur?'on':k<cur?'past':'';const b=li.querySelector('.mine');if(b){const v=gd()?tlMine(TL[k][1]):'';if(b.textContent!==v){b.textContent=v;b.classList.toggle('q',v==='？')}}});
-  $('hint').innerHTML=hint();
+  [...lis].forEach((li,k)=>{{const c=k===cur?'on':k<cur?'past':'';if(li.className!==c)li.className=c}const b=li.querySelector('.mine');if(b){const v=gd()?tlMine(TL[k][1]):'';if(b.textContent!==v){b.textContent=v;b.classList.toggle('q',v==='？')}}});
+  htm($('hint'),hint());
 }
 const zen=n=>String(n).replace(/\d/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
 const tlTag=k=>k==='k'?'<b class="tg k" title="覚える">覚</b>':'<b class="tg p" title="処理">処</b>';
@@ -1722,7 +1724,7 @@ addEventListener('resize',()=>setTimeout(lyApply,0));document.fonts?.ready.then(
 
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0;
-function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();renderCast();if(paused&&g&&g.running){ctx.save();ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);/* 一時停止中は闘技場の円の中だけを暗くする（四角い下敷きを出さない） */ctx.save();clipArena();ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,W,W);ctx.restore();txt('一時停止中',W/2,W/2-12,28,'#fff',800);txt('「再開」で続ける',W/2,W/2+22,13,'#ddd',700);ctx.restore()}tickMit();acc+=dt;if(acc>0.1){acc=0;panels()}requestAnimationFrame(loop)}
+function loop(now){if(now-last<10)return requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();renderCast();if(paused&&g&&g.running){ctx.save();ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);/* 一時停止中は闘技場の円の中だけを暗くする（四角い下敷きを出さない） */ctx.save();clipArena();ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,W,W);ctx.restore();txt('一時停止中',W/2,W/2-12,28,'#fff',800);txt('「再開」で続ける',W/2,W/2+22,13,'#ddd',700);ctx.restore()}tickMit();acc+=dt;if(acc>0.1){acc=0;panels()}requestAnimationFrame(loop)}
 
 /* ---------- 軽減アイコン：押すとアイコンの上にリキャストの残り秒数を出す ----------
    並べるスキルは利用者から受け取った軽減表の画像にあるもの。アイコン画像・名前・リキャスト（秒）は公式ジョブガイド（Lv100時点）から */
