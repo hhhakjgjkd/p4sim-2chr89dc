@@ -1039,7 +1039,8 @@ const miss2=(o,d)=>miss(o.n+'：'+o.ko.join('・')+'が戦闘不能',{...d,noPla
 /* 位置を言葉にする：中央／北（A）の内側・外側 */
 const whereTxt=p=>{const L=len(p);if(L<0.1)return'中央';const d=Math.atan2(p.x,-p.y)*180/Math.PI,k=Math.round(((d%360)+360)%360/45)%8;return dirName(d)+'（'+['A','2','B','3','C','4','D','1'][k]+'）の'+(L<0.45?'内側':'外側')};
 const meP=()=>({x:g.me.x,y:g.me.y});
-const moving=()=>g.t-g.me.lastMove<0.12;
+/* 動いているか：移動だけでなく、その場で向きを変えるのも数える。「回る」や Q・E を押しているあいだは、ずっと動いている扱い */
+let turnHold=false;const moving=()=>g.t-g.me.lastMove<0.12||g.t-(g.me.lastTurn??-9)<0.15||turnHold;
 /* サンダガ・ブリザガを踏んだか・踏むべきだったかの文。avoid：踏まないのが正解か、hit：踏んでいたか、name：範囲の呼び名 */
 const stepBad=(name,avoid,hit)=>avoid===hit?(hit?name+'を踏んだ。':name+'を踏んでいなかった。'):'';
 const stepGood=(name,avoid)=>name+(avoid?'を踏まない':'を踏む');
@@ -1608,12 +1609,12 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
   if(H&&g&&g.running&&!paused&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const i=HKEYS.indexOf(e.key.toUpperCase());if(i>=0&&$('mitlist').children[i]){useHeal($('mitlist').children[i]);e.preventDefault();return}}
   if(document.documentElement.classList.contains('layedit')){if(e.key==='Escape')lyEdit(false);return}
   if(k==='p'&&!e.repeat&&g&&g.running){togglePause();e.preventDefault();return}
-  if(g&&g.running&&!paused&&(k==='q'||k==='e')){g.me.face+=k==='q'?-45:45}});
-addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-addEventListener('blur',()=>keys.clear());
+  if(g&&g.running&&!paused&&(k==='q'||k==='e')){g.me.face+=k==='q'?-45:45;g.me.lastTurn=g.t;turnHold=true}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='q'||k==='e')turnHold=false});
+addEventListener('blur',()=>{keys.clear();turnHold=false});
 const toWorld=e=>{const r=cv.getBoundingClientRect();return{x:((e.clientX-r.left)/UK-CX)/S,y:((e.clientY-r.top)/UK-CY)/S}};
 cv.addEventListener('pointerdown',e=>{if(!g||!g.running||paused)return;const p=toWorld(e);
-  if(e.button===2){g.me.face=Math.atan2(p.x-g.me.x,-(p.y-g.me.y))*180/Math.PI;return}
+  if(e.button===2){g.me.lastTurn=g.t;g.me.face=Math.atan2(p.x-g.me.x,-(p.y-g.me.y))*180/Math.PI;return}
   if(e.button===0){const L=len(p);g.click=L>0.95?mul(p,0.95/L):p;g.clickTouch=e.pointerType!=='mouse'}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 /* タッチ：指を付けたまま動かすと、移動先も指の位置に付いていく */
@@ -1977,8 +1978,8 @@ function autoSchedule(){const E=(t,fn)=>g.ev.push({t,fn});for(const n of[1,2])E(
   g.ev.sort((a,b)=>a.t-b.t)}
 function syncAuto(){const b=$('bMacAuto');b.textContent=setting.autoMac?'マクロ自動流し ON':'マクロ自動流し OFF';b.classList.toggle('on',!!setting.autoMac);b.setAttribute('aria-pressed',String(!!setting.autoMac));const q=$('spAuto');q.innerHTML='マクロ<br>自動流し<br>'+(setting.autoMac?'ON':'OFF');q.classList.toggle('on',!!setting.autoMac);q.setAttribute('aria-pressed',String(!!setting.autoMac))}
 /* 回る：1回押すと、その場で右に45度回る（移動中なら止まる）。押し続けると回り続ける */
-{const b=$('spTurn');let tm=0;const turn=()=>{if(!g||!g.running||paused)return;g.click=null;g.me.face+=45},stop=()=>{clearInterval(tm);tm=0};
-  b.addEventListener('pointerdown',e=>{if(e.button)return;stop();turn();let n=0;tm=setInterval(()=>{if(++n>2)turn()},130)});
+{const b=$('spTurn');let tm=0;const turn=()=>{if(!g||!g.running||paused)return;g.click=null;g.me.face+=45;g.me.lastTurn=g.t},stop=()=>{clearInterval(tm);tm=0;turnHold=false};
+  b.addEventListener('pointerdown',e=>{if(e.button)return;stop();turn();turnHold=true;let n=0;tm=setInterval(()=>{if(++n>2)turn()},130)});
   for(const k of['pointerup','pointercancel','pointerleave','lostpointercapture'])b.addEventListener(k,stop);
   addEventListener('blur',stop);b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('click',e=>{if(!e.detail)turn()})}
