@@ -1245,7 +1245,7 @@ function guideName(mode,r,t){const m=g.m[r],k=isTH(r)?'TH':'DPS';
   case'magicout':return stepTxt(outEffT(),outEffB());
   }return''}
 function txt(s,x,y,size=12,col='#fff',w=700){ctx.font=`${w} ${size}px "M PLUS 1p",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
-function miniCast(x,y,name,pr,bw,bh){let by=y-30*SK-44;if(by<16)by=y+30*SK+36;const bx=x-bw/2;
+function miniCast(x,y,name,pr,bw,bh,at){let by=at||y-30*SK-44;if(!at&&by<16)by=y+30*SK+36;const bx=x-bw/2;
   ctx.fillStyle='rgba(10,6,20,.78)';ctx.beginPath();ctx.roundRect(bx-2,by-2,bw+4,bh+4,4);ctx.fill();
   const gr=ctx.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'#ff8fa6');gr.addColorStop(1,'#ffc9d4');ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(bx,by,Math.max(1,bw*pr),bh,3);ctx.fill();
   txt(name,x,by-9,11,'#fff',800)}
@@ -1329,6 +1329,8 @@ function draw(){castRows.length=0;
     castRows.push({w:c.w,label:`${c.w==='k'?'ケフカ':c.w==='e'?'ネオエクスデス':'カオス'}：${c.name}`,p:Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s)))});
     /* ネオエクスデスとカオスは、マップ上の本体の上にも小さい詠唱バーを出す（上に余白がないときは名前の下） */
     if(c.w!=='k'){const pr=Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s))),bw=96,bh=7;topDraw.push(()=>miniCast(x,y,c.name,pr,bw,bh))}
+    /* ケフカは、上の球に重ならない高さに出す。キャラを隠さないように、キャラより先に描く */
+    if(c.w==='k'){const mx=sx(g.me)-x,my=sy(g.me)-y; /* 自分が近くにいるときは、頭の上のデバフより上へずらす */miniCast(x,y,c.name,Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s))),110,7,y+(Math.abs(mx)<110&&my>-64&&my<0?Math.min(UP-34,my-72):UP-34))}
     if(Array.isArray(c.orbs))c.orbs.forEach((tr,k)=>{const a=t*2.2+k*Math.PI;{const rr=c.w==='k'?30:46*SK,ox=x+Math.cos(a)*rr,oy=y+Math.sin(a)*rr;scl(ox,oy,c.w==='k'?1:SK,()=>orb(ox,oy,tr))}});
     if(typeof c.orbs==='string'&&/^mm\d$/.test(c.orbs)){const q=g.mm[+c.orbs[2]];topDraw.push(()=>{orbPair(x,y+UP,q.tT,'上：サンダガ');orbPair(x,y+DN,q.tB,'下：ブリザガ')})}
     if(c.orbs==='th')topDraw.push(()=>orbPair(x,y+UP,g.T.cT,'上：サンダガ'));
