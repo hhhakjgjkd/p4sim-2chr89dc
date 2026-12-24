@@ -135,7 +135,7 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
 <h2>早見表</h2>
 <div class="scroll"><table class="n"><tbody>
 <tr><th>ペア</th><td>MTとH1、STとH2、D1とD3、D2とD4。ミッシングの前は、ボスの南側に2列で並ぶ。前の列は左からMT・ST・D1・D2、うしろの列はH1・H2・D3・D4で、前後の2人がペア</td></tr>
-<tr><th>塔を踏む順番</th><td>頭割りが付いたペア2組が1・2・3・8回目、ほかのペア2組が4・5・6・7回目。塔は8m先に2本出て、毎回45度ずつ回る。左右は、ボスから見て塔の側を手前（下）にした向き。「北固定」を選ぶと、Aが北のまま、8回とも南側に2本並んで出る（実際のゲームとは違う練習用）</td></tr>
+<tr><th>塔を踏む順番</th><td>頭割りが付いたペア2組が1・2・3・8回目、ほかのペア2組が4・5・6・7回目。塔は8m先に2本出て、毎回45度ずつ回る。左右は、ボスから見て塔の側を手前（下）にした向き。「北固定」にチェックがあると、Aが北のまま、8回とも南側に2本並んで出る（実際のゲームとは違う練習用）</td></tr>
 <tr><th>奇数回の塔</th><td>左の塔＝扇（外側）と頭割り（内側）、右の塔＝円（外側）と頭割り（内側）。頭割りの2人は、ヒーラー・タンク・近接・遠隔の順で左から</td></tr>
 <tr><th>奇数回・塔を踏まない人</th><td>タンク＝左の頭割り、ヒーラー＝左の塔の外で扇を受ける、DPS2人＝右の頭割り</td></tr>
 <tr><th>偶数回の塔</th><td>扇2人と円2人を、それぞれヒーラー・タンク・近接・遠隔の順で左から分ける。扇は塔の内側、円は塔の外側。8回目だけは、マーカーの数字が1なら左、2なら右</td></tr>
@@ -168,17 +168,17 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
  <p>ロールを選ぶ</p><div class="sel" id="roles"></div>
  <div class="hsw"><button type="button" id="bHealer" role="switch" aria-checked="false"><b>軽減練習モード</b><span></span></button><small id="healNote"></small></div>
  <p id="jobLabel" hidden></p><div class="sel" id="jobs" hidden></div>
- <p>トラインの処理</p><div class="sel c2" id="trs"></div>
  <p>始める場所を選ぶ</p><div class="sel c2" id="chs"></div>
  <label class="ck spH"><input type="checkbox" id="ckGuide">ガイド（正解の位置とヒント）を出す</label>
  <label class="ck"><input type="checkbox" id="ckCont">ミスしても最後まで続ける</label>
  <label class="ck"><input type="checkbox" id="ckFix">北固定（塔が毎回、南側に2本出る）</label>
+ <label class="ck"><input type="checkbox" id="ckOld">旧トライン（外すと新トライン）</label>
  <button class="go" id="bStart" type="button">決定</button>
 </div></div>
 <div id="res" class="modal" hidden><div class="card" id="resCard"></div></div>
 <script>
 {
-const KEY='p2sim',SET0={north:false,trine:'new'},FLOOR=['#33202c','#170d18'];
+const KEY='p2sim',SET0={north:true,trine:'old'},FLOOR=['#33202c','#170d18'];
 const $=id=>document.getElementById(id);
 const SPQ=matchMedia('(max-width:540px)'),isSP=()=>SPQ.matches,gd=()=>setting.guide&&!isSP();
 const TANK=['MT','ST'],HEAL=['H1','H2'],DPS=['D1','D2','D3','D4'],TH=[...TANK,...HEAL],ROLES=[...TH,...DPS],isT=r=>TANK.includes(r),isH=r=>HEAL.includes(r),isTH=r=>TH.includes(r);
@@ -261,7 +261,7 @@ function newGame(){
   setup();g.ev.sort((a,b)=>a.t-b.t);g.ev=g.ev.filter(e=>e.t>g.t);
   ROLES.forEach(r=>{const p=want(r),m=g.m[r];m.x=p.x;m.y=p.y;m.face=degOf(mul(p,-1))})}
 const later=(t,fn)=>{E(t,fn);g.ev.sort((a,b)=>a.t-b.t)};
-const DB={haz:'スペルハザード'},BIG=[],CASTERS=['ケフカ'],OPTS=[['trs','trine',[['new','新トライン<small>タンクは北西から反時計回り<br>ほかはAから時計回り</small>'],['old','旧トライン<small>タンクはA側から<br>ほかはC側から</small>']]]];
+const DB={haz:'スペルハザード'},BIG=[],CASTERS=['ケフカ'],OPTS=[];
 /* 秒数は、戦闘開始を0秒とした実際のタイムライン */
 const TW=[348.5,358.4,369.4,379.4,390.5,400.5,411.4,421.4],APP=10.1,SPL=.62,NEW=.72;
 const T={emb:[[315.1,320.1],[471.7,476.7]],miss:[328.3,335.3],fe:[357.8,378.7,400,420.7].map(t=>[t-6.4,t]),leg:[369.1,390.4,411.2,432.1].map(t=>[t-5,t]),loj:[436.1,441.1],
@@ -346,7 +346,9 @@ function want(r){
   if(t<T.tb[1]+.05)return R(triEnd(r),r==='MT'?'1回目の三角の側でボスに近づく':r==='ST'?'1回目の三角のいちばん外側へ':'1回目の三角の中へ',tk?0:.3);
   return tk?R(P(0,-7.5),'タンク2人で受ける',.4):R(P(0,7),'タンクから離れる',.9)}
 const route=(r,m,d)=>d;
-{const c=document.getElementById('ckFix');c.checked=setting.north;c.onchange=e=>{setting.north=e.target.checked;save()}}
+/* 北固定と旧トラインのチェック。前の版で保存された設定は、1回だけ今の初期値（どちらもON）にそろえる */
+if(!setting.v2){Object.assign(setting,SET0,{v2:1});save()}
+{const c=document.getElementById('ckFix'),o=document.getElementById('ckOld');c.checked=setting.north;c.onchange=e=>{setting.north=e.target.checked;save()};o.checked=setting.trine==='old';o.onchange=e=>{setting.trine=e.target.checked?'old':'new';save()}}
 
 /* ---------- 判定 ---------- */
 const NM=i=>`ミッシング ${i+1}回目の塔`;
