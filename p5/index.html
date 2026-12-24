@@ -66,7 +66,7 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
 .leg{font-size:12px;color:var(--mute)}.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.btns button{flex:1;padding:10px}
 #copy{position:fixed;right:10px;bottom:6px;font-size:12px;color:var(--mute);background:#140d1ccc;padding:1px 6px;border-radius:5px}
 #pcTouch{display:none}
-.pgnav{display:flex;gap:6px;white-space:nowrap;align-items:center}.pgnav b{font-size:13px;color:var(--mute)}.pgnav a{padding:3px 14px;border-radius:8px;border:2px solid transparent;background:#392a50;color:#fff;font-size:15px;font-weight:800;line-height:22px;text-decoration:none}.pgnav a:hover{filter:brightness(1.25)}.pgnav a:focus-visible{outline:2px solid #fff;outline-offset:2px}.pgnav a.on{background:var(--acc);border-color:var(--acc)}header .pgnav{flex:none;align-self:center}.card .pgnav{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:12px}.card .pgnav b{grid-column:1/-1;font-weight:400;font-size:14px}.card .pgnav a{text-align:center;padding:9px 4px;font-size:16px;line-height:1.3}.card .pgnav small{display:block;font-size:12px;font-weight:700}@media(max-width:1480px){header:has(.pgnav) p{display:none}}
+.pgnav{display:flex;gap:6px;white-space:nowrap;align-items:center}.pgnav b{font-size:13px;color:var(--mute)}.pgnav a{padding:3px 14px;border-radius:8px;border:2px solid transparent;background:#392a50;color:#fff;font-size:15px;font-weight:800;line-height:22px;text-decoration:none}.pgnav a:hover{filter:brightness(1.25)}.pgnav a:focus-visible{outline:2px solid #fff;outline-offset:2px}.pgnav a.on{background:var(--acc);border-color:var(--acc)}header .pgnav{flex:none;align-self:center}.card .pgnav{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:12px}.card .pgnav b{grid-column:1/-1;font-weight:400;font-size:14px}.card .pgnav a{text-align:center;padding:9px 4px;font-size:16px;line-height:1.3}.card .pgnav small{display:block;white-space:normal;word-break:keep-all;line-height:1.25;font-size:11px;font-weight:700}@media(max-width:1480px){header:has(.pgnav) p{display:none}}
 @media(max-width:1500px){:root{--L:clamp(270px,25vw,370px);--map:min(calc(100dvh - 104px),calc(100vw - var(--L) - 316px))}main{grid-template-columns:minmax(0,1fr)}#aside{display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:1010px){.fieldbox{display:flex;flex-direction:column;gap:8px}.fieldbox>.col{display:contents}.cvwrap{width:min(100%,82dvh)}#casts{width:100%;order:0}.cast b{font-size:13px}main .mid{order:1}#mkP{order:2}#ctlP{order:3}#pt{order:4;margin:0}#dbP{order:5;margin:0}#ltP{order:6}#party{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.mkb{max-width:420px}}
 /* 軽減練習モード */
@@ -105,10 +105,13 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
  #toast{display:none}.cb{width:42px;height:42px}.cb small{display:none}.cb b{font-size:22px;line-height:40px}
  .ms{grid-template-columns:1fr}.sel{gap:5px}#roles button{white-space:nowrap;font-size:14px;padding:10px 0}.sel.c2 button{font-size:12px;padding:10px 2px}#els button{flex-direction:column;gap:0;font-size:12px;padding:4px 0}.card{padding:14px}.card h2{font-size:19px}#menu .notes h2{font-size:16px}.notes table.n{font-size:13px}.n th{width:5.6em;white-space:normal}.n th,.n td{padding:5px 6px}#copy{display:none}
 }
+@media(max-width:699px){#start .go{position:sticky;bottom:0;box-shadow:0 22px 0 8px #211631}}
+@media(max-width:374px){#start #roles button{font-size:13px;padding-left:2px;padding-right:2px}}
+@media(max-width:480px){.card .pgnav{gap:5px}.card .pgnav a{padding-left:1px;padding-right:1px;display:flex;flex-direction:column;justify-content:center}.card .pgnav small{font-size:10px}}
 </style>
 </head>
 <body>
-<header><h1>絶妖星乱舞 P5 シミュレーター</h1><nav class="pgnav" aria-label="フェーズの切り替え"><b>フェーズ切り替え</b><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/">P3 ブラックホール</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/">P4 真偽ギミック</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p5/" class="on" aria-current="page">P5 最終フェーズ</a></nav><p>フラッドからミッシングまで、最終フェーズを通しで練習できます。</p></header>
+<header><h1>絶妖星乱舞 P5 シミュレーター</h1><nav class="pgnav" aria-label="フェーズの切り替え"><b>フェーズ切り替え</b><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p1/" title="神々の像">P1</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p2/" title="ミッシング">P2</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/" title="決戦・じしん">P3</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/" title="真偽ギミック">P4</a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p5/" class="on" aria-current="page" title="最終フェーズ">P5</a></nav><p>フラッドからミッシングまで、最終フェーズを通しで練習できます。</p></header>
 <main>
 <div class="fieldbox">
 <div class="col" id="colL">
@@ -156,7 +159,7 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
 </section></div></div>
 <div id="copy">&copy; SQUARE ENIX</div>
 <div id="start" class="modal"><div class="card">
- <nav class="pgnav" aria-label="フェーズの切り替え"><b>フェーズを選ぶ</b><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/">P3<small>ブラックホール</small></a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/">P4<small>真偽ギミック</small></a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p5/" class="on" aria-current="page">P5<small>最終フェーズ</small></a></nav>
+ <nav class="pgnav" aria-label="フェーズの切り替え"><b>フェーズを選ぶ</b><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p1/">P1<small>神々の像</small></a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p2/">P2<small>ミッシング</small></a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p3/">P3<small>決戦・<wbr>じしん</small></a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/">P4<small>真偽<wbr>ギミック</small></a><a href="https://hhhakjgjkd.github.io/p4sim-2chr89dc/p5/" class="on" aria-current="page">P5<small>最終<wbr>フェーズ</small></a></nav>
  <h2>絶妖星乱舞 P5 シミュレーター</h2>
  <p>ロールを選ぶ</p><div class="sel" id="roles"></div>
  <div class="hsw"><button type="button" id="bHealer" role="switch" aria-checked="false"><b>軽減練習モード</b><span></span></button><small id="healNote"></small></div>
@@ -622,7 +625,7 @@ function toast(s){const d=document.createElement('div');d.textContent=s;$('toast
 function miss(name,why,how,good){if(g.over)return;const p=good||want(g.role);fx('miss',me(),1.3);
   g.misses.push({t:g.t,name,why,how,img:shot(p)});toast('ミス：'+name);if(!setting.cont)g.over=true,setTimeout(finish,700)}
 const ok=()=>fx('clear',{},1.2);
-const judge=fn=>{const n=g.misses.length;fn();if(n===g.misses.length)ok()};
+const judge=fn=>{const n=g.misses.length;fn();if(n===g.misses.length&&!g.over)ok()};
 function npcErr(f){g.npcBad=(g.npcBad||0)+ROLES.filter(r=>r!==g.role&&f(r,g.m[r])).length}
 const others=(p,rad,f=()=>true)=>ROLES.filter(r=>r!==g.role&&f(r)&&dist(g.m[r],p)<rad);
 
