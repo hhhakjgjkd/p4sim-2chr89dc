@@ -115,7 +115,7 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
 <div id="menu" class="modal" role="dialog" aria-modal="true" aria-labelledby="menuT" hidden><div class="card"><div class="mtop"><h2 id="menuT">メニュー</h2><button id="bMenuX" type="button">閉じる</button></div><section class="notes">
 <h2>早見表</h2>
 <div class="scroll"><table class="n"><tbody>
-<tr><th>ペア</th><td>MTとH1、STとH2、D1とD3、D2とD4。タンヒラは西、DPSは東で待つ</td></tr>
+<tr><th>ペア</th><td>MTとH1、STとH2、D1とD3、D2とD4。ミッシングの前は、ボスの南側に2列で並ぶ。前の列は左からMT・ST・D1・D2、うしろの列はH1・H2・D3・D4で、前後の2人がペア</td></tr>
 <tr><th>塔を踏む順番</th><td>頭割りが付いたペア2組が1・2・3・8回目、ほかのペア2組が4・5・6・7回目。塔は8m先に2本出て、毎回45度ずつ回る。左右は、ボスから見て塔の側を手前（下）にした向き</td></tr>
 <tr><th>奇数回の塔</th><td>左の塔＝扇（外側）と頭割り（内側）、右の塔＝円（外側）と頭割り（内側）。頭割りの2人は、ヒーラー・タンク・近接・遠隔の順で左から</td></tr>
 <tr><th>奇数回・塔を踏まない人</th><td>タンク＝左の頭割り、ヒーラー＝左の塔の外で扇を受ける、DPS2人＝右の頭割り</td></tr>
@@ -134,8 +134,8 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
 <ul>
 <li>技の時刻は cactbot のタイムライン、範囲の大きさと塔の位置は BossMod のデータ、処理は <a href="https://yan-flash.com/ultimate/yosei-ranbu" target="_blank" rel="noopener">ヤーン速報の攻略</a>（優先順＋ぴれん式の立ち位置）を元にしています。</li>
 <li>挑発と軽減は不要で、HPは減りません。</li>
-<li>頭の上の「頭」「扇」「円」は、スペルハザードの攻撃の種類です。実際のゲームでは一定時間で消えますが、ここでは出したままにしています。</li>
-<li>実際のゲームと違うかもしれない点（確認できていません）：塔が回る向き（ここでは最後まで同じ向き）、ケフカの分身3体が出る場所（ここでは中央）、トラインの三角の並び（ここでは中央以外の6か所からランダム）、破壊の翼のときのケフカの向き。</li>
+<li>頭の上の金色のマークは、スペルハザードの攻撃の種類です。内向きの矢印4つ＝頭割り、扇の形＝扇、二重の輪＝円。実際のゲームでは一定時間で消えますが、ここでは出したままにしています。</li>
+<li>実際のゲームと違うかもしれない点（確認できていません）：塔が回る向き（ここでは最後まで同じ向き）、ケフカの分身3体が出る場所（ここでは中央）、ミッシングの前に並ぶ列とボスの間の距離、トラインの三角の並び（ここでは中央以外の6か所からランダム）、破壊の翼のときのケフカの向き。</li>
 </ul>
 <p class="leg">&copy; SQUARE ENIX</p>
 </section></div></div>
@@ -239,7 +239,14 @@ const T={emb:[[315.1,320.1],[471.7,476.7]],miss:[328.3,335.3],fe:[357.8,378.7,40
 const CH=[['最初から（終末の双腕）',313],['ミッシング',326.5],['ミッシング 4回目の塔（交代）',TW[2]+NEW+.05],['ミッシング 7回目の塔',TW[5]+NEW+.05],['トライン',447]];
 const TL=[[315.1,320.1,'終末の双腕'],[328.3,335.3,'ミッシング'],...TW.flatMap((t,i)=>{const n=i+1,L=[];if(n%2)n>1&&L.push([T.leg[(n-3)/2][0],T.leg[(n-3)/2][1],'消滅の脚を誘導']);L.push([t-7,t+SPL,`塔 ${n}回目`+(n%2?'':'＋過去・未来の終焉')]);return L}),[427.1,432.1,'消滅の脚を誘導（4回目）'],[436.1,441.1,'裁きの光'],[449.3,457.3,'トライン・三角の順番を見る'],[455.4,459.4,'破壊の翼（半面）'],[465.2,469.2,'三角の爆発'],[469.3,469.5,'破壊の翼（近い人・遠い人）'],[471.7,476.7,'終末の双腕']];
 const RTOW=4*M,RSP=5*M,RKEF=6*M,RTRI=6*M,RWTB=7*M;
-const SH={k:{n:'頭割り',s:'頭',c:'#ff9f3f',g:'255,170,70'},o:{n:'扇',s:'扇',c:'#58c4ff',g:'90,200,255'},e:{n:'円',s:'円',c:'#ff6a72',g:'255,100,110'}};
+const SH={k:{n:'頭割り',g:'255,170,70'},o:{n:'扇',g:'90,200,255'},e:{n:'円',g:'255,100,110'}};
+/* 頭の上のマーク（100×100の中の形）。ゲームと同じ金色の、内向きの矢印4つ＝頭割り、扇、二重の輪＝円。[形, 塗り, 線, 太さ] */
+const GOLD='#ffb52e',LITE='#fff3c4',arw=a=>{const c=Math.cos(a),s=Math.sin(a);return'M'+[[-15,-46],[0,-39],[15,-46],[15,-27],[0,-13],[-15,-27]].map(([x,y])=>(50+x*c-y*s).toFixed(1)+' '+(50+x*s+y*c).toFixed(1)).join('L')+'Z'},ring=r=>`M${50-r} 50a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`,
+ fanP=(r,h=36)=>{const x=r*Math.sin(h*Math.PI/180),y=r*Math.cos(h*Math.PI/180);return`M50 95L${50-x} ${95-y}A${r} ${r} 0 0 1 ${50+x} ${95-y}Z`},horn=a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return'M'+[[-9,-41],[0,-50],[9,-41],[0,-35]].map(([x,y])=>(50+x*c-y*s).toFixed(1)+' '+(50+x*s+y*c).toFixed(1)).join('L')+'Z'};
+const MARK={k:[...[0,1,2,3].map(i=>[arw(i*Math.PI/2),GOLD,LITE,4]),[ring(7),LITE,GOLD,3]],
+ o:[[fanP(88),'rgba(255,170,40,.72)',LITE,5],[fanP(70),'rgba(255,205,90,.55)',GOLD,4],['M50 95L50 9','none','rgba(255,243,196,.75)',3]],
+ e:[[ring(35),'rgba(255,170,40,.6)',LITE,7],[ring(23),'rgba(255,215,110,.5)',GOLD,4],[ring(5),LITE,'none',0],...[45,135,225,315].map(a=>[horn(a),GOLD,LITE,2])]};
+let mkP;function markD(s,x,y,z){mkP=mkP||Object.fromEntries(Object.entries(MARK).map(([k,L])=>[k,L.map(([d,...o])=>[new Path2D(d),...o])]));ctx.save();ctx.translate(x-z/2,y-z/2);ctx.scale(z/100,z/100);ctx.lineJoin='round';ctx.strokeStyle='rgba(20,8,16,.8)';ctx.lineWidth=13;for(const[p]of mkP[s])ctx.stroke(p);for(const[p,f,c,w]of mkP[s]){if(f!=='none'){ctx.fillStyle=f;ctx.fill(p)}if(c!=='none'){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke(p)}}ctx.restore()}
 /* ペアと、左から並ぶ優先順（ヒラ＞タンク＞近接＞遠隔） */
 const PAIR=[['MT','H1'],['ST','H2'],['D1','D3'],['D2','D4']],PRI=['H1','H2','MT','ST','D1','D2','D3','D4'],byPri=L=>[...L].sort((a,b)=>PRI.indexOf(a)-PRI.indexOf(b)),mate=r=>PAIR.find(p=>p.includes(r)).find(x=>x!==r);
 
@@ -285,11 +292,13 @@ const myTri=r=>isT(r)?Math.max(...g.tri[0]):Math.min(...g.tri[0]);
 const triWait=r=>cached('tw'+isT(r),()=>solve(mul(TRI[myTri(r)].c,.62),p=>!inTri(0,p,.6)&&!inTri(1,p,.6)&&len(p)<17.5*M,18,.5));
 const triEnd=r=>cached('te'+(isT(r)?r:''),()=>{const c=TRI[myTri(r)].c;if(r==='ST')return mul(unit(c),18.9*M);if(r==='MT')return solve({x:0,y:0},p=>!inTri(1,p,.5)&&!inTri(2,p,.5)&&adiff(degOf(p),degOf(c))<60&&dist(p,mul(unit(c),18.9*M))>7.6*M);return mul(unit(c),16.2*M)});
 
+/* ミッシングの前の並び：ボスを北に見て、前がMT・ST・D1・D2、うしろがH1・H2・D3・D4（ペアが前後） */
+const LINE=Object.fromEntries(['MT','ST','D1','D2','H1','H2','D3','D4'].map((r,i)=>[r,P(-4.8+3.2*(i%4),i<4?7.4:12)]));
 /* ---------- 動き方：NPCとガイドで同じ。画面に出ている情報だけを使う ---------- */
 function want(r){
   const t=g.t,J=g.m[r].jit,R=(p,l,j=.4)=>({...add(p,mul(J,j)),l}),tk=isT(r),i=TW.findIndex(x=>t<x+SPL+.05);
   if(t<T.emb[0][1]+.05)return tk?R(P(0,-7.5),'タンク2人で受ける',.4):R(P(0,7),'タンクから離れる',.9);
-  if(t<TW[0]-APP+.25)return R(P(isTH(r)?-6:6,{MT:-4.5,H1:-1.5,ST:1.5,H2:4.5,D1:-4.5,D3:-1.5,D2:1.5,D4:4.5}[r]),t<T.miss[1]?'タンヒラは西、DPSは東':'自分のデバフを見る',.2);
+  if(t<TW[0]-APP+.25)return R(LINE[r],t<T.miss[1]?(isT(r)||r==='D1'||r==='D2'?'前の列に並ぶ':'うしろの列に並ぶ'):'自分のデバフを見る',.2);
   if(i>=0){
     if(t<TW[i]-APP+.2)return R(spotP(r,i-1),'次の塔を見る',0);
     if(i%2===0&&i>=2&&t<T.leg[i/2-1][0]+.15)return R(baitP(i/2-1),g.fut[i/2-1]?'塔の反対側で消滅の脚を誘導':'塔の間で消滅の脚を誘導',.35);
@@ -348,14 +357,14 @@ function bosses(t){const k=T.leg.findIndex(w=>t>=w[0]&&t<w[1]+.4),L=k>=0&&g.leg[
   const c=casts()[0];if(c)castBar(c.n,c.p,CX,C-4.4*M*S)}
 function under(){}
 const mkOf=(r,t=g.t)=>g.mk[r]&&t>=g.mkT[r]&&t<TW[7]+NEW?g.mk[r]:null;
-/* 頭の上：付いている攻撃の種類（頭・扇・円）と、ほかの人のマーカー */
-function headX(r,x,y,z){const s=sign(r);if(!s)return 0;const k=z*.42;ctx.fillStyle=SH[s].c;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,k,0,7);ctx.fill();ctx.stroke();txt(SH[s].s,x,y,k*1.25,'#ffffff',900);if(r!==g.role&&mkOf(r))pic(mkOf(r),x,y-k-z*.55,z);return 1}
-const bdg=s=>`<b style="display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:${SH[s].c};color:#1a0d18;font-size:12px;border:1px solid #fff">${SH[s].s}</b>`;
+/* 頭の上：付いている攻撃のマークと、ほかの人のマーカー */
+function headX(r,x,y,z){const s=sign(r);if(!s)return 0;const k=z*1.12;markD(s,x,y-z*.06,k);if(r!==g.role&&mkOf(r))pic(mkOf(r),x,y-k/2-z*.62,z);return 1}
+const bdg=s=>`<svg viewBox="-3 -3 106 106" width="26" height="26" role="img" aria-label="${SH[s].n}" style="vertical-align:middle">${MARK[s].map(([d,f,c,w])=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`).join('')}</svg>`;
 const rowX=r=>{const n=stackN(r),s=sign(r),m=mkOf(r);return n?`<span class="one">${img('haz',DB.haz)}<small>${n}</small></span>${s?bdg(s):''}${m?`<span class="one">${img(m)}</span>`:''}`:''};
 const dbX=()=>{const n=stackN(g.role),s=sign(g.role);return n?`<div class="db">${img('haz')}スペルハザード<br>${n}</div>${s?`<div class="db">${bdg(s)}<br>${SH[s].n}</div>`:''}`:''};
 function casts(){const L=[],c=(w,n)=>{if(inW(w))L.push({w:'ケフカ',n,p:(g.t-w[0])/(w[1]-w[0])})};T.emb.forEach(w=>c(w,'終末の双腕'));c(T.miss,'ミッシング');T.fe.forEach((w,i)=>c(w,(g.fut[i]?'未来':'過去')+'の終焉'));T.leg.forEach(w=>c(w,'消滅の脚'));c(T.loj,'裁きの光');c(T.trine,'トライン');c(T.wing,'破壊の翼');c(T.tb,'破壊の翼');return L}
 function hintSub(t,r){const i=TW.findIndex(x=>t<x+SPL+.05);
-  if(t<T.emb[0][1])return'ヘイト1位のタンクへの強攻撃。タンク2人で分ける。';if(t<T.miss[1])return'ペアは MTとH1、STとH2、D1とD3、D2とD4。';
+  if(t<T.emb[0][1])return'ヘイト1位のタンクへの強攻撃。タンク2人で分ける。';if(t<T.miss[1])return'前からMT・ST・D1・D2、うしろにH1・H2・D3・D4。前後の2人がペア。';
   if(i>=0){const A=g.A.includes(r),s=sign(r),who=A?'頭割りが付いたペア＝1・2・3・8回目に踏む。':'頭割りがないペア＝4・5・6・7回目に踏む。';if(t<TW[0]-APP+.2)return who;
     if(i%2===0&&i>=2&&t<T.leg[i/2-1][0]+.15)return(g.fut[i/2-1]?'未来の終焉＝誘導した側が危険。詠唱が見えたら塔へ走る。':'過去の終焉＝誘導した側が安全。')+'ターゲットサークルの外で待つ。';
     if(soakers(i).includes(r))return i%2===0?s==='k'?'頭割りは、ヒラ・タンク・近接・遠隔の順で左から。':s==='o'?'奇数回の扇は左の塔。':'奇数回の円は右の塔。':i===7?'マーカーの数字が1なら左、2なら右の塔。':SH[s].n+'の2人で、ヒラ・タンク・近接・遠隔の順に左から。';

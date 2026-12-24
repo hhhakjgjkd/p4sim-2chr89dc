@@ -202,7 +202,7 @@ const Q={dec:[w(640.5,643.5),w(754.7,757.7)],bow:w(657.9,662.9),decE:z(675),aoe:
  imp:{c:w(699.1,704.1),h:[z(704.9),z(706.9)]},um:w(719.2,724.2),vac:w(719.4,727.4),bl:[720.1,722.1,724.1,726.1,728.2,730.2,732.2,734.2].map(z),num:z(730.1),cyc:z(731.3),beam:[0,1,2,3,4,5,6,7].map(i=>z(742.2+.2*i)),end:3.05};
 const ST0=[['最初から（決戦）',z(640)],['バウル・オブ・アゴニー',z(656.5)],['アンブラスマッシュ・真空波',z(712)],['アルテマブラスター（番号）',z(729.4)]];
 const LINE=[[...Q.dec[0],'決戦'],[...Q.bow,'バウル・オブ・アゴニー'],[z(675.2),z(682.2),'1回目の炎か水＋範囲サンダガ'],[z(682.3),z(683),'クリスタルの爆発'],[z(691.2),z(694.3),'サンダガ 2発'],[...[Q.imp.c[0],Q.imp.h[1]],'インプロージョン'],[z(707),z(710),'2回目の炎か水とクリスタル'],[z(712),Q.um[0],'アンブラスマッシュを誘導'],[Q.um[0]+.1,Q.vac[1],'真空波'],[Q.vac[1]+.1,Q.cyc,'たつまき（タンクLB3）'],[Q.cyc+.1,Q.beam[7],'アルテマブラスター'],[z(749.7),z(752.7),'サンダガ 2発'],[...Q.dec[1],'決戦 2回目'],[z(766.8),z(766.9),'サンダガ 1発目']];
-const NAME={fire:'混沌の炎',water:'混沌の水',head:'混沌の風（背面）',tail:'混沌の風（正面）',hero:'決戦α',fated:'決戦β'},CR={wind:['風','#1f9d62'],water:['水','#2f86d8'],fire:['火','#d8432f']};
+const NAME={fire:'混沌の炎',water:'混沌の水',head:'混沌の風（背面）',tail:'混沌の風（正面）',hero:'決戦α',fated:'決戦β'},CR={wind:['#2fc47c','#b8ffd9','#0f6a40','M32 45C46 33 66 38 64 50C62 60 46 58 48 49M36 62C50 70 68 66 72 56'],water:['#3d9bf0','#c4e6ff','#155394','M50 32C60 46 65 53 65 60A15 15 0 0 1 35 60C35 53 40 46 50 32Z'],fire:['#f0563c','#ffd0b8','#8f1f12','M51 30C54 42 66 47 66 60A16 15 0 0 1 34 60C34 52 40 49 41 41C46 44 47 47 47 50C51 45 52 38 51 30Z']};
 const RAO=15*M,R5=5*M,D0=4*M,D1=10*M,KEX=5.2*M,CSIDE=['ST','H2','D1','D2'],onC=r=>CSIDE.includes(r);
 const P=(x,y)=>({x:x*M,y:y*M}),unit=a=>mul(a,1/(len(a)||1)),pos=r=>({x:g.m[r].x,y:g.m[r].y});
 /* w＝風のクリスタルの方角。水のある側を＋として、風からの角度 a、距離 r（m） */
@@ -294,7 +294,10 @@ function beamN(n){const q=ROLES.find(r=>g.A.num[r]===n),s=srcN(n),p=pos(q),u=uni
   err((x,m)=>x!==q&&q!==r&&hit(m),'番号'+n)}
 
 /* ---------- 描画 ---------- */
-function badge(p,k){const[s,c]=CR[k],x=X(p),y=Y(p),q=15*SK;ctx.fillStyle=c;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-q*1.35);ctx.lineTo(x+q*1.15,y);ctx.lineTo(x,y+q*1.35);ctx.lineTo(x-q*1.15,y);ctx.closePath();ctx.fill();ctx.stroke();txt(s,x,y+1,15*Math.max(.85,SK),'#fff',900)}
+/* クリスタル：色の付いた結晶に、風のうず・水のしずく・炎の絵 */
+function badge(p,k){const[c,l,d,s]=CR[k],z=40*Math.max(.8,SK);ctx.save();ctx.translate(X(p)-z/2,Y(p)-z*.65);ctx.scale(z/100,z*1.3/100);const F=(L,f)=>{ctx.fillStyle=f;ctx.beginPath();L.forEach(q=>ctx.lineTo(...q));ctx.closePath();ctx.fill()};
+  F([[50,0],[86,24],[50,30]],c);F([[50,0],[14,24],[50,30]],l);F([[14,24],[50,30],[50,100],[14,76]],c);F([[86,24],[50,30],[50,100],[86,76]],d);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();[[50,0],[86,24],[86,76],[50,100],[14,76],[14,24]].forEach(q=>ctx.lineTo(...q));ctx.closePath();ctx.stroke();
+  const h=new Path2D(s);ctx.translate(0,20);ctx.scale(1,.78);ctx.lineCap='round';if(k==='wind'){ctx.strokeStyle=d;ctx.lineWidth=13;ctx.stroke(h);ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.stroke(h)}else{ctx.strokeStyle=d;ctx.lineWidth=6;ctx.stroke(h);ctx.fillStyle='#fff';ctx.fill(h)}ctx.restore()}
 function paint(t){const D=g.A;if(t>=Q.bow[1]&&t<Q.cyc+.4){badge(cryP.wind(),'wind');D.el.forEach((k,i)=>{if((D.gone||0)<=i&&t<Q.cr[i])badge(cryP[k](),k)})}
   if(t>=Q.um[0]&&t<Q.um[1]&&D.um)circ(D.um,1.6*M,'rgba(255,190,60,.25)','rgba(255,210,110,.9)',2.5)}
 /* 突進してくるケフカ */
