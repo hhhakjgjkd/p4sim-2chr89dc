@@ -116,7 +116,7 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
 <h2>早見表</h2>
 <div class="scroll"><table class="n"><tbody>
 <tr><th>ペア</th><td>MTとH1、STとH2、D1とD3、D2とD4。ミッシングの前は、ボスの南側に2列で並ぶ。前の列は左からMT・ST・D1・D2、うしろの列はH1・H2・D3・D4で、前後の2人がペア</td></tr>
-<tr><th>塔を踏む順番</th><td>頭割りが付いたペア2組が1・2・3・8回目、ほかのペア2組が4・5・6・7回目。塔は8m先に2本出て、毎回45度ずつ回る。左右は、ボスから見て塔の側を手前（下）にした向き</td></tr>
+<tr><th>塔を踏む順番</th><td>頭割りが付いたペア2組が1・2・3・8回目、ほかのペア2組が4・5・6・7回目。塔は8m先に2本出て、毎回45度ずつ回る。左右は、ボスから見て塔の側を手前（下）にした向き。「北固定」を選ぶと、Aが北のまま、8回とも南側に2本並んで出る（実際のゲームとは違う練習用）</td></tr>
 <tr><th>奇数回の塔</th><td>左の塔＝扇（外側）と頭割り（内側）、右の塔＝円（外側）と頭割り（内側）。頭割りの2人は、ヒーラー・タンク・近接・遠隔の順で左から</td></tr>
 <tr><th>奇数回・塔を踏まない人</th><td>タンク＝左の頭割り、ヒーラー＝左の塔の外で扇を受ける、DPS2人＝右の頭割り</td></tr>
 <tr><th>偶数回の塔</th><td>扇2人と円2人を、それぞれヒーラー・タンク・近接・遠隔の順で左から分ける。扇は塔の内側、円は塔の外側。8回目だけは、マーカーの数字が1なら左、2なら右</td></tr>
@@ -147,12 +147,13 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
  <p>始める場所を選ぶ</p><div class="sel c2" id="chs"></div>
  <label class="ck spH"><input type="checkbox" id="ckGuide">ガイド（正解の位置とヒント）を出す</label>
  <label class="ck"><input type="checkbox" id="ckCont">ミスしても最後まで続ける</label>
+ <label class="ck"><input type="checkbox" id="ckFix">北固定（塔が毎回、南側に2本出る）</label>
  <button class="go" id="bStart" type="button">決定</button>
 </div></div>
 <div id="res" class="modal" hidden><div class="card" id="resCard"></div></div>
 <script>
 {
-const KEY='p2sim',SET0={},FLOOR=['#33202c','#170d18'];
+const KEY='p2sim',SET0={north:false},FLOOR=['#33202c','#170d18'];
 const $=id=>document.getElementById(id);
 const SPQ=matchMedia('(max-width:540px)'),isSP=()=>SPQ.matches,gd=()=>setting.guide&&!isSP();
 const TANK=['MT','ST'],HEAL=['H1','H2'],DPS=['D1','D2','D3','D4'],TH=[...TANK,...HEAL],ROLES=[...TH,...DPS],isT=r=>TANK.includes(r),isH=r=>HEAL.includes(r),isTH=r=>TH.includes(r);
@@ -257,7 +258,7 @@ function setup(){
   for(const r of ROLES)for(let i=1;i<8;i++)g.sh[r][i]=null;
   let cur={};ROLES.forEach(r=>cur[r]=g.sh[r][0]);g.cur=[{...cur}];
   TW.forEach((t,i)=>{const L=soakers(i),last=i===(L===g.A?7:6);const N=shuf(i%2?['k','k','o','e']:['o','o','e','e']);L.forEach((r,j)=>cur[r]=last?null:N[j]);g.cur.push({...cur})});
-  g.rot=ri(8)*45;g.spin=rb()?45:-45;g.fut=[0,1,2,3].map(()=>rb());g.leg=[];
+  /* 北固定：Aが北のまま、塔は8回とも南側に2本 */g.fix=setting.north;g.rot=g.fix?180:ri(8)*45;g.spin=g.fix?0:rb()?45:-45;g.fut=[0,1,2,3].map(()=>rb());g.leg=[];
   /* 3回目の塔のあと：円＝禁止、扇＝足止め */
   g.mk={};g.mkT={};for(const[s,k]of[['e','stop'],['o','bind']])shuf(g.A.filter(r=>g.cur[3][r]===s)).forEach((r,i)=>{g.mk[r]=k+(i+1);g.mkT[r]=TW[2]+2+i*1.1+Math.random()*.8});
   /* トライン：外側の6か所のうち、1回目に3か所、2回目に1か所、3回目に2か所と中央 */
@@ -312,6 +313,7 @@ function want(r){
   if(t<T.tb[1]+.05)return R(triEnd(r),r==='MT'?'1回目の三角の側でボスに近づく':r==='ST'?'1回目の三角のいちばん外側へ':'1回目の三角の中へ',tk?0:.3);
   return tk?R(P(0,-7.5),'タンク2人で受ける',.4):R(P(0,7),'タンクから離れる',.9)}
 const route=(r,m,d)=>d;
+{const c=document.getElementById('ckFix');c.checked=setting.north;c.onchange=e=>{setting.north=e.target.checked;save()}}
 
 /* ---------- 判定 ---------- */
 const NM=i=>`ミッシング ${i+1}回目の塔`;
@@ -350,7 +352,7 @@ function wingTB(){const r=g.role,L=[...ROLES].sort((a,b)=>len(g.m[a])-len(g.m[b]
 function tick(){}
 
 /* ---------- 描画 ---------- */
-function paint(t){TW.forEach((x,i)=>{if(t>=x-APP&&t<x)for(const s of[-1,1])towerD(towP(i,s),RTOW,2,'120,190,255',(t-x+APP)/APP)});
+function paint(t){TW.forEach((x,i)=>{if(t>=(g.fix&&i?Math.max(x-APP,TW[i-1]):x-APP)&&t<x)for(const s of[-1,1])towerD(towP(i,s),RTOW,2,'120,190,255',(t-x+APP)/APP)});
   T.tri.forEach((x,w)=>{if(t>=x&&t<T.ex[w]){const k=Math.min(1,(t-x)/.6);for(const n of g.tri[w]){const v=triV(n),c=TRI[n].c;ctx.globalAlpha=k;poly(v,t-x<1.6?'rgba(255,225,90,.75)':'rgba(255,205,60,.34)');ctx.strokeStyle='#ffe36a';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;if(gd())txt(String(w+1),X(c),Y(c),Math.max(16,3.2*M*S),'#fff8d0',900)}}});
   if(inW(T.wing)){const s=g.wing;for(const q of[-1,1]){const on=q===s;ctx.fillStyle=on?'rgba(255,90,150,.9)':'rgba(120,110,140,.4)';ctx.beginPath();for(const[a,b]of[[1.6,0],[9.5,-5],[8,-1.2],[9,1],[6.4,1.6],[6.6,3.6],[4,3]]){const p=P(q*a,b-1);ctx.lineTo(X(p),Y(p))}ctx.fill();if(on){ctx.strokeStyle='#ffd3e2';ctx.lineWidth=2.5;ctx.stroke()}}}}
 function bosses(t){const k=T.leg.findIndex(w=>t>=w[0]&&t<w[1]+.4),L=k>=0&&g.leg[k];boss('ケフカ',{x:0,y:0},RKEF,'#ffb0a0','#8d2338',L?L[0]:t>=T.trine[0]&&t<T.tb[1]?0:degOf(g.m.MT));if(L)L.slice(1).forEach(f=>face({x:0,y:0},RKEF,f,'#c9a6ff',Math.max(6,8*SK)));
