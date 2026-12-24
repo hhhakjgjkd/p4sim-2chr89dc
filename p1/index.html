@@ -124,7 +124,7 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
 <tr><th>半面攻撃</th><td>紫の球が左＝左半面、黄色の球が右＝右半面。球のない側へ避ける</td></tr>
 <tr><th>沼を踏む</th><td>つぎつぎトラップ2回目で、タンヒラは北の沼、DPSは南の沼へ飛び、沼を踏んで消す</td></tr>
 <tr><th>ずびずばテレポ</th><td>同じ向き2つは外側の角、違う向き2つは内側の角へ、早く消える方から置く。上上＝南東、下下＝北西、左左＝北東、右右＝南西。上左＝北西、上右＝北東、下右＝南東、下左＝南西</td></tr>
-<tr><th>混乱・睡眠</th><td>トラップ3回目のあと、MT 北西・ST 北東・D1 南西・D2 南東の内側、D3 北西・D4 北東・H1 南西・H2 南東の外側へ</td></tr>
+<tr><th>混乱・睡眠</th><td>トラップ3回目のあと、MT 北西・ST 北東・D1 南西・D2 南東の内側、D3 北西・D4 北東・H1 南西・H2 南東の外側へ。混乱した4人が矢印を4つずつ続けて踏み（16個すべて使う）、外側まで飛ぶ</td></tr>
 <tr><th>神々の像 3回目</th><td>紫の目＝像を見ない、黄色の目と？＝像を見る。同時にサンダガの真偽、少しあとにファイガの真偽。散開は MT 4・ST 3・D1 1・D2 2・H1 南・H2 東・D3 西・D4 北、頭割りはタンヒラ 3・DPS 1</td></tr>
 </tbody></table></div>
 <h2>操作</h2>
@@ -133,7 +133,7 @@ table.lt{border-collapse:collapse;width:100%;table-layout:fixed}.lt th{font-size
 <ul>
 <li>技の時刻は cactbot のタイムライン、範囲の大きさはゲームデータ、位置とノックバックの距離は BossMod のデータ、処理は <a href="https://yan-flash.com/ultimate/yosei-ranbu" target="_blank" rel="noopener">ヤーン速報の攻略</a> と イディルシャイア居住区の攻略 を元にしています。</li>
 <li>挑発と無敵は自動です。HPは減りません。</li>
-<li>実際のゲームと違うかもしれない点（確認できていません）：ルインガの扇の角度（ここでは120度）、半面攻撃の予兆が出る時刻、2回目の重力弾と岩石弾がどちらのロールに付くか（ここでは毎回ランダム）、混乱した人の動き、矢印が消える時刻。</li>
+<li>実際のゲームと違うかもしれない点（確認できていません）：ルインガの扇の角度（ここでは120度）、半面攻撃の予兆が出る時刻、2回目の重力弾と岩石弾がどちらのロールに付くか（ここでは毎回ランダム）、矢印で飛ぶ距離（ここでは6m。矢印の間隔から割り出したもの）、矢印を踏んでから飛ぶまでの時間（ここでは1.5秒）。</li>
 </ul>
 <p class="leg">&copy; SQUARE ENIX</p>
 </section></div></div>
@@ -269,7 +269,7 @@ function setup(){
   T.loj.forEach(o=>E(o[1],flash('255,235,180')));T.hd.forEach(L=>L.forEach((t,i)=>E(t,()=>hyper(i))));
   const G=T.st2;E(G.ice[1],()=>iceJ(2,'ひろげるブリザガ'));[0,1].forEach(i=>{E(G.grav[i],()=>grav(i));E(G.rock[i],()=>rock(i));E(G.half[i][1],()=>half(i))});E(G.soak,soak);
   E(T.tele.db,()=>{ROLES.forEach(r=>g.arr[r].forEach((d,i)=>giveDb(r,d,T.tele.h[i])));panels()});T.tele.h.forEach((t,i)=>E(t,()=>place(i)));
-  E(T.st3.h,dream);E(T.st3.wake,()=>{g.arrows=[];ROLES.forEach(r=>g.m[r].cf=null)});
+  E(T.st3.h,dream);E(T.st3.wake,()=>{g.arrows=[];ROLES.forEach(r=>Object.assign(g.m[r],{cf:null,wp:null,lock:0}))});
   E(T.last.mm[1],()=>{gaze();thJ()});E(T.last.fire,()=>fire(1));E(T.end,finish);
   /* 途中から始めるとき：つぎつぎトラップは誰かが持っている */
   const nx=T.trap.find(t=>t>g.t);if(g.t>T.trapc[1]&&nx)trapNew(nx)}
@@ -379,13 +379,16 @@ function place(i){const r=g.role;ROLES.forEach(q=>g.arrows.push({p:at(q),d:g.arr
 function dream(){const r=g.role,L=ROLES.filter(q=>!g.conf.includes(q)),nm='混乱・睡眠',how='近接とタンクは内側、ヒーラーと遠隔は外側の、決まった場所（矢印のあいだ）へ。睡眠の人への円範囲（半径5m）を重ねない。';L.forEach(q=>fx('circ',{p:at(q),r:RSPR,c:'120,170,255'},.6));
   judge(()=>{const q=L.find(x=>x!==r&&dist(g.m[x],g.me)<RSPR),v=L.includes(r)&&others(g.me,RSPR)[0];if(q||v)miss(nm,(q||v)+'と近すぎて、睡眠の円範囲が重なった。',how);else if(dist(g.me,P(...FIN[r]))>3.2*M)miss(nm,'担当の場所にいなかった。',how)});
   npcErr((x,m)=>L.some(q=>q!==x&&q!==r&&dist(g.m[q],m)<RSPR),nm);
-  ROLES.forEach(q=>{giveDb(q,g.conf.includes(q)?'conf':'sleep',T.st3.wake);g.m[q].lock=T.st3.wake;if(g.conf.includes(q))g.m[q].cf={a:null}});panels()}
+  ROLES.forEach(q=>{giveDb(q,g.conf.includes(q)?'conf':'sleep',T.st3.wake);g.m[q].lock=T.st3.wake;if(g.conf.includes(q))g.m[q].cf=true});panels()}
 function gaze(){const f=degOf(sub(STAT,g.me)),look=m=>adiff(m.face,degOf(sub(STAT,m)))<45;fx('flash',{c:g.eye?'170,90,255':'255,220,90'},.5);judge(()=>{const l=look(g.me);if(l===g.eye)miss('神々の像の視線',g.eye?'像の方を向いていた。':'像の方を向いていなかった。',g.eye?'紫の目＝像を見ない。像（北）に背中を向ける。':'黄色の目と？＝像を見る。像（北）を向く。',{...me(),f:norm(f+(g.eye?180:0))})});npcErr((r,m)=>look(m)===g.eye,'視線')}
 function thJ(){const o=g.th[1];fx('draw',{f:a=>thD(o,`rgba(${THU},${.55*a})`,!o.true)},.55);judge(()=>{if(thHit(o,g.me))miss('サンダガ（真偽）','サンダガに当たった。','サンダガは'+wrongTh(o),lastPos(g.role))});npcErr((r,m)=>thHit(o,m),'サンダガ')}
-/* 毎フレーム：沼・矢印に触れたか。混乱した人は矢印の上を回る */
-function tick(dt){const t=g.t;if(g.t-(g.bad??-9)>2.5){if(t<T.st2.calm&&g.pud.some(o=>t>o.t+1.8&&dist(o.c,g.me)<4.9*M)){g.bad=t;miss('重力弾の沼に触れた','光っている沼に触れると大爆発する。','沼の光が消えるまで（つぎつぎトラップの1秒前まで）は触れない。')}
-    if(!(g.me.lock>t)&&g.arrows.some(a=>t>a.t+1.5&&dist(a.p,g.me)<RARR)){g.bad=t;miss('矢印を踏んだ','混乱の前に矢印を踏むと、矢印が消えてしまう。','矢印と矢印のあいだを通る。')}}
-  for(const r of ROLES){const m=g.m[r],c=m.cf;if(!c||!g.arrows.length)continue;if(!c.a)c.a=[...g.arrows].sort((a,b)=>dist(a.p,m)-dist(b.p,m))[0];if(!step(m,c.a.p,SPEED*2.2*dt)){const u=V(DD[c.a.d]),n=g.arrows.filter(a=>a!==c.a&&dot(sub(a.p,c.a.p),u)>.8*dist(a.p,c.a.p)).sort((a,b)=>dist(a.p,c.a.p)-dist(b.p,c.a.p))[0];if(n)c.a=n}}}
+/* 毎フレーム：沼に触れたか。矢印を踏むと矢印が消え、バインドのあと、矢印の中心から向きの方向へワープする。混乱した人は、いちばん近い人へまっすぐ走る */
+const WARP=6*M,BIND=1.5;
+function tick(dt){const t=g.t;if(t-(g.bad??-9)>2.5&&t<T.st2.calm&&g.pud.some(o=>t>o.t+1.8&&dist(o.c,g.me)<4.9*M)){g.bad=t;miss('重力弾の沼に触れた','光っている沼に触れると大爆発する。','沼の光が消えるまで（つぎつぎトラップの1秒前まで）は触れない。')}
+  for(const r of ROLES){const m=g.m[r],me=r===g.role;if(m.wp){if(t<m.wp.u)continue;Object.assign(m,add(m.wp.p,mul(V(DD[m.wp.d]),WARP)),{face:DD[m.wp.d],wp:null});fx('circ',{p:at(r),r:1.2*M,c:'255,180,120'},.35)}
+    if(m.lock>t&&!m.cf)continue;const a=g.arrows.find(a=>(m.cf||t>a.t+1.5)&&dist(a.p,m)<RARR);
+    if(a){g.arrows.splice(g.arrows.indexOf(a),1);m.kb=null;m.wp={p:a.p,d:a.d,u:t+BIND};m.lock=Math.max(m.lock||0,m.wp.u);if(me){g.click=null;if(!m.cf&&t-(g.bad??-9)>2.5){g.bad=t;miss('矢印を踏んだ','混乱の前に踏んだので、矢印が1つ消えて飛ばされた。','矢印と矢印のあいだを通る。16個すべてを、混乱した4人が踏む。')}}else if(!m.cf)npcErr(x=>x===r,'矢印を踏んだ')}
+    else if(m.cf){const n=ROLES.filter(q=>q!==r).map(q=>g.m[q]).sort((a,b)=>dist(a,m)-dist(b,m))[0];if(dist(n,m)>2*M)step(m,n,SPEED*1.3*dt)}}}
 
 /* ---------- 描画 ---------- */
 function iceD(q,c,s){for(const a of q===0?[45,225]:[315,135])cone({x:0,y:0},a,90,1,c,s)}
@@ -395,7 +398,7 @@ function paint(t){const Q=T.st1,G=T.st2;
   if(inW(T.mm2)){iceD(g.ice[1].q,'rgba(110,190,255,.27)','rgba(150,220,255,.7)');thD(g.th[0],'rgba(255,190,70,.28)')}if(inW(T.last.mm))thD(g.th[1],'rgba(255,190,70,.3)');
   if(g.tow&&inW([T.wave,T.tow]))g.tow.forEach(o=>towerD(o.p,RTOW,1,'255,220,120',(t-T.wave)/(T.tow-T.wave)));
   for(const o of g.pud){const calm=t>=G.calm;circ(o.c,RPUD,`rgba(${calm?'40,30,110,.75':'14,6,34,.92'})`,calm?'rgba(110,120,255,.9)':'rgba(235,230,255,.95)',calm?2:3);if(!calm){ctx.strokeStyle='rgba(235,235,255,.8)';ctx.lineWidth=2*SK;for(let i=0;i<5;i++){const a=i*72+Math.floor(t*9)*37,p=add(o.c,V(a,RPUD*.35)),q=add(o.c,V(a+22,RPUD*.7)),s=add(o.c,V(a+6,RPUD*.98));ctx.beginPath();ctx.moveTo(X(p),Y(p));ctx.lineTo(X(q),Y(q));ctx.lineTo(X(s),Y(s));ctx.stroke()}}}
-  for(const a of g.arrows){circ(a.p,RARR,'rgba(255,140,80,.28)','rgba(255,180,120,.9)',2);const u=V(DD[a.d]-cam),n={x:-u.y,y:u.x},x=X(a.p),y=Y(a.p),z=RARR*S*.75;ctx.fillStyle='#ffe3c8';ctx.beginPath();for(const[i,j]of[[1,0],[0,.8],[0,.32],[-.9,.32],[-.9,-.32],[0,-.32],[0,-.8]])ctx.lineTo(x+u.x*z*i+n.x*z*j,y+u.y*z*i+n.y*z*j);ctx.fill()}}
+  for(const a of[...g.arrows,...ROLES.map(r=>g.m[r].wp).filter(Boolean)]){circ(a.p,RARR,'rgba(255,140,80,.28)','rgba(255,180,120,.9)',2);const u=V(DD[a.d]-cam),n={x:-u.y,y:u.x},x=X(a.p),y=Y(a.p),z=RARR*S*.75;ctx.fillStyle='#ffe3c8';ctx.beginPath();for(const[i,j]of[[1,0],[0,.8],[0,.32],[-.9,.32],[-.9,-.32],[0,-.32],[0,-.8]])ctx.lineTo(x+u.x*z*i+n.x*z*j,y+u.y*z*i+n.y*z*j);ctx.fill()}}
 /* 神々の像：北の外周。半面の球、視線の目も像に出る */
 function statue(t){const a=P(0,-21.4),z=1.7*M*S;ctx.fillStyle='rgba(180,170,210,.9)';ctx.beginPath();ctx.arc(X(a),Y(a),z*.75,0,7);ctx.fill();txt('像',X(a),Y(a),Math.max(10,z*.9),'#fff',900);
   T.st2.half.forEach((h,i)=>{if(!inW(h))return;const s=g.half[i],p=P(s*13,-15.5),r=(1.9+.25*Math.sin(t*8))*M;circ(p,r,s<0?'rgba(160,70,255,.9)':'rgba(255,190,50,.95)','#fff',2.5)});
@@ -429,7 +432,7 @@ function hintSub(t,r){const S=T.st1,G=T.st2,side=isTH(r)?'西':'東',fi=f=>`マ�
   if(t<T.trap[1])return isHold(r)?'持つ人は動かず、あとから沼へ入る。':'タンヒラは北の沼へ、DPSは南の沼へ飛ぶように立つ。';if(t<G.soak)return'沼を踏んで消さないと、フェーズ3へ進めない。';
   if(t<T.hd[1][2])return'裁きの光のあと、ヘイト1位のタンクに3発。';
   if(t<T.tele.h[1]){if(t<T.tele.db)return'';const a=g.arr[r];return a[0]===a[1]?'同じ向き2つ＝外側の角。早く消える方から置く。':'違う向き2つ＝内側の角。早く消える方から置く。'}
-  if(t<T.trap[2])return tr;if(t<T.st3.wake)return(g.conf.includes(r)?'左上の線＝混乱。':'右下の線＝睡眠。')+'矢印を踏まないように、あいだを通る。';
+  if(t<T.trap[2])return tr;if(t>=T.st3.h&&t<T.st3.wake)return g.conf.includes(r)?'矢印を4つ続けて踏み、外側まで飛ぶ。':'混乱した人が矢印で飛んでいくのを待つ。';if(t<T.st3.wake)return(g.conf.includes(r)?'左上の線＝混乱。':'右下の線＝睡眠。')+'矢印を踏まないように、あいだを通る。';
   return(g.eye?'紫の目＝見ない。':'黄色の目と？＝見る。')+(t>T.last.mm[0]+.1?(t<T.last.mm[1]?th(g.th[1]):'')+fi(g.fire[1]):'')}
 /* ---------- 描画 ---------- */
 const cv=$('cv'),SPR=new Map();let drawn=0,ctx=cv.getContext('2d'),W=600,C=300,CX=300,S=245,dpr=1,SK=1;
@@ -492,13 +495,13 @@ function scene(good){const t=g?g.t:0;
     ctx.fillStyle=I?'#fff':'rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(x+f.x*q*1.7,y+f.y*q*1.7);ctx.lineTo(x+f.x*q*.8+n.x*q*.6,y+f.y*q*.8+n.y*q*.6);ctx.lineTo(x+f.x*q*.8-n.x*q*.6,y+f.y*q*.8-n.y*q*.6);ctx.fill();
     ctx.fillStyle=COL[cls(r)];ctx.beginPath();ctx.arc(x,y,q,0,7);ctx.fill();ctx.strokeStyle=I?'#fff':'rgba(0,0,0,.5)';ctx.lineWidth=I?3:1.5;ctx.stroke();txt(r,x,y,11*Math.max(.85,SK))};
   const head=r=>{const m=g.m[r],x=X(m),I=r===g.role,L=isSP()&&!I?dbs(m).filter(d=>BIG.includes(d.k)):dbs(m),z=(isSP()?I?42:26:I?32:26)*SK;
-    const y=Y(m)-13*SK-z/2-1;L.forEach((d,i)=>pic(d.k,x+(i-(L.length-1)/2)*z*.8,y,z));const n=Math.max(L.length,headX(r,x,y,z,L.length)||0);
+    /* 自分だけ、アイコンの下に残り秒数 */const q=I&&L.some(d=>d.s)?12*Math.max(.9,SK):0,y=Y(m)-13*SK-z/2-1-q;L.forEach((d,i)=>{const u=x+(i-(L.length-1)/2)*z*.8;pic(d.k,u,y,z);if(q&&d.s)txt(remT(d),u,y+z/2+q*.45,q)});const n=Math.max(L.length,headX(r,x,y,z,L.length)||0);
     /* マーカーはデバフの上。マップの上端で切れるときは、デバフの右に出す */
     if(I&&myMark){const k=markZ(),ty=(n?y-z/2:Y(m)-13*SK)-k/2-2;ty<k/2&&n?pic(myMark,x+(n-1)/2*z*.8+z/2+k/2,Math.max(k/2,y),k):pic(myMark,x,Math.max(k/2,ty),k)}};
   under(t,!!good);
   /* 重なりの順：床・攻撃 → ボス → ほかの人 → ガイド → 自分がいちばん上 */
   const ot=ROLES.filter(q=>q!==g.role);ot.forEach(body);ot.sort((a,b)=>Y(g.m[a])-Y(g.m[b])).forEach(head);
-  if(!good&&gd()&&g.gTag&&g.running){const p=g.gTag,s=p.l;ctx.font=`800 13px ${FN}`;const near=dist(p,g.me)<.12,w=ctx.measureText(s).width+14,x=Math.max(w/2+2,Math.min(W-w/2-2,X(p))),y0=Math.min(W-13,Y(p)+(near?38:22)*SK),k=barR,y=k&&Math.abs(x-k.x-k.w/2)<(w+k.w)/2&&y0+11>k.y&&y0-11<k.y+k.h?Y(p)-(near?(dbs(g.me).length?58:30):22)*SK-(myMark&&near?markZ():0):y0;ctx.fillStyle='rgba(8,20,16,.88)';ctx.strokeStyle='#5fe0b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,21,5);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#7ff0c4';ctx.fillText(s,x,y+1)}
+  if(!good&&gd()&&g.gTag&&g.running){const p=g.gTag,s=p.l;ctx.font=`800 13px ${FN}`;const near=dist(p,g.me)<.12,w=ctx.measureText(s).width+14,x=Math.max(w/2+2,Math.min(W-w/2-2,X(p))),y0=Math.min(W-13,Y(p)+(near?38:22)*SK),k=barR,y=k&&Math.abs(x-k.x-k.w/2)<(w+k.w)/2&&y0+11>k.y&&y0-11<k.y+k.h?Y(p)-(near?(dbs(g.me).length?70:30):22)*SK-(myMark&&near?markZ():0):y0;ctx.fillStyle='rgba(8,20,16,.88)';ctx.strokeStyle='#5fe0b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,21,5);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#7ff0c4';ctx.fillText(s,x,y+1)}
   for(const f of g.fx){const z=(t-f.from)/(f.until-f.from);if(f.type==='clear'&&!good)txt('CLEAR！',X(g.me),Y(g.me)+(56-z*12)*SK,22*Math.max(.8,SK),`rgba(125,255,168,${Math.min(1,(1-z)*3)})`,900);if(f.type==='miss'&&!good)circ(f,.05+z*.2,null,`rgba(255,60,80,${1-z})`,4)}
   body(g.role);txt('YOU',X(g.me),Y(g.me)+13*SK+9,11,'#7fe7ff');head(g.role);
   if(good){circ(good,.075,'rgba(95,224,176,.25)','#5fe0b0',4);if(good.f!==undefined)face(good,.075,good.f,'#5fe0b0',9);txt('正しい位置',X(good),Y(good)+27*SK,14,'#7ff0c4');const x=X(g.me),y=Y(g.me),z=20*SK;ctx.strokeStyle='#ff3d55';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-z,y-z);ctx.lineTo(x+z,y+z);ctx.moveTo(x+z,y-z);ctx.lineTo(x-z,y+z);ctx.stroke()}}

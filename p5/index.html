@@ -777,12 +777,12 @@ function scene(good){const t=g?g.t:0;
     ctx.fillStyle=I?'#fff':'rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(x+f.x*q*1.7,y+f.y*q*1.7);ctx.lineTo(x+f.x*q*.8+n.x*q*.6,y+f.y*q*.8+n.y*q*.6);ctx.lineTo(x+f.x*q*.8-n.x*q*.6,y+f.y*q*.8-n.y*q*.6);ctx.fill();
     ctx.fillStyle=COL[cls(r)];ctx.beginPath();ctx.arc(x,y,q,0,7);ctx.fill();ctx.strokeStyle=I?'#fff':'rgba(0,0,0,.5)';ctx.lineWidth=I?3:1.5;ctx.stroke();txt(r,x,y,11*Math.max(.85,SK))};
   const head=r=>{const m=g.m[r],x=X(m),I=r===g.role,L=isSP()&&!I?[]:dbs(m),z=(isSP()?46:I?32:26)*SK; /* スマートフォンは自分のデバフだけを大きく */
-    const y=Y(m)-13*SK-z/2-1;L.forEach((d,i)=>pic(d.k,x+(i-(L.length-1)/2)*z*.8,y,z));
+    /* 自分だけ、アイコンの下に残り秒数 */const q=I&&L.some(d=>d.s)?12*Math.max(.9,SK):0,y=Y(m)-13*SK-z/2-1-q;L.forEach((d,i)=>{const u=x+(i-(L.length-1)/2)*z*.8;pic(d.k,u,y,z);if(q&&d.s)txt(remT(d),u,y+z/2+q*.45,q)});
     /* マーカーはデバフの上。マップの上端で切れるときは、デバフの右に出す */
     if(I&&myMark){const k=markZ(),n=L.length,ty=(n?y-z/2:Y(m)-13*SK)-k/2-2;ty<k/2&&n?pic(myMark,x+(n-1)/2*z*.8+z/2+k/2,Math.max(k/2,y),k):pic(myMark,x,Math.max(k/2,ty),k)}};
   /* 重なりの順：床・攻撃 → ケフカ → ほかの人 → ガイド → 自分がいちばん上 */
   const ot=ROLES.filter(q=>q!==g.role);ot.forEach(body);ot.sort((a,b)=>Y(g.m[a])-Y(g.m[b])).forEach(head);
-  if(!good&&gd()&&g.gTag&&g.running){const p=g.gTag,s=p.l;ctx.font=`800 13px ${FN}`;const w=ctx.measureText(s).width+14,x=Math.max(w/2+2,Math.min(W-w/2-2,X(p))),y0=Math.min(W-13,Y(p)+(dist(p,g.me)<.12?H?46:38:22)*SK),k=kefR,y=k&&Math.abs(x-k.x-k.w/2)<(w+k.w)/2&&y0+11>k.y&&y0-11<k.y+k.h?Y(p)-(dist(p,g.me)<.12?(dbs(g.me).length?(isSP()?72:58):30):22)*SK-(myMark&&dist(p,g.me)<.12?markZ():0):y0;ctx.fillStyle='rgba(8,20,16,.88)';ctx.strokeStyle='#5fe0b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,21,5);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#7ff0c4';ctx.fillText(s,x,y+1)}
+  if(!good&&gd()&&g.gTag&&g.running){const p=g.gTag,s=p.l;ctx.font=`800 13px ${FN}`;const w=ctx.measureText(s).width+14,x=Math.max(w/2+2,Math.min(W-w/2-2,X(p))),y0=Math.min(W-13,Y(p)+(dist(p,g.me)<.12?H?46:38:22)*SK),k=kefR,y=k&&Math.abs(x-k.x-k.w/2)<(w+k.w)/2&&y0+11>k.y&&y0-11<k.y+k.h?Y(p)-(dist(p,g.me)<.12?(dbs(g.me).length?(isSP()?84:70):30):22)*SK-(myMark&&dist(p,g.me)<.12?markZ():0):y0;ctx.fillStyle='rgba(8,20,16,.88)';ctx.strokeStyle='#5fe0b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,21,5);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#7ff0c4';ctx.fillText(s,x,y+1)}
   for(const f of g.fx){const z=(t-f.from)/(f.until-f.from);if(f.type==='clear'&&!good)txt('CLEAR！',X(g.me),Y(g.me)+(56-z*12)*SK,22*Math.max(.8,SK),`rgba(125,255,168,${Math.min(1,(1-z)*3)})`,900);if(f.type==='miss'&&!good)circ(f,.05+z*.2,null,`rgba(255,60,80,${1-z})`,4)}
   face({x:0,y:0},RKEF,degOf(g.m[hate()]),'#ffe58a',Math.max(7.5,9.5*SK));
   body(g.role);txt('YOU',X(g.me),Y(g.me)+13*SK+9,11,'#7fe7ff');head(g.role);if(H&&!good)hDraw();

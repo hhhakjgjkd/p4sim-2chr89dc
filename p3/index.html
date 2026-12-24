@@ -671,7 +671,8 @@ function scene(good){const t=g?g.t:0;
   /* 重なりの順：ボス → 線 → ほかの人（キャラ・デバフ・マーカー） → 詠唱バー・ガイド・ボスの向き → 自分（キャラ・YOU・デバフ・マーカー）がいちばん上 */
   const head=r=>{const m=g.m[r],x=X(m),I=r===g.role,L=isSP()&&!I?[]:A.on()?A.debs(r):debs(m),z=(isSP()?50:I?32:28)*SK; /* スマートフォンは自分のデバフだけを大きく */
     let y=Y(m)-13*SK;
-    if(L.length){y-=z/2+1;L.forEach((k,i)=>pic(k,x+(i-(L.length-1)/2)*z*(isSP()?.84:.92),y,z));y-=z/2}
+    /* 自分だけ、アイコンの下に残り秒数 */const sec=L.map(k=>I?A.on()?A.left(k,r):k==='mud'?remT(T.db+15-t):'':''),q=sec.some(Boolean)?12*Math.max(.9,SK):0;
+    if(L.length){y-=z/2+1+q;L.forEach((k,i)=>{const u=x+(i-(L.length-1)/2)*z*(isSP()?.84:.92);pic(k,u,y,z);if(sec[i])txt(sec[i],u,y+z/2+q*.45,q)});y-=z/2}
     if(A.on())y=A.numD(r,x,y,I?32*SK:28*SK);
     if(m.mark){const w=(I?40:34)*SK;pic(m.mark,x,y-w/2+1,w)}};
   ROLES.filter(q=>q!==g.role).sort((a,b)=>Y(g.m[a])-Y(g.m[b])).forEach(r=>head(r));
