@@ -951,6 +951,10 @@ const mmOK=(i,p)=>{const q=g.mm[i];return stripeHit(q.th,p)!==q.tT&&quadHit(q.bz
 const outOK=p=>stripeHit(g.oth,p)!==outEffT()&&quadHit(g.obz,p)!==outEffB();
 function okM(pred,p,m){if(!pred(p))return false;if(!m)return true;for(let k=0;k<8;k++){const a=k*Math.PI/4;if(!pred({x:p.x+Math.cos(a)*m,y:p.y+Math.sin(a)*m}))return false}return true}
 function solve(pref,pred,m=0.05,step=0.02){let best=null,bd=1e9;for(let x=-0.9;x<=0.9001;x+=step)for(let y=-0.9;y<=0.9001;y+=step){if(x*x+y*y>0.81)continue;const d=(x-pref.x)**2+(y-pref.y)**2;if(d>=bd)continue;const p={x,y};if(!okM(pred,p,m))continue;bd=d;best=p}return best||{...pref}}
+/* マジックアウトの線（サンダガの帯・ブリザガの扇）からの余裕。安置の外は0 */
+const outRoom=p=>{if(!outOK(p))return 0;const n=vec(g.oth.dir+90),o=Math.abs(p.x*n.x+p.y*n.y)%STRIPE;return Math.min(o,STRIPE-o,Math.abs(p.x),Math.abs(p.y))};
+/* 余裕がいちばん大きい所。同じくらいなら中央に近い方、それも同じなら北側 */
+function roomy(ok){let best=null,bs=-9;for(let x=-0.8;x<=0.8001;x+=0.01)for(let y=-0.8;y<=0.8001;y+=0.01){const p={x,y},L=len(p);if(L>0.8)continue;const r=outRoom(p);if(r<=0||!ok(p))continue;const s=r-L*0.06-(y>0?0.002:0);if(s>bs){bs=s;best=p}}return best}
 const cached=(k,fn)=>g.cache[k]||(g.cache[k]=fn());
 function setInfo(n){
   const gc=n===1?g.fwEarly:3-g.fwEarly,tr=gcT(gc),res={gc,tr,spread:{},stack:{}};
@@ -999,13 +1003,18 @@ function target(r,mode){
     const base=cached('s2'+(sp?r:k),()=>solve(pref,blizOK,0.07));
     if(sp)return base;const p=add(base,j);return blizOK(p)?p:base;
   }
+  /* マジックアウト：全員で、安置の広い所の真ん中へ集まる。ドーナツのときは、着弾まで穴の中でいちばん線から離れた所、着弾したら同じ安置の広い所へ */
   case'magicout':{
     const marks=g.waterMarks;if(!marks)return mul(j,1.1);
-    if(waterShape()==='donut'){
-      const base=cached('mo',()=>solve({x:0,y:0},p=>outOK(p)&&marks.every(q=>dist(p,q)<RDONUT-0.035),0.015,0.01));
-      const p=add(base,mul(j,0.4));return outOK(p)&&marks.every(q=>dist(p,q)<RDONUT-0.02)?p:base;
+    const dn=waterShape()==='donut',hole=p=>Math.max(...marks.map(q=>dist(p,q)));
+    const base=cached('mo',()=>{
+      if(!dn)return roomy(p=>marks.every(q=>dist(p,q)>RFIRE+0.06));
+      for(const m of[0.035,0.02,0.005]){const p=roomy(p=>hole(p)<RDONUT-m);if(p)return p}
+      return null})||{x:0,y:0};
+    if(dn&&g.t>T0.waterLand+0.1){
+      const b2=cached('mo2',()=>roomy(p=>dist(p,base)<0.2&&[0.25,0.5,0.75].every(k=>outOK({x:base.x+(p.x-base.x)*k,y:base.y+(p.y-base.y)*k}))))||base,q=add(b2,mul(j,0.6));return outOK(q)?q:b2;
     }
-    return cached('mo'+r,()=>solve(mul(vec(i*45+22.5),0.42),p=>outOK(p)&&marks.every(q=>dist(p,q)>RFIRE+0.04),0.04));
+    const p=add(base,mul(j,dn?0.3:1.8));return outOK(p)&&(!dn||hole(p)<RDONUT-0.02)?p:base;
   }}
 }
 function gazeFace(r,n){
@@ -1487,7 +1496,7 @@ function overTxt(){const t=g.t,m=g.me,L=[],has=(k,exp)=>m.db.some(d=>(Array.isAr
   else if(t<T0.fireLand+0.1){if(!has('fire'))L.push(fireTruth()?'離れる':'中央')}
   else if(t<T0.bliz[1]+0.3){if(t>=T0.bliz[0])L.push(g.T.cB?'ブリザガ 避ける':'ブリザガ 踏む');if(!has(['fork','comp'],T0.set2))L.push('頭割り');acc('遅')}
   else if(t<T0.gaze2+0.3){if(m.gazeGC!==2)L.push(g.T.gc2?'見ない':'見る')}
-  else{if(!has('water'))L.push(waterTruth()?'中央':'外へ');if(t>=T0.out[0])L.push(stepTxt(outEffT(),outEffB()))}
+  else{if(!has('water')&&t<T0.waterLand+0.1)L.push(waterTruth()?'中央':'外へ');if(t>=T0.out[0])L.push(stepTxt(outEffT(),outEffB()))}
   return L}
 function hint(){
   const t=g.t,m=g.me,r=g.role,th=isTH(r),R=[];let now='';
