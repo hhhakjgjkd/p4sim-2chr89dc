@@ -860,8 +860,10 @@ function orbPair(x,y,truth,label,c){if(F3)return;const k=Math.max(.75,SK),a=g.t*
 /* 頭上の詠唱バー */
 let barR=null;
 function castBar(n,p,x,y){if(F3)return;const z=12*Math.max(.85,SK);ctx.font=`800 ${z}px ${FN}`;const w=Math.max(110*SK,Math.ceil(ctx.measureText(n).width)+14),h=z+11;x-=w/2;y-=h/2;barR={x,y,w,h};ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffb3c1';ctx.fillRect(x,y+h-5,w*Math.min(1,p),5);txt(n,x+w/2,y+(h-5)/2+1,z)}
+/* ターゲットサークルの色。円枠だけを描く */
+const TSC='rgba(255,58,72,.95)';
 /* ボス：p＝場所、R＝ターゲットサークル、f＝向き */
-function boss(name,p,R,c1,c2,f,q=2.5*M){const x=X(p),y=Y(p),z=q*S;ctx.strokeStyle='rgba(255,90,130,.85)';ctx.lineWidth=3*SK;ctx.beginPath();ctx.arc(x,y,R*S,0,7);ctx.stroke();ctx.strokeStyle='rgba(255,170,190,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,R*S-5*SK,0,7);ctx.stroke();if(F3){if(f!==undefined)face(p,R,f,'#ffe58a',9.5);return}
+function boss(name,p,R,c1,c2,f,q=2.5*M){const x=X(p),y=Y(p),z=q*S;circ(p,R,null,TSC,3*SK);if(F3){if(f!==undefined)face(p,R,f,'#ffe58a',9.5);return}
   const gr=ctx.createRadialGradient(x-z*.3,y-z*.3,1,x,y,z);gr.addColorStop(0,c1);gr.addColorStop(1,c2);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,z,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2;ctx.stroke();txt(name,x,y,Math.max(10,z*.5),'#ffffff',900);if(f!==undefined)face(p,R,f,'#ffe58a',Math.max(7.5,9.5*SK))}
 function floor(){
   const gr=ctx.createRadialGradient(CX,C,0,CX,C,S);gr.addColorStop(0,''+FLOOR[0]+'');gr.addColorStop(1,''+FLOOR[1]+'');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(CX,C,S,0,7);ctx.fill();

@@ -1010,8 +1010,8 @@ const quad=(a,u,w,L0,L1,f)=>{const n={x:-u.y,y:u.x};poly([add(add(a,mul(u,L0)),m
 const strip=(d,f)=>clip(()=>quad({x:0,y:0},V(d),STRIP,-2,2,f)),half=(d,f)=>clip(()=>quad(g.ch,V(d),3,0,3,f));
 const cone=(d,w,f,o={x:0,y:0})=>clip(()=>{ctx.beginPath();ctx.moveTo(X(o),Y(o));ctx.arc(X(o),Y(o),S*2.2,(d-cam-w-90)*Math.PI/180,(d-cam+w-90)*Math.PI/180);ctx.closePath();ctx.fillStyle=f;ctx.fill()});
 function pic(k,x,y,z){const im=IMG[k];if(im&&im.complete&&im.naturalWidth){const w=z*Math.min(1,im.naturalWidth/im.naturalHeight),h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,x-w/2,y-h/2,w,h)}}
-/* ターゲットサークルの実際の半径 */
-const REX=3.8*M,RCH=6*M;
+/* ターゲットサークルの実際の半径と色。円枠だけを描く。RBO＝ボス本体の丸 */
+const REX=3.8*M,RCH=6*M,RBO=2.2*M,TSC='rgba(255,58,72,.95)';
 function boss(p,n,c,h,r,f,al=1.7,a=1){const x=X(p),y=Y(p),q=r*SK,gr=ctx.createRadialGradient(x-q*.3,y-q*.3,1,x,y,q);gr.addColorStop(0,h);gr.addColorStop(1,c);if(f!==undefined){const v=V(f-cam);ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.moveTo(x+v.x*q*al,y+v.y*q*al);ctx.lineTo(x+(v.x*.8-v.y*.8)*q,y+(v.y*.8+v.x*.8)*q);ctx.lineTo(x+(v.x*.8+v.y*.8)*q,y+(v.y*.8-v.x*.8)*q);ctx.fill()}ctx.globalAlpha=a;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,q,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2;ctx.stroke();txt(n,x,y+q+9,11)}
 /* ボスの向き。円のふちに付けた小さい三角（動かさない） */
 /* 名前の高さ：下のふち。下を向いているときは上のふち */
@@ -1055,7 +1055,7 @@ function overCast(){const L=castNow(),done=kefR?[kefR]:[];
   for(const d of done)if(x<d.x+d.w+3&&d.x<x+w+3&&y<d.y+h+2&&d.y<y+h+2)y=d.y-h-3<2?d.y+h+3:d.y-h-3;done.push({x,y,w});
   ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffb3c1';ctx.fillRect(x,y+h-5,w*Math.min(1,c.p),5);txt(c.n,x+w/2,y+(h-5)/2+1,z)})}
 /* 3D視点のボス。ケフカは2Dと同じ方角の、外周の外に立つ。叩く側の手を上げる */
-function boss3D(t){const L=castNow(),k=kI(t);circ(g.ch,RCH,null,'rgba(255,205,90,.85)',3);circ(g.ex,REX,null,'rgba(190,130,255,.9)',3);face(g.ex,REX,g.exF,'#d9b3ff',9.5);face(g.ch,RCH,g.chF,'#ffd84a',9.5);
+function boss3D(t){const L=castNow(),k=kI(t);circ(g.ch,RCH,null,TSC,3);circ(g.ex,REX,null,TSC,3);face(g.ex,REX,g.exF,'#d9b3ff',9.5);face(g.ch,RCH,g.chF,'#ffd84a',9.5);
   V3.boss({k:'exdeath',p:g.ex,f:g.exF,s:.9,n:'エクスデス',c:L[1]});V3.boss({k:'chaos',p:g.ch,f:g.chF,s:1.1,n:'カオス',c:L[2]});
   if(k>=0){const a=g.K[k],p=V(a,1.3),n=slapN(t),s=n>=0?hitSide(n):0;V3.boss({k:'kefka',id:'kefB',p,f:a+180,s:2.7,n:'ケフカ',c:L[0],up:s?-Math.sign(s):0});if(s)V3.mesh('glove',add(V(a,1.27),V(a+s,.24)),11.6+.6*Math.sin(t*9),a+180,2.1)}}
 const slapN=t=>T.slap.findIndex(s=>t>=s.c[0]&&t<s.e);
@@ -1082,7 +1082,7 @@ function ground(t,good){
   if(g.holesOn>=0){const n=g.holesOn,a=Math.min(1,(t-T.bh[n][0])/.6);holeList(n).forEach(p=>{holeD(p,a);if(F3)V3.mesh('ball',p,1.7,0,1.5,'6,5,18',{g:.6,q:[.35,.65,1.5],a})})}
   if(F3)boss3D(t);else{const k=kI(t);if(k>=0){const kp=V(g.K[k],KD),sn=slapN(t),kr=KR*S;boss(kp,'','#c33a62','#ff9ab8',kr/SK);txt('ケフカ',X(kp),Y(kp),Math.max(12,kr*.42),'#fff',900);if(sn>=0){const s=hitSide(sn);hand(add(V(g.K[k],1.0),V(g.K[k]+s,.25)),t,.068*S)}}
   /* エクスデスとカオスは、線・キャラより下 */
-  boss(g.ch,'','#b8860b','#ffe58a',RCH*S/SK,undefined,0,.45);boss(g.ex,'','#6a2fb8','#c79bff',REX*S/SK,undefined,0,.5);
+  circ(g.ch,RCH,null,TSC,3*SK);circ(g.ex,REX,null,TSC,3*SK);boss(g.ch,'','#b8860b','#ffe58a',RBO*S/SK);boss(g.ex,'','#6a2fb8','#c79bff',RBO*S/SK);
   txt('カオス',X(g.ch),nY(g.ch,RCH,g.chF),12);txt('エクスデス',X(g.ex),nY(g.ex,REX,g.exF),12);
   if(A.on())A.dash(t);kefCast()}if(F3&&A.on())A.dash(t);
   for(const h in g.teth){const a=outerP(+h),b=g.m[g.teth[h].r];if(F3){V3.line(a,1.7,b,1.1,'255,70,100',.17,t*1.3+.01);continue}ctx.lineCap='round';ctx.strokeStyle='rgba(255,60,90,.35)';ctx.lineWidth=8*SK;ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));ctx.stroke();ctx.strokeStyle='#ffd0d8';ctx.lineWidth=2.5;ctx.setLineDash([9,6]);ctx.lineDashOffset=-t*40;ctx.stroke();ctx.setLineDash([])}

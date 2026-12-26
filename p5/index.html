@@ -770,7 +770,9 @@ function castNow(){const t=g.t;let L=null;const c=(w,n)=>{if(inW(w,t))L={n,p:(t-
 let kefR=null;
 function kefCast(){const c=castNow();kefR=null;if(F3||!c)return;const z=12*Math.max(.85,SK);ctx.font=`800 ${z}px ${FN}`;const w=Math.max(110*SK,Math.ceil(ctx.measureText(c.n).width)+14),h=z+11,x=CX-w/2,y=C-4.7*M*S-h/2;kefR={x,y,w,h};
   ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffb3c1';ctx.fillRect(x,y+h-5,w*Math.min(1,c.p),5);txt(c.n,x+w/2,y+(h-5)/2+1,z)}
-function kefka(){const x=CX,y=C,q=2.5*M*S;ctx.strokeStyle='rgba(255,90,130,.85)';ctx.lineWidth=3*SK;ctx.beginPath();ctx.arc(x,y,RKEF*S,0,7);ctx.stroke();ctx.strokeStyle='rgba(255,170,190,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,RKEF*S-5*SK,0,7);ctx.stroke();if(F3)return;
+/* ターゲットサークルの色。円枠だけを描く */
+const TSC='rgba(255,58,72,.95)';
+function kefka(){const x=CX,y=C,q=2.5*M*S;circ({x:0,y:0},RKEF,null,TSC,3*SK);if(F3)return;
   const gr=ctx.createRadialGradient(x-q*.3,y-q*.3,1,x,y,q);gr.addColorStop(0,'#ff9ab8');gr.addColorStop(1,'#8d2350');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,q,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2;ctx.stroke();txt('ケフカ',x,y,Math.max(10,q*.5),'#ffffff',900)}
 function hole(p,k){circ(p,RMIS,`rgba(6,2,12,${.96*k})`,`rgba(170,80,240,${k})`,3)}
 function floor(){
@@ -788,7 +790,7 @@ function ground(t,good){
   towers(t,!!good);
   for(const f of g.fx){const a=Math.min(1,(f.until-t)/.3);if(f.type==='flash')clip(()=>{ctx.fillStyle=`rgba(${f.c},${.22*a})`;ctx.fillRect(0,0,W,W)});if(f.type==='circ')clip(()=>circ(f.p,f.r,`rgba(${f.c},${.42*a})`,`rgba(${f.c},${a})`));if(f.type==='donut')donut(f.r,`rgba(${f.c},${.5*a})`);if(f.type==='flood')wave(f.k,`rgba(80,170,255,${.75*a})`)}
   if(F3){const f=degOf(g.m[hate()]),s=T.star.cat.findIndex(c=>c&&t>=c.c[0]&&t<c.h);kefka();face({x:0,y:0},RKEF,f,'#ffe58a',9.5);V3.boss({k:'kefka',p:{x:0,y:0},f,s:1.6,n:'ケフカ',c:castNow(),rim:s<0?'':g.cat[s]?'95,235,145':'214,158,72'})}
-  else if(!g.holes.includes('C'))kefka();else{ctx.strokeStyle='rgba(255,90,130,.85)';ctx.lineWidth=3*SK;ctx.beginPath();ctx.arc(CX,C,RKEF*S,0,7);ctx.stroke();txt('ケフカ',CX,C,12*SK,'#ff9ab8',900)}
+  else if(!g.holes.includes('C'))kefka();else{circ({x:0,y:0},RKEF,null,TSC,3*SK);txt('ケフカ',CX,C,12*SK,'#ff9ab8',900)}
   aura(t);kefCast();
   if(t>=F.c[1]&&t<F.h[3]){const k=F.h.findIndex(x=>t<x);stackD(g.m[g.fl.tgt[k]],t)}
   T.mis.g.forEach((w,n)=>{if(inW(w)&&g.mis[n].st)stackD(g.m[g.mis[n].st],t)});
