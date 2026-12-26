@@ -326,7 +326,7 @@ html.layedit [data-ly].lygrab{cursor:grabbing;opacity:.85;outline-color:#ffe066;
 html.layedit #castbox{min-height:64px;background:rgba(20,13,28,.7);pointer-events:auto}
 html.layedit #hintPanel.off,html.layedit #tlPanel.off{visibility:visible}
 html.layedit #bGo,html.layedit #bResult{visibility:hidden}
-html.layedit .cvwrap{opacity:.45}
+html.layedit .cvwrap,html.layedit #v3gl,html.layedit #v3hd{opacity:.45}
 .mi.drag,#party .row.drag{outline:2px solid #ffe066;opacity:.8}
 #lyBar{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:7px 10px;border:1px solid #7ff0c4;border-radius:12px;background:#17241f;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #lyBar[hidden]{display:none}
@@ -483,6 +483,21 @@ button{touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .pgnav{display:flex;gap:6px;white-space:nowrap;align-items:center}.pgnav b{font-size:13px;color:var(--mute)}.pgnav a{padding:3px 14px;border-radius:8px;border:2px solid transparent;background:#392a50;color:#fff;font-size:15px;font-weight:800;line-height:22px;text-decoration:none}.pgnav a:hover{filter:brightness(1.25)}.pgnav a:focus-visible{outline:2px solid #fff;outline-offset:2px}.pgnav a.on{background:var(--acc);border-color:var(--acc)}header .pgnav{flex:none;align-self:center}.card .pgnav{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:12px}.card .pgnav b{grid-column:1/-1;font-weight:400;font-size:14px}.card .pgnav a{text-align:center;padding:9px 4px;font-size:16px;line-height:1.3}.card .pgnav small{display:block;white-space:normal;word-break:keep-all;line-height:1.25;font-size:11px;font-weight:700}@media(max-width:1100px){header:has(.pgnav) p{display:none}}@media(max-width:900px){header .pgnav b{display:none}}@media(max-width:760px){header .pgnav{margin-top:6px}}
 @media(max-width:480px){.card .pgnav{gap:5px}.card .pgnav a{padding-left:1px;padding-right:1px;display:flex;flex-direction:column;justify-content:center}.card .pgnav small{font-size:10px}}
+/* 3D視点：フィールドの枠いっぱいに広げ、マクロ・チャット・マーカー・パーティはその上に重ねる */
+#v3gl,#v3hd{display:none;position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;margin:0;border-radius:13px;z-index:0}
+#v3hd{pointer-events:none}
+.v3 #v3gl{display:block;cursor:default;touch-action:none}.v3 #v3hd{display:block}
+.v3 #cv{visibility:hidden}
+.v3 .fieldbox{isolation:isolate}
+.v3 .fieldbox>.hud,.v3 .fieldbox>.fside,.v3 .fieldbox>.cvwrap{z-index:1;pointer-events:none}
+.v3 .fieldbox>.fside{z-index:2}
+.v3 .hud>*:not(.sp),.v3 .fside>*,.v3 .cvwrap>button{pointer-events:auto}
+.v3 #macwrap,.v3 .fieldbox .chat{background:rgba(16,10,26,.62)}.v3 .fside #partyPanel,.v3 #markbox{background:rgba(24,16,36,.7)}
+/* ボスが見えるように、左右の部品を下へ寄せる */
+@media(min-width:901px){.v3 .hud{padding-top:80px}.v3 .hud .chat{flex:0 1 190px}.v3 .fside{justify-content:flex-end}.v3 #markbox{margin-top:auto}.v3 #partyPanel{margin-top:0}.v3 #castbox{top:12px;left:12px}}
+.v3ck{display:none!important}@media(min-width:901px){label.v3ck{display:flex!important}p.v3ck{display:block!important}}
+@media(max-width:900px){#bView3{display:none}}
+.v3how{margin:-2px 0 6px 28px}
 </style>
 <script>/* パソコン（横幅 1501px 以上）：フィールドの枠の高さ --fh と、左右の列の縮める割合 --sf を決める。
    196＝見出し49＋上下のすき間・枠・デバフと軽減の欄98。742＝右の列（マーカー＋パーティ）が縮めずに入る高さ。848＝左右の列の幅の合計。マップには、残りの幅の45%以上（高さが足りなければ高さいっぱい）を必ず残す */
@@ -501,7 +516,7 @@ fitPC();addEventListener("resize",fitPC);</script>
   <div class="fieldbox">
     <div id="castbox" aria-live="off"></div>
     <div id="spL" class="spb"><button id="spPause" type="button">一時停止</button><button id="spReset" type="button">リセット</button></div><div id="spR" class="spb"><button id="spTurn" type="button" aria-label="その場で回る"><b>↻</b>回る</button><button id="spAuto" type="button">マクロ<br>自動流し<br>ON</button></div>
-    <div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bReset" type="button">リセット</button><button id="bGuide" type="button">全体ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bLayout" type="button" title="画面の配置や並び順を変える">HUD配置を変える</button></div>
+    <div class="ctrls"><button id="bPause" type="button">一時停止</button><button id="bReset" type="button">リセット</button><button id="bGuide" type="button">全体ガイドON</button><button id="bCharGuide" type="button">キャラガイドON</button><button id="bView3" type="button" title="3D視点と2Dを切り替える">3D視点OFF</button><button id="bLayout" type="button" title="画面の配置や並び順を変える">HUD配置を変える</button></div>
     <div class="cvwrap"><canvas id="cv" aria-label="戦闘フィールド"></canvas><div id="missbar" role="alert"></div>
     <button id="bGo" type="button" hidden>開始</button><button id="bResult" type="button" hidden>結果を見る</button>
 </div>
@@ -570,6 +585,8 @@ fitPC();addEventListener("resize",fitPC);</script>
   <label class="ck"><input type="checkbox" id="ckGuide" checked>ガイド（正解の位置とヒント）を出す</label>
   <label class="ck"><input type="checkbox" id="ckCont">ミスしても最後まで続ける</label>
   <label class="ck"><input type="checkbox" id="ckSkip">冒頭のおちょくりソウルを飛ばす</label>
+  <label class="ck v3ck"><input type="checkbox" id="ckView3">3D視点</label>
+  <p class="small v3ck v3how">カメラ：ドラッグか矢印キー、距離はホイール<br>移動：WASDか床をクリック、右クリックでその方を向く</p>
   <button class="go" id="bStart" type="button">決定</button>
   <p class="wip cpy">&copy; SQUARE ENIX</p>
 </div></div>
@@ -606,7 +623,10 @@ const cv=$('cv');let ctx=cv.getContext('2d');/* ctx は、結果画面のマッ�
 const TH=['MT','ST','H1','H2'],DP=['D1','D2','D3','D4'],ROLES=[...TH,...DP];
 const isTH=r=>TH.includes(r);
 const roleCls=r=>r[0]==='M'||r[0]==='S'?'t':r[0]==='H'?'h':'d';
-const SPEED=0.3,TOUCH_SPD=1.5,RSP=0.33,RST=0.2,RFIRE=0.22,RDONUT=0.2,RTGT=0.14,BEAMW=0.07,STRIPE=0.32;
+/* 大きさ：マップの半径 1 ＝ 20m。範囲は公開されているゲームデータの値（m）。
+   RSP＝散開・RST＝頭割り（フォークライトニング・水属性圧縮、半径8m）、RFIRE＝混沌の炎・水の円（半径6m）、RDONUT＝ドーナツの穴（半径6m）、
+   RTGT＝ケフカのターゲットサークル（半径6m）、BEAMW＝無の氾濫の中央の直線の半分（幅2m）、STRIPE＝もりもりサンダガの帯の幅（10m） */
+const M1=1/20,SPEED=6*M1,TOUCH_SPD=1.5,RSP=8*M1,RST=8*M1,RFIRE=6*M1,RDONUT=6*M1,RTGT=6*M1,BEAMW=1*M1,STRIPE=10*M1;
 /* 秒数は「おちょくりソウル」詠唱開始を0秒とした実際のタイムライン（cactbot のログ由来タイムラインとゲームデータの詠唱時間から） */
 const T0={soul:[0,5],gc1:[10.2,18.9],ch1:[15.2,23.9],gc2:[25,33.7],ch2:[30,38.7],gc3:[39.9,48.6],gc3Db:49.6,beam:[56,60.7],beamHit:61.1,charge:[66.5,69.2],set1:69.5,thunder:[72.8,77.5],gaze1:78.5,ult:[82.8,87.5],fireExp:85.2,fireLand:90.2,set2:94.4,bliz:[90.8,95.5],gaze2:102.4,out:[102.1,108.8],outShow:109.1,outRes:113.9,waterExp:108,waterLand:113,end:116,mm:[[9.8,14.5],[24.6,29.3],[39.7,44.4]]};
 const DB={fork:{n:'フォークライトニング',s:'雷',c:'#8f5cff'},comp:{n:'水属性圧縮',s:'圧',c:'#2f9fe8'},accel:{n:'加速度爆弾',s:'加',c:'#3fae86'},gaze:{n:'呪詛の叫声',s:'呪',c:'#e8742a'},fire:{n:'混沌の炎',s:'炎',c:'#e23b3b'},water:{n:'混沌の水',s:'水',c:'#1fa5a5'},dead:{n:'死者の傷',s:'死',c:'#2f6fe8'},live:{n:'生者の傷',s:'生',c:'#a63de0'},aragan:{n:'アラガンフィールド',s:'ア',c:'#c9a516'},trans:{n:'死の超越',s:'超',c:'#6b2b99'}};
@@ -993,12 +1013,12 @@ function target(r,mode){
     const n=mode==='gaze2'?2:1,holder=m.gazeGC===n;
     const pref=holder?{x:0,y:th?-0.06:0.06}:mul(vec(i*45+22.5),0.34);
     if(mode!=='gaze1')return pref;
-    return cached('g1'+r,()=>solve(pref,holder?(p=>thunderOK(p)&&len(p)<RTGT-0.03):thunderOK,holder?0.02:0.05));
+    /* 持ち主はタゲサの中、ほかの人は中央から離れた所（持ち主と重なって視線の向きがあいまいにならないように） */return cached('g1'+r,()=>solve(pref,holder?(p=>thunderOK(p)&&len(p)<RTGT-0.03):(p=>thunderOK(p)&&len(p)>0.2),0.05));
   }
   case'center':return mul(j,1.1);
   case'set2pre':case'set2':{
     const si=setInfo(2),k=th?'TH':'DPS',sp=si.spread[k]===r;
-    const pref=sp?{x:th?-0.75:0.75,y:0}:{x:0,y:th?-0.32:0.32};
+    const pref=sp?{x:th?-0.75:0.75,y:0}:{x:0,y:th?-0.45:0.45};/* 頭割り：中央から9m。混沌の炎の円（半径6m）の外 */
     if(mode==='set2pre')return sp?pref:add(pref,j);
     const base=cached('s2'+(sp?r:k),()=>solve(pref,blizOK,0.07));
     if(sp)return base;const p=add(base,j);return blizOK(p)?p:base;
@@ -1049,7 +1069,7 @@ function hKo(o){
     why:'入っていた軽減：'+(o.mits.length?uniq(o.mits).join('・'):'なし')+'。バリア：'+(o.bars.length?uniq(o.bars).join('・'):'なし')+'。'+(pl.length?'おすすめ：'+uniq(pl.map(name)).join(' → ')+'。':'')})}
 const miss2=(o,d)=>miss(o.n+'：'+o.ko.join('・')+'が戦闘不能',{...d,noPlace:true,draw:{k:'hp',rec:o.rec}});
 /* 位置を言葉にする：中央／北（A）の内側・外側 */
-const whereTxt=p=>{const L=len(p);if(L<0.1)return'中央';const d=Math.atan2(p.x,-p.y)*180/Math.PI,k=Math.round(((d%360)+360)%360/45)%8;return dirName(d)+'（'+['A','2','B','3','C','4','D','1'][k]+'）の'+(L<0.45?'内側':'外側')};
+const whereTxt=p=>{const L=len(p);if(L<0.1)return'中央';const d=Math.atan2(p.x,-p.y)*180/Math.PI,k=Math.round(((d%360)+360)%360/45)%8;return dirName(d)+'（'+['A','2','B','3','C','4','D','1'][k]+'）の'+(L<0.5?'内側':'外側')};
 const meP=()=>({x:g.me.x,y:g.me.y});
 /* 動いているか：移動だけでなく、その場で向きを変えるのも数える。「回る」や Q・E を押しているあいだは、ずっと動いている扱い */
 let turnHold=false;const moving=()=>g.t-g.me.lastMove<0.12||g.t-(g.me.lastTurn??-9)<0.15||turnHold;
@@ -1174,6 +1194,8 @@ function update(dt){
   const me=g.me;let vx=0,vy=0;
   if(keys.has('a')||keys.has('arrowleft'))vx--;if(keys.has('d')||keys.has('arrowright'))vx++;
   if(keys.has('w')||keys.has('arrowup'))vy--;if(keys.has('s')||keys.has('arrowdown'))vy++;
+  /* 3D視点：WASD はカメラの向きを基準に動く。矢印キーはカメラに使う */
+  if(V3.on){vx=(keys.has('d')?1:0)-(keys.has('a')?1:0);vy=(keys.has('s')?1:0)-(keys.has('w')?1:0);if(vx||vy){const f=vec(V3.yaw),r=vec(V3.yaw+90),a=vx,b=-vy;vx=f.x*b+r.x*a;vy=f.y*b+r.y*a}}
   let sp=SPEED;
   const ox=me.x,oy=me.y;
   if(vx||vy){g.click=null;const L=Math.hypot(vx,vy);me.x+=vx/L*sp*dt;me.y+=vy/L*sp*dt;me.face=Math.atan2(vx,-vy)*180/Math.PI}
@@ -1270,8 +1292,9 @@ function renderCast(){const box=$('castbox');
   CAST_SLOTS.forEach((w,i)=>{let el=box.children[i];if(!el){el=document.createElement('div');el.className='castrow';el.append(document.createElement('b'),document.createElement('i'));box.appendChild(el)}
     const r=castRows.filter(o=>o.w===w).pop();el.style.visibility=r?'visible':'hidden';el.classList.toggle('idle',!r);const lb=isSP()?(r?r.label.replace('：','\n'):CAST_NAME[w]):r?r.label:'';if((r||isSP())&&el.firstChild.textContent!==lb)el.firstChild.textContent=lb;if(!r)return;
     el.lastChild.style.width=(r.p*100).toFixed(1)+'%'})}
-function draw(){castRows.length=0;
-  ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);ctx.clearRect(0,0,W,W);
+const WAY=[['A',0,'#ff5d6c'],['B',90,'#f0d040'],['C',180,'#4aa8ff'],['D',270,'#b67cff'],['1',315,'#ff5d6c'],['2',45,'#f0d040'],['3',135,'#4aa8ff'],['4',225,'#b67cff']];
+/* 床（闘技場とフィールドマーカー）。noTxt：文字を描かない（3D視点では立てて出す） */
+function drawArena(noTxt){
   // arena
   const gr=ctx.createRadialGradient(CX,CY,0,CX,CY,S);gr.addColorStop(0,'#2a2140');gr.addColorStop(1,'#151022');
   ctx.fillStyle=gr;ctx.beginPath();ctx.arc(CX,CY,S,0,Math.PI*2);ctx.fill();
@@ -1280,11 +1303,11 @@ function draw(){castRows.length=0;
   for(let a=0;a<360;a+=22.5){const v=vec(a);ctx.beginPath();ctx.moveTo(CX,CY);ctx.lineTo(CX+v.x*S,CY+v.y*S);ctx.stroke()}
   ctx.strokeStyle='rgba(255,93,122,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,S,0,Math.PI*2);ctx.stroke();
   // waymarks
-  const WM=[['A',0,'#ff5d6c'],['B',90,'#f0d040'],['C',180,'#4aa8ff'],['D',270,'#b67cff'],['1',315,'#ff5d6c'],['2',45,'#f0d040'],['3',135,'#4aa8ff'],['4',225,'#b67cff']];
-  for(const[l,a,c]of WM){const v=mul(vec(a),0.84);const x=sx(v),y=sy(v);ctx.globalAlpha=.85;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();
-    if(/\d/.test(l))ctx.rect(x-12,y-12,24,24);else ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=c+'33';ctx.fill();ctx.stroke();ctx.globalAlpha=1;txt(l,x,y,13,c,800)}
-  if(!g)return;
-  /* 無の氾濫（Aに固定）のあいだは、ネオエクスデスとビームマーカーが上で切れないよう少し内側（下）に置く */const t=g.t,exP=mul(vec(exDeg()),g.t>=T0.beam[0]?0.98:1.1),chP=mul(vec(g.chaos),1.1),C={x:0,y:0};
+  for(const[l,a,c]of WAY){const v=mul(vec(a),0.84);const x=sx(v),y=sy(v);ctx.globalAlpha=.85;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();
+    if(/\d/.test(l))ctx.rect(x-12,y-12,24,24);else ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=c+'33';ctx.fill();ctx.stroke();ctx.globalAlpha=1;if(!noTxt)txt(l,x,y,13,c,800)}
+}
+/* 床に出る範囲とターゲットサークル。2D と 3D視点 で同じものを使う */
+function drawTele(noMiss){const t=g.t,C={x:0,y:0};
   // telegraphs
   if(inWin(T0.beam[0],T0.beam[1])||g.fx.some(f=>f.type==='beam')){
     const a=g.fx.some(f=>f.type==='beam')?0.45:0.22;ctx.save();clipArena();
@@ -1310,17 +1333,13 @@ function draw(){castRows.length=0;
     if(f.type==='set'){f.spreads.forEach(p=>circ(p,RSP,'rgba(190,90,255,.35)','#d8a8ff'));f.stacks.forEach(p=>circ(p,RST,'rgba(60,230,200,.35)','#8ff5e0'))}
     if(f.type==='gaze'){ctx.save();clipArena();ctx.fillStyle='rgba(255,140,40,.18)';ctx.fillRect(0,0,W,W);ctx.restore()}
     if(f.type==='ult'||f.type==='cross'){ctx.save();clipArena();ctx.fillStyle=f.type==='ult'?'rgba(255,255,255,.25)':'rgba(255,215,120,.16)';ctx.fillRect(0,0,W,W);ctx.restore()}
-    if(f.type==='miss'){const k=(t-f.from)/1.2;circ(f,0.05+k*0.25,null,`rgba(255,60,80,${1-k})`,4)}
+    if(f.type==='miss'&&!noMiss){const k=(t-f.from)/1.2;circ(f,0.05+k*0.25,null,`rgba(255,60,80,${1-k})`,4)}
   }
   // kefka target circle
   circ(C,RTGT,'rgba(255,80,110,.08)','rgba(255,80,110,.7)',2);
-  // bosses
-  /* カオスはほのお・つなみ2回目、ネオエクスデスは無の氾濫が終わったら、1秒かけて消える */
-  const fadeOut=end=>Math.max(0,Math.min(1,1-(t-end)));
-  boss(C,'ケフカ','#c33a62');
-  {const a=fadeOut(T0.beam[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(exP,'ネオエクスデス','#6a2fb8',30,'#c79bff',SK);ctx.restore()}}
-  {const a=fadeOut(T0.ch2[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(chP,'カオス','#b8860b',30,'#ffe58a',SK);ctx.restore()}}
-  // casts & orbs
+}
+/* いま詠唱中の技の一覧。rows＝左上の詠唱バーにも出す */
+function castsNow(t,rows){if(rows)castRows.length=0;if(!g)return[];
   const casts=[];
   const add1=(w,s,e,name,orbs)=>{if(inWin(s,e))casts.push({w,s,e,name,orbs})};
   add1('k',...T0.soul,'おちょくりソウル');T0.mm.forEach((w,i)=>add1('k',...w,'なぞなぞマジック','mm'+i));
@@ -1329,13 +1348,43 @@ function draw(){castRows.length=0;
   add1('e',...T0.beam,'無の氾濫',[g.T.beam,g.T.beam]);
   add1('k',...T0.charge,'マジックチャージ');add1('k',...T0.thunder,'もりもりサンダガ','th');add1('k',...T0.ult,'どきどきアルテマ');
   add1('k',...T0.bliz,'ひろげるブリザガ','bz');add1('k',...T0.out,'マジックアウト','oo');
+  if(rows)for(const c of casts)castRows.push({w:c.w,label:CAST_NAME[c.w]+'：'+c.name,p:Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s)))});
+  return casts}
+/* ガイドの位置と名前（出さないときは null） */
+function guideNow(t){if(!gd()||!g.running)return null;/* 0.3秒先の処理を出すが、マジックアウトの範囲が画面に出る前（T0.outShow）は先取りしない */const m0=modeAt(t+0.3),m=(m0==='magicout'&&t<T0.outShow)?modeAt(t):m0;
+  /* 処理位置の円は、無の氾濫のアイコンが出てから（なぞなぞマジック中は除く） */if(!(t>=T0.beam[0]||/^mm/.test(m)))return null;return{p:target(g.role,m),name:guideName(m,g.role,t+0.3)}}
+/* 自分の頭上のデバフと言葉。off＝アイコンの下端までの高さ、off0＝デバフが無いときの高さ */
+function headUi(m,x,y,off,off0=0){const t=g.t,sz=34,gap=3,n=m.db.length,iy=y-off-sz,guide=gd()&&setting.charGuide&&g.running,LF='900 12px "M PLUS 1p",sans-serif';
+    /* ガイドON：アイコンごとの言葉。言葉が広いときはそのアイコンの幅を広げて、となりと重ならないようにする */
+    const items=dbHead(m).map(d=>{const lb=guide?dbLabel(d):'';ctx.font=LF;const lw=lb?ctx.measureText(lb).width+8:0;return{d,lb,lw,cw:Math.max(sz,lw)}});
+    const w=items.reduce((a,o)=>a+o.cw,0)+Math.max(0,n-1)*gap;let ix=x-w/2;
+    for(const o of items){const d=o.d,cx=ix+o.cw/2,im=ICON_IMG[d.key];if(im&&im.complete&&im.naturalWidth){const ww=Math.min(sz,sz*im.naturalWidth/im.naturalHeight);ctx.drawImage(im,cx-ww/2,iy,ww,sz)}txt(remTxt(d.exp-t),cx,iy+sz+7,12,'#fff',800);
+      if(o.lb){ctx.fillStyle='rgba(20,16,40,.85)';ctx.beginPath();ctx.roundRect(cx-o.lw/2,iy-20,o.lw,17,5);ctx.fill();txt(o.lb,cx,iy-11.5,12,'#ffe066',900)}ix+=o.cw+gap}
+    const gaze=m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5);let top=n?iy-(items.some(o=>o.lb)?22:2):y-off0-3;if(gaze){txt('視線',x,top-8,11,'#ffb070',800);top-=16}
+    /* ガイドON：デバフに付かない指示を、デバフの言葉のさらに上に短く（下から順に積む） */
+    if(guide){for(const s of overTxt().reverse()){ctx.font='900 15px "M PLUS 1p",sans-serif';const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(20,16,40,.82)';ctx.beginPath();ctx.roundRect(x-w/2,top-22,w,20,6);ctx.fill();txt(s,x,top-12,15,'#ffe066',900);top-=24}}
+    /* ターゲットマーカー：いちばん上に出す */
+    const mk1=myMark;if(mk1){const im=MARK_IMG[mk1],sz=36;if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-sz/2,top-sz-2,sz,sz)}
+  }
+function draw(){castRows.length=0;
+  ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);ctx.clearRect(0,0,W,W);
+  drawArena();
+  if(!g)return;
+  /* 無の氾濫（Aに固定）のあいだは、ネオエクスデスとビームマーカーが上で切れないよう少し内側（下）に置く */const t=g.t,exP=mul(vec(exDeg()),g.t>=T0.beam[0]?0.98:1.1),chP=mul(vec(g.chaos),1.1),C={x:0,y:0};
+  drawTele();
+  // bosses
+  /* カオスはほのお・つなみ2回目、ネオエクスデスは無の氾濫が終わったら、1秒かけて消える */
+  const fadeOut=end=>Math.max(0,Math.min(1,1-(t-end)));
+  boss(C,'ケフカ','#c33a62');
+  {const a=fadeOut(T0.beam[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(exP,'ネオエクスデス','#6a2fb8',30,'#c79bff',SK);ctx.restore()}}
+  {const a=fadeOut(T0.ch2[1]);if(a>0){ctx.save();ctx.globalAlpha=a;boss(chP,'カオス','#b8860b',30,'#ffe58a',SK);ctx.restore()}}
+  // casts & orbs
+  const casts=castsNow(t,true);
   const pos={k:C,e:exP,c:chP};
   /* ケフカの真偽の球は、キャラ・範囲・マーカーなど全部の上に描くため、ここでは予約だけして最後に描く */
   const topDraw=[];
   casts.forEach((c,idx)=>{
     const p=pos[c.w],x=sx(p),y=sy(p);
-    // 詠唱バー（左上の #castbox に出す）
-    castRows.push({w:c.w,label:`${c.w==='k'?'ケフカ':c.w==='e'?'ネオエクスデス':'カオス'}：${c.name}`,p:Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s)))});
     /* ネオエクスデスとカオスは、マップ上の本体の上にも小さい詠唱バーを出す（上に余白がないときは名前の下） */
     if(c.w!=='k'){const pr=Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s))),bw=96,bh=7;topDraw.push(()=>miniCast(x,y,c.name,pr,bw,bh))}
     /* ケフカは、上の球に重ならない高さに出す。キャラを隠さないように、キャラより先に描く */
@@ -1354,7 +1403,7 @@ function draw(){castRows.length=0;
       ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x2,y2,R+3,0,Math.PI*2);ctx.stroke();ctx.restore()}});
   });
   // guide
-  let gName='',guideTag=null;if(gd()&&g.running){/* 円は0.3秒先の処理を出すが、マジックアウトの範囲が画面に出る前（T0.outShow）は先取りしない */const m0=modeAt(t+0.3),m=(m0==='magicout'&&t<T0.outShow)?modeAt(t):m0;/* 処理位置の円は、無の氾濫のアイコンが出てから（なぞなぞマジック中は除く） */if(t>=T0.beam[0]||/^mm/.test(m)){const p=target(g.role,m);gName=guideName(m,g.role,t+0.3);ctx.setLineDash([5,4]);circ(p,0.045,'rgba(95,224,176,.18)','#5fe0b0',2);ctx.setLineDash([]);guideTag=()=>tag(gName,sx(p),sy(p)-24)}}
+  let guideTag=null;{const G=guideNow(t);if(G){const p=G.p;ctx.setLineDash([5,4]);circ(p,0.045,'rgba(95,224,176,.18)','#5fe0b0',2);ctx.setLineDash([]);guideTag=()=>tag(G.name,sx(p),sy(p)-24)}}
   // players
   /* 自分のキャラクターはほかのキャラクターより上に重ねるため、最後に描く */
   for(const r of [...ROLES.filter(q=>q!==g.role),g.role]){const m=g.m[r],x=sx(m),y=sy(m),me=r===g.role;
@@ -1364,19 +1413,7 @@ function draw(){castRows.length=0;
     txt(r,x,y,12,'#fff',800);if(me)txt('YOU',x,y+27,11,'#7fe7ff',800)});
   }
   // 自分のキャラクターの上にだけデバフアイコンと残り秒数を出す（ヒントと一緒に最上レイヤーで描く）
-  const drawHead=()=>{const m0=g.m[g.role];scl(sx(m0),sy(m0),SKH,drawHead1)};
-    const drawHead1=()=>{const m=g.m[g.role],x=sx(m),y=sy(m),sz=34,gap=3,n=m.db.length,iy=y-30*SK/SKH-sz,guide=gd()&&setting.charGuide&&g.running,LF='900 12px "M PLUS 1p",sans-serif';
-    /* ガイドON：アイコンごとの言葉。言葉が広いときはそのアイコンの幅を広げて、となりと重ならないようにする */
-    const items=dbHead(m).map(d=>{const lb=guide?dbLabel(d):'';ctx.font=LF;const lw=lb?ctx.measureText(lb).width+8:0;return{d,lb,lw,cw:Math.max(sz,lw)}});
-    const w=items.reduce((a,o)=>a+o.cw,0)+Math.max(0,n-1)*gap;let ix=x-w/2;
-    for(const o of items){const d=o.d,cx=ix+o.cw/2,im=ICON_IMG[d.key];if(im&&im.complete&&im.naturalWidth){const ww=Math.min(sz,sz*im.naturalWidth/im.naturalHeight);ctx.drawImage(im,cx-ww/2,iy,ww,sz)}txt(remTxt(d.exp-t),cx,iy+sz+7,12,'#fff',800);
-      if(o.lb){ctx.fillStyle='rgba(20,16,40,.85)';ctx.beginPath();ctx.roundRect(cx-o.lw/2,iy-20,o.lw,17,5);ctx.fill();txt(o.lb,cx,iy-11.5,12,'#ffe066',900)}ix+=o.cw+gap}
-    const gaze=m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5);let top=n?iy-(items.some(o=>o.lb)?22:2):y-15*SK/SKH-3;if(gaze){txt('視線',x,top-8,11,'#ffb070',800);top-=16}
-    /* ガイドON：デバフに付かない指示を、デバフの言葉のさらに上に短く（下から順に積む） */
-    if(guide){for(const s of overTxt().reverse()){ctx.font='900 15px "M PLUS 1p",sans-serif';const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(20,16,40,.82)';ctx.beginPath();ctx.roundRect(x-w/2,top-22,w,20,6);ctx.fill();txt(s,x,top-12,15,'#ffe066',900);top-=24}}
-    /* ターゲットマーカー：いちばん上に出す */
-    const mk1=myMark;if(mk1){const im=MARK_IMG[mk1],sz=36;if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-sz/2,top-sz-2,sz,sz)}
-  }
+  const drawHead=()=>{const m0=g.m[g.role];scl(sx(m0),sy(m0),SKH,()=>headUi(m0,sx(m0),sy(m0),30*SK/SKH,15*SK/SKH))};
   /* 散開になったほかの人の頭上のターゲットマーカー（自分の分は自分で付ける） */
   {const mk=spreadMarks();for(const r in mk){if(r===g.role)continue;const m=g.m[r],im=MARK_IMG[mk[r]],z=36*(1+SK)/2,gz=m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5)?18:0;if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,sx(m)-z/2,sy(m)-15*SK-3-gz-z,z,z)}}
   // ほかのキャラの呪詛（視線）だけはキャラの上に出す
@@ -1537,6 +1574,7 @@ function hint(){
 }
 let toastEl=null;function toast(s){const bar=$('missbar');if(!toastEl){toastEl=document.createElement('div');toastEl.className='m';bar.append(toastEl)}
   /* フィールドの枠の右端から10px内側にそろえる（マップ右の列の上の空き）。幅はマップの幅まで。右上のボタンに重ならないよう、そのすぐ下に出す */{const k=cv.closest('.fieldbox').querySelector('.ctrls').getBoundingClientRect();const w=cv.parentElement.getBoundingClientRect(),c=cv.getBoundingClientRect(),fbr=cv.closest('.fieldbox').getBoundingClientRect(),fb=fbr.width?fbr:w;bar.style.right=(w.right-fb.right+10)+'px';bar.style.maxWidth=(c.width-20)+'px';bar.style.top=(Math.max(w.top+2,cv.closest('.fieldbox').querySelector('.ctrls').classList.contains('lymv')?0:k.bottom+4)-w.top)+'px'}
+  if(V3.on){/* 3D視点：右の列（ボタン・マーカー）の左どなりの上端 */bar.style.right='6px';bar.style.top='6px';bar.style.maxWidth=(cv.parentElement.clientWidth-12)+'px'}
   toastEl.textContent='ミス：'+s;toastEl.classList.add('on');let fs=24;toastEl.style.fontSize=fs+'px';while(fs>11&&toastEl.scrollWidth>toastEl.clientWidth){fs--;toastEl.style.fontSize=fs+'px'}clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('on'),2200)}
 
 /* ---------- result ---------- */
@@ -1693,7 +1731,7 @@ function nextMech(t){const c1=g.ch1==='fire'?'ほのお':'つなみ',c2=g.ch1===
   const L=[[T0.mm[0][1],'なぞなぞマジック1'],[T0.gc1[1],'グランドクロス1'],[T0.ch1[1],c1+'1'],[T0.mm[1][1],'なぞなぞマジック2'],[T0.gc2[1],'グランドクロス2'],[T0.ch2[1],c2+'2'],[T0.mm[2][1],'なぞなぞマジック3'],[T0.gc3[1],'グランドクロス3'],
     [T0.beamHit,'無の氾濫'],[T0.set1,'早デバフ着弾'],[T0.thunder[1],'もりもりサンダガ'],[T0.gaze1,'早呪詛'],[T0.ult[1],'どきどきアルテマ'],[T0.fireLand,'混沌の炎'],[T0.set2,'遅デバフ着弾'],[T0.bliz[1],'ひろげるブリザガ'],[T0.gaze2,'遅呪詛'],[T0.waterLand,'混沌の水'],[T0.outRes,'マジックアウト']];
   return L.find(x=>x[0]>t)||null}
-function start(){setPause(false);$('bResult').hidden=true;myMark=null;renderMarks();mitCd={};if(setting.rand)setting.role=ROLES[Math.random()*8|0];newGame();renderMit();g.running=false;g.ready=true;$('bGo').hidden=false;$('bGo').focus()}
+function start(){setPause(false);$('bResult').hidden=true;myMark=null;renderMarks();mitCd={};if(setting.rand)setting.role=ROLES[Math.random()*8|0];newGame();V3.reset();renderMit();g.running=false;g.ready=true;$('bGo').hidden=false;$('bGo').focus()}
 $('bGo').onclick=()=>{if(!g||!g.ready)return;/* 開始したらマクロの編集モードを解除する */if(macEditing){if(macEdIdx>=0)closeMacEd();$('bMacEdit').click()}g.ready=false;g.running=true;$('bGo').hidden=true;cv.focus?.()};
 cv.tabIndex=0;
 syncHealer();selRole();syncGuide();
@@ -1734,9 +1772,305 @@ const lyUp=e=>{const d=lyDrag;if(!d||e.pointerId!==d.id)return;lyDrag=null;edRow
 document.addEventListener('pointerup',lyUp);document.addEventListener('pointercancel',lyUp);
 addEventListener('resize',()=>setTimeout(lyApply,0));document.fonts?.ready.then(()=>lyApply());
 
+/* ---------- 3D視点（自分のキャラの後ろから見る TPS 視点） ----------
+   判定・ほかの人の動き・時間は 2D と同じもの（g）を使い、描き方と操作だけを替える。
+   床の範囲は、2D と同じ描画関数で1枚の絵にして床に貼る（形と大きさは2Dと必ず同じになる）。文字・アイコン・球は、上に重ねた2Dのキャンバスに描く。
+   長さはメートル。マップの半径 1 ＝ 20m。x＝東、y＝上、z＝南。角度は 2D と同じ（0＝北、時計回り） */
+const V3=(()=>{
+const U=20,RAD=Math.PI/180,FOV=50*RAD,TEX=2048,PMIN=4,PMAX=80,DMIN=5,DMAX=30;
+const o={on:false,yaw:0,pitch:24,dist:17,ok:null,fps:0};
+const box=document.querySelector('.fieldbox'),wrap=document.querySelector('.cvwrap');
+let gl=null,cg,ch,hx,P={},M={},tex={},vao={},Rw=1,Rh=1,Rd=1,K=1,VW=1,VH=1,mid=.5,midY=.5,L0=0,L1=1,VP,cam=[0,5,10],sig='',tcv,tcx,an={},time=0;
+
+/* ---- 行列（列優先） ---- */
+const mm4=(a,b)=>{const r=new Float32Array(16);for(let c=0;c<4;c++)for(let i=0;i<4;i++)r[c*4+i]=a[i]*b[c*4]+a[4+i]*b[c*4+1]+a[8+i]*b[c*4+2]+a[12+i]*b[c*4+3];return r};
+/* 置く行列：位置 p、向き f（度・0＝北）、前後の振り rx、左右の傾き rz、大きさ k */
+const place=(p,f=0,rx=0,rz=0,k=1)=>{const a=-f*RAD,c=Math.cos(a),s=Math.sin(a),cx=Math.cos(rx),sx=Math.sin(rx),cz=Math.cos(rz),sz=Math.sin(rz);
+  return new Float32Array([k*(c*cz+s*sx*sz),k*cx*sz,k*(-s*cz+c*sx*sz),0,k*(-c*sz+s*sx*cz),k*cx*cz,k*(s*sz+c*sx*cz),0,k*s*cx,-k*sx,k*c*cx,0,p[0],p[1],p[2],1])};
+
+/* ---- 立体を作る。前は -z ---- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const cro=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nor=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+function solid(){
+  const v=[],me={v};
+  const rot=(r=[0,0,0])=>{const m=place([0,0,0],-r[1]/RAD,r[0],r[2]);return q=>[0,1,2].map(i=>m[i]*q[0]+m[4+i]*q[1]+m[8+i]*q[2])};
+  /* 回転体：pr＝[半径, 高さ] の並び（下から上） */
+  me.L=(pr,{p=[0,0,0],r,s=[1,1,1],b}={},col='#fff',n=16,em=0)=>{
+    const R=b||rot(r),N=pr.length,nn=pr.map((q,i)=>{const a=pr[Math.max(0,i-1)],c=pr[Math.min(N-1,i+1)],dr=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dr,dy)||1;return[dy/l,-dr/l]}),cf=typeof col==='function'?col:null,c0=cf?null:hex(col);
+    const pt=(i,k)=>{const a=k/n*Math.PI*2,x=Math.sin(a),z=-Math.cos(a),q=R([pr[i][0]*x*s[0],pr[i][1]*s[1],pr[i][0]*z*s[2]]),m=nor(R([nn[i][0]*x/s[0],nn[i][1]/s[1],nn[i][0]*z/s[2]]));return[q[0]+p[0],q[1]+p[1],q[2]+p[2],...m]};
+    for(let i=0;i<N-1;i++)for(let k=0;k<n;k++){const c=cf?hex(cf((k+.5)/n,i/(N-1),i,k)):c0,A=pt(i,k),B=pt(i,k+1),C=pt(i+1,k+1),D=pt(i+1,k);for(const q of[A,C,B,A,D,C])v.push(...q,...c,em)}return me};
+  const ball=(r,m=8)=>Array.from({length:m+1},(_,i)=>{const a=-Math.PI/2+Math.PI*i/m;return[Math.max(1e-4,r*Math.cos(a)),r*Math.sin(a)]});
+  me.S=(r,t,col,n=16,em=0)=>me.L(ball(r,Math.max(6,n>>1)),t,col,n,em);
+  /* a から b への棒。先を丸める */
+  me.I=(a,b,r0,r1,col,n=10,em=0)=>{const d=b.map((x,i)=>x-a[i]),h=Math.hypot(...d),y=nor(d),x=nor(cro(Math.abs(y[1])>.95?[0,0,1]:[0,1,0],y)),z=cro(x,y),B=q=>[0,1,2].map(i=>x[i]*q[0]+y[i]*q[1]+z[i]*q[2]);
+    const pr=[[1e-4,-r0],[r0*.7,-r0*.7],[r0,0],[r1,h],[r1*.7,h+r1*.7],[1e-4,h+r1]];return me.L(pr,{p:a,b:B},col,n,em)};
+  me.B=(sz,{p=[0,0,0],r}={},col='#fff',em=0)=>{const R=rot(r),c=hex(col),[X,Y,Z]=sz.map(q=>q/2);
+    for(const[u,w,m]of[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,1,0],[0,0,-1]],[[0,0,-1],[0,1,0],[1,0,0]],[[0,0,1],[0,1,0],[-1,0,0]],[[1,0,0],[0,0,-1],[0,1,0]],[[1,0,0],[0,0,1],[0,-1,0]]]){
+      const q=(a,b)=>{const t=R([(m[0]+u[0]*a+w[0]*b)*X,(m[1]+u[1]*a+w[1]*b)*Y,(m[2]+u[2]*a+w[2]*b)*Z]);return[t[0]+p[0],t[1]+p[1],t[2]+p[2],...R(m)]};
+      for(const t of[q(-1,-1),q(1,-1),q(1,1),q(-1,-1),q(1,1),q(-1,1)])v.push(...t,...c,em)}return me};
+  return me}
+
+/* ---- キャラクター（身長 約1.9m）。色と持ち物でロールを見分ける ---- */
+const COL={t:['#3f7fe6','#28509c','#9fc2ff'],h:['#3cb067','#237043','#a9efc2'],d:['#d24848','#8c2a2e','#ffb0a4']},HAIR=['#e6c36a','#5a3b2a','#c9ccd8','#8a4b2b','#2d2a3a','#d98a4a','#6a4a8c','#a8543a'];
+function figure(r,i){
+  const kind=roleKind(r),[a,b,c]=COL[roleCls(r)],hair=HAIR[i],skin='#f2cda8',F={};
+  const body=solid();
+  body.L([[.36,.42],[.33,.6],[.26,.92],[.235,1.0]],{s:[1,1,.8]},(u,v,j,k)=>k%4===0?c:b,16)            /* すそ */
+    .L([[.245,.98],[.25,1.06]],{s:[1,1,.8]},'#2a2230',16)                                             /* 帯 */
+    .L([[.23,1.05],[.27,1.25],[.28,1.38],[.2,1.47],[.08,1.52]],{s:[1.08,1,.8]},a,16)
+    .L([[.08,1.48],[.08,1.6]],{},skin,8)
+    .S(.225,{p:[0,1.75,0],s:[.95,1.06,.95]},skin,16)
+    .S(.245,{p:[0,1.79,.035],s:[1,1.02,.98],r:[.35,0,0]},hair,16)
+    .B([.045,.075,.03],{p:[-.08,1.74,-.212]},'#20202c').B([.045,.075,.03],{p:[.08,1.74,-.212]},'#20202c');
+  body.S(.13,{p:[-.31,1.38,0],s:[1,.8,1]},c,10).S(.13,{p:[.31,1.38,0],s:[1,.8,1]},c,10);
+  if(kind==='healer')body.L([[.27,1.6],[.29,1.78],[.2,1.99],[.02,2.1]],{p:[0,0,.06],r:[.1,0,0]},'#f4f6f2',14);
+  if(kind==='caster')body.L([[.46,1.9],[.24,1.93],[.17,2.12],[.03,2.45]],{p:[0,0,.02],r:[.06,0,0]},(u,v,j)=>j===1?c:b,16);
+  if(kind==='tank')body.L([[.26,1.78],[.26,1.88],[.17,2.0],[.02,2.06]],{},'#aab4c8',14).I([0,2.0,-.08],[0,2.12,.22],.035,.02,a,8);
+  if(kind==='prange')body.I([-.28,.95,.2],[.3,1.72,.24],.07,.08,'#6b4a2c',8);
+  F.body=body;
+  const leg=()=>solid().I([0,0,0],[0,-.42,0],.1,.085,'#3a3346',8).I([0,-.44,0],[0,-.7,0],.09,.085,'#2a2230',8).S(.09,{p:[0,-.74,-.05],s:[1,.75,1.7]},'#2a2230',8);
+  F.lL=leg();F.lR=leg();
+  const arm=()=>solid().I([0,0,0],[0,-.27,0],.085,.075,a,8).I([0,-.3,0],[0,-.52,-.02],.07,.06,c,8).S(.07,{p:[0,-.59,-.02]},skin,8);
+  F.aL=arm();F.aR=arm();
+  const Y=-.6;
+  if(kind==='tank'){F.aL.L([[.02,-.06],[.2,-.04],[.4,.0],[.42,.03],[.02,.05]],{p:[-.13,Y+.18,-.02],r:[0,0,Math.PI/2],s:[1.15,1,.9]},(u,v,j)=>j>=2?'#c8d2e8':a,14);F.aR.B([.05,.04,1.05],{p:[0,Y,-.68]},'#dfe7f5').B([.24,.05,.06],{p:[0,Y,-.16]},'#c9a24a')}
+  if(kind==='healer')F.aR.I([0,Y-.55,-.05],[0,Y+1.05,-.05],.028,.028,'#d8c48a',8).S(.12,{p:[0,Y+1.2,-.05]},'#8ff5d0',10,.8);
+  if(kind==='caster')F.aR.I([0,Y-.35,-.05],[0,Y+.95,-.05],.028,.03,'#5a4270',8).S(.11,{p:[0,Y+1.08,-.05]},'#ff9ad8',8,.8);
+  if(kind==='melee'){for(const q of[F.aL,F.aR])q.B([.035,.09,.62],{p:[0,Y,-.42]},'#e6ebf5').B([.05,.12,.05],{p:[0,Y,-.1]},'#c9a24a')}
+  if(kind==='prange')F.aL.I([0,Y,-.06],[0,Y+.62,.14],.03,.018,'#c9a24a',8).I([0,Y,-.06],[0,Y-.62,.14],.03,.018,'#c9a24a',8);
+  return F}
+
+/* ---- ボス ---- */
+function kefka(){
+  const b=solid(),pal=['#c33a62','#f3e6d2','#e2a93a','#6f3fa8'];
+  b.L([[.05,.02],[1.0,.06],[.98,.3],[.78,.9],[.52,1.6],[.42,2.05]],{},(u,v,j,k)=>pal[(k>>1)%4],24)
+   .L([[.43,2.02],[.45,2.16]],{},'#3a2140',24)
+   .L([[.42,2.14],[.5,2.5],[.46,2.8],[.2,3.02]],{s:[1.05,1,.85]},(u,v,j,k)=>k%6<3?'#c33a62':'#e2a93a',24)
+   .L([[.15,2.95],[.55,3.02],[.95,3.2],[.9,3.24],[.5,3.1],[.15,3.05]],{},(u,v,j,k)=>k&1?'#f6f0e4':'#d8455f',20)
+   .S(.4,{p:[0,3.55,0],s:[.92,1.08,.95]},'#f7f1ea',18)
+   .S(.43,{p:[0,3.64,.07],r:[.4,0,0]},'#e9c25a',16)
+   .I([0,3.95,.2],[0,4.05,.75],.17,.1,'#e9c25a',10).I([0,4.05,.75],[0,3.3,1.15],.12,.03,'#e9c25a',10)
+   .I([.24,3.9,.05],[.62,4.75,.35],.09,.01,'#c33a62',8).I([-.24,3.9,.05],[-.62,4.65,.35],.09,.01,'#3fa7a0',8)
+   .B([.09,.05,.03],{p:[-.15,3.6,-.37],r:[0,0,.3]},'#5a1230').B([.09,.05,.03],{p:[.15,3.6,-.37],r:[0,0,-.3]},'#5a1230')
+   .B([.05,.2,.02],{p:[-.15,3.48,-.38]},'#d8455f').B([.05,.2,.02],{p:[.15,3.48,-.38]},'#d8455f').B([.26,.04,.03],{p:[0,3.34,-.37]},'#a3142e');
+  b.S(.24,{p:[-.55,2.72,0]},'#e2a93a',12).S(.24,{p:[.55,2.72,0]},'#6f3fa8',12);
+  const arm=c=>solid().I([0,0,0],[0,-.6,-.05],.15,.17,c,10).L([[.13,-1.12],[.3,-1.05],[.2,-.6]],{},'#f3e6d2',12).S(.11,{p:[0,-1.2,0]},'#f7f1ea',8);
+  return{body:b,aL:arm('#c33a62'),aR:arm('#c33a62')}}
+function exdeath(){
+  const b=solid(),v='#5a2a9c',d='#2c1552',g='#d8a83a',l='#9a62e6';
+  b.L([[2.7,0],[2.5,.5],[1.7,1.3],[1.25,2.4],[1.35,3.3]],{},(u,w,j,k)=>k%3?d:v,18)
+   .L([[1.3,3.2],[1.75,4.2],[1.7,4.9],[.9,5.5],[.4,5.7]],{s:[1.1,1,.8]},(u,w,j,k)=>k%6===0?g:v,18)
+   .S(.62,{p:[0,6.25,-.1],s:[.9,1.15,1]},'#cfc3e6',14).L([[.72,6.2],[.74,6.6],[.45,7.1],[.05,7.3]],{p:[0,0,.05]},v,14)
+   .B([.2,.1,.08],{p:[-.24,6.3,-.66]},'#ff5d6c',1).B([.2,.1,.08],{p:[.24,6.3,-.66]},'#ff5d6c',1);
+  for(const s of[-1,1])b.I([s*.6,6.7,0],[s*1.5,7.3,.1],.2,.14,g).I([s*1.5,7.3,.1],[s*1.75,8.3,-.2],.14,.02,g)
+   .S(.95,{p:[s*2.0,4.9,0],s:[1,.85,1]},l,14).I([s*2.2,5.4,0],[s*3.0,6.6,.3],.3,.03,g).I([s*2.5,5.0,0],[s*3.7,5.5,.3],.28,.03,g)
+   .I([s*2.1,4.6,0],[s*2.5,3.2,-.5],.42,.36,v).I([s*2.5,3.2,-.5],[s*2.0,2.3,-1.6],.36,.3,l).S(.42,{p:[s*1.95,2.2,-1.8]},g,10);
+  for(let i=0;i<9;i++){const a=(i+.5)/9*Math.PI*2,x=Math.sin(a),z=-Math.cos(a);b.I([x*1.9,.6,z*1.9],[x*3.5,1.5+(i%3)*.6,z*3.5],.36,.04,i&1?g:l,8)}
+  return{body:b}}
+function chaos(){
+  const b=solid(),y='#c8901c',d='#7a5210',r='#8c2230',c='#ffe29a';
+  b.L([[1.9,0],[1.7,.6],[1.2,1.7],[1.05,2.6]],{},(u,v,j,k)=>k%4<2?r:'#5e1722',18)
+   .L([[1.0,2.5],[1.35,3.5],[1.65,4.4],[1.45,5.0],[.5,5.4]],{s:[1.1,1,.8]},(u,v,j,k)=>k>6&&k<11||k<2||k>15?c:y,18)
+   .L([[1.1,1.4],[1.9,1.0],[1.7,3.4],[1.2,5.2]],{p:[0,0,.6],s:[1.2,1,.55]},r,14)
+   .S(.7,{p:[0,5.95,-.25],s:[.9,1.05,1.05]},y,14).S(.36,{p:[0,5.65,-.75],s:[1.1,.7,1]},d,10)
+   .B([.22,.1,.08],{p:[-.26,6.05,-.95]},'#ff4438',1).B([.22,.1,.08],{p:[.26,6.05,-.95]},'#ff4438',1);
+  for(const s of[-1,1])b.I([s*.45,6.45,-.1],[s*1.3,7.0,.2],.24,.18,c).I([s*1.3,7.0,.2],[s*1.5,8.2,-.3],.18,.02,c)
+   .S(.7,{p:[s*1.7,4.8,0]},y,12).I([s*1.9,4.7,0],[s*2.9,3.9,-.4],.42,.34,y).I([s*2.9,3.9,-.4],[s*3.1,5.3,-1.1],.34,.26,c).S(.38,{p:[s*3.1,5.5,-1.2]},d,10)
+   .I([s*1.4,3.9,-.2],[s*2.3,2.8,-.6],.34,.28,y).I([s*2.3,2.8,-.6],[s*1.7,2.3,-1.8],.28,.22,c).S(.32,{p:[s*1.6,2.25,-1.95]},d,10);
+  return{body:b}}
+
+/* ---- WebGL ---- */
+const MESHV=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;uniform mat4 V,M;out vec3 N,W;out vec4 C;void main(){vec4 w=M*vec4(p,1.);W=w.xyz;N=mat3(M)*n;C=c;gl_Position=V*w;}`,
+MESHF=`#version 300 es
+precision highp float;in vec3 N,W;in vec4 C;uniform vec3 E;uniform float A,R;out vec4 o;void main(){vec3 n=normalize(N),v=normalize(E-W);float d=dot(n,normalize(vec3(-.35,.8,.45))),f=smoothstep(-.5,.9,d),r=pow(1.-max(dot(n,v),0.),3.);
+vec3 c=C.rgb*(mix(vec3(.42,.38,.58),vec3(1.12,1.06,1.),f))+r*mix(vec3(.28,.22,.42),vec3(1.),R)*(.55+R*.45);o=vec4(mix(c,C.rgb*1.15,C.a),A);}`,
+FLOORV=`#version 300 es
+layout(location=0)in vec3 p;uniform mat4 V;out vec3 W;void main(){W=p;gl_Position=V*vec4(p*${U}.,1.);}`,
+FLOORF=`#version 300 es
+precision highp float;in vec3 W;uniform sampler2D T;out vec4 o;void main(){if(W.y<-.001){float k=clamp(-W.y*9.,0.,1.);o=vec4(mix(vec3(.42,.2,.36),vec3(.05,.03,.09),pow(k,.4)),1.);return;}o=vec4(texture(T,W.xz/2.45+.5).rgb,1.);}`,
+DECV=`#version 300 es
+layout(location=0)in vec2 p;uniform mat4 V;uniform vec4 Q;out vec2 q;void main(){q=p*1.1;float c=cos(Q.w),s=sin(Q.w);vec2 r=vec2(q.x*c-q.y*s,q.x*s+q.y*c)*Q.z;gl_Position=V*vec4(Q.x+r.x,0.,Q.y+r.y,1.);}`,
+/* 種類 0＝影 1＝破線の円（ガイド） 2＝向きの矢印 3＝輪 */
+DECF=`#version 300 es
+precision highp float;in vec2 q;uniform int Y;uniform vec4 C;out vec4 o;void main(){float l=length(q),w=fwidth(l)+1e-4;if(Y==0){o=vec4(0.,0.,0.,C.a*smoothstep(1.,.2,l));return;}
+if(Y==2){float a=min((q.y+.95)*.42-abs(q.x),-.42-q.y),e=fwidth(q.y);o=vec4(C.rgb,C.a*smoothstep(-e,e,a));return;}
+float t=Y==1?.09:.07,ring=smoothstep(t+w,t,abs(l-(1.-t)));if(Y==1)ring*=smoothstep(.45,.55,abs(fract(atan(q.y,q.x)/6.2832*14.)*2.-1.)+.12);float fill=Y==1?.2*smoothstep(1.,1.-w,l):0.;o=vec4(C.rgb,C.a*max(ring,fill));}`,
+SPRV=`#version 300 es
+layout(location=0)in vec2 p;uniform mat4 V;uniform vec4 Q;uniform vec3 X,Z;uniform float I;out vec2 u;void main(){u=vec2((p.x*.5+.5+I)/8.,.5-p.y*.5);gl_Position=V*vec4(Q.xyz+(X*p.x+Z*p.y)*Q.w,1.);}`,
+SPRF=`#version 300 es
+precision highp float;in vec2 u;uniform sampler2D T;uniform float A;out vec4 o;void main(){o=texture(T,u);o.a*=A;if(o.a<.02)discard;}`,
+SKYV=`#version 300 es
+layout(location=0)in vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,1.,1.);}`,
+SKYF=`#version 300 es
+precision highp float;in vec2 q;uniform vec3 X,Z,D;uniform vec2 S;uniform vec2 O;uniform sampler2D T;out vec4 o;void main(){vec3 d=normalize(D+X*(q.x-O.x)*S.x+Z*(q.y-O.y)*S.y);vec2 u=vec2(atan(d.x,-d.z)/6.28318+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);vec3 c=textureLod(T,u,0.).rgb;
+vec2 g=u*vec2(300.,150.),i=floor(g),h=fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5453);if(h.x>.93)c+=smoothstep(.09,0.,length(fract(g)-.2-h.yx*.6))*(.25+h.y*.6);
+c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/90.;o=vec4(c,1.);}`;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'link');
+  const u={p};for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)-1;i>=0;i--){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return u}
+function upload(a,sizes){const f=new Float32Array(a),st=sizes.reduce((x,y)=>x+y,0),v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);let q=0;sizes.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,st*4,q*4);q+=n});return{v,n:f.length/st}}
+const up=F=>Object.fromEntries(Object.entries(F).map(([k,s])=>[k,upload(s.v,[3,3,4])]));
+function texture(c,mip,rep){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,rep?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+  if(mip){gl.generateMipmap(gl.TEXTURE_2D);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}return t}
+const canv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/* 背景：暗い紫の空（星はシェーダーで描く）。左右の端がつながるように描く */
+function skyTex(){const c=canv(1024,512),x=c.getContext('2d');let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;const gr=x.createLinearGradient(0,0,0,512);for(const[a,b]of[[0,'#0a0616'],[.38,'#1b0f33'],[.5,'#3d1c4e'],[.56,'#241237'],[1,'#05030b']])gr.addColorStop(a,b);x.fillStyle=gr;x.fillRect(0,0,1024,512);
+  for(let i=0;i<46;i++){const px=R()*1024,py=120+R()*250,r=50+R()*120,col=['120,50,160','180,60,110','60,60,170'][i%3];for(const dx of[-1024,0,1024]){x.save();x.translate(px+dx,py);x.scale(1.9,.55);const q=x.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,'rgba('+col+',.17)');q.addColorStop(1,'rgba('+col+',0)');x.fillStyle=q;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.restore()}}return c}
+function markTex(){const c=canv(1024,128),x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';WAY.forEach(([l,a,col],i)=>{const X=i*128+64;x.save();x.shadowColor=col;x.shadowBlur=16;x.font='900 92px "M PLUS 1p",sans-serif';x.lineWidth=10;x.strokeStyle=col;x.strokeText(l,X,68);x.restore();x.font='900 92px "M PLUS 1p",sans-serif';x.fillStyle='#fff';x.fillText(l,X,68)});return c}
+function init(){
+  cg=document.createElement('canvas');cg.id='v3gl';ch=document.createElement('canvas');ch.id='v3hd';cg.setAttribute('aria-label','戦闘フィールド（3D視点）');
+  gl=cg.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)return false;
+  hx=ch.getContext('2d');
+  P={mesh:prog(MESHV,MESHF),floor:prog(FLOORV,FLOORF),dec:prog(DECV,DECF),spr:prog(SPRV,SPRF),sky:prog(SKYV,SKYF)};
+  {const v=[],n=128;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,A=[Math.sin(a),Math.cos(a)],B=[Math.sin(b),Math.cos(b)],q=(p,y,k)=>v.push(p[0]*k,y,p[1]*k);q([0,0],0,1);q(A,0,1);q(B,0,1);q(A,0,1);q(A,-.12,.93);q(B,0,1);q(B,0,1);q(A,-.12,.93);q(B,-.12,.93)}vao.floor=upload(v,[3])}
+  vao.quad=upload([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1],[2]);
+  M.k=up(kefka());M.e=up(exdeath());M.c=up(chaos());ROLES.forEach((r,i)=>M[r]=up(figure(r,i)));
+  tcv=canv(TEX,TEX);tcx=tcv.getContext('2d');tex.sky=texture(skyTex(),false,true);tex.mark=texture(markTex(),true);tex.floor=texture(tcv,true);
+  document.fonts?.ready.then(()=>{if(gl){tex.mark=texture(markTex(),true);sig=''}});
+  box.prepend(cg,ch);input();
+  cg.addEventListener('webglcontextlost',e=>{e.preventDefault();o.ok=false;set(false)});
+  new ResizeObserver(size).observe(box);new ResizeObserver(size).observe(wrap);return true}
+function size(){if(!o.on)return;const b=box.getBoundingClientRect(),w=wrap.getBoundingClientRect();if(!b.width)return;Rw=box.clientWidth;Rh=box.clientHeight;Rd=Math.min(2,window.devicePixelRatio||1,Math.sqrt(3.6e6/(Rw*Rh)));
+  cg.width=Math.round(Rw*Rd);cg.height=Math.round(Rh*Rd);const hd=Math.min(2,window.devicePixelRatio||1);ch.width=Math.round(Rw*hd);ch.height=Math.round(Rh*hd);K=Math.max(1,Rh/832);VW=Rw/K;VH=Rh/K;hx.setTransform(hd*K,0,0,hd*K,0,0);
+  mid=(w.left+w.width/2-b.left-1)/Rw;L0=(w.left-b.left)/K;L1=(w.right-b.left)/K}
+
+/* ---- 床の絵：中身が変わったときだけ描き直す ---- */
+function floorTex(){
+  const t=g?g.t:0,on=(a,b)=>g&&inWin(a,b)?1:0,s=g?[on(...T0.beam),on(...T0.thunder),on(...T0.bliz),...T0.mm.map(w=>on(...w)),on(T0.outShow,T0.outRes),g.fireMarks?on(T0.fireExp,T0.fireLand):0,g.waterMarks?on(T0.waterExp,T0.waterLand):0,g.fx.filter(f=>f.type!=='miss'&&f.type!=='clear').map(f=>f.type+f.from.toFixed(2)+(f.i??'')).join(),g.th.dir,g.blue].join('|'):'-';
+  if(s===sig&&floorTex.g===g)return;sig=s;floorTex.g=g;
+  const sv=[ctx,W,S,CX,CY],k=TEX/832;ctx=tcx;W=832;S=W/2.45;CX=CY=W/2;ctx.setTransform(k,0,0,k,0,0);
+  try{ctx.fillStyle='#151022';ctx.fillRect(0,0,W,W);drawArena(true);
+    ctx.save();clipArena();ctx.strokeStyle='rgba(200,180,255,.05)';ctx.lineWidth=1.5;for(let i=-10;i<=10;i++){const q=CX+i*S/10;ctx.beginPath();ctx.moveTo(q,0);ctx.lineTo(q,W);ctx.moveTo(0,q);ctx.lineTo(W,q);ctx.stroke()}ctx.restore();
+    if(g)drawTele(true);circ({x:0,y:0},.995,null,'rgba(255,120,150,.8)',3)}
+  finally{[ctx,W,S,CX,CY]=sv}
+  gl.bindTexture(gl.TEXTURE_2D,tex.floor);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,tcv);gl.generateMipmap(gl.TEXTURE_2D)}
+
+/* ---- カメラ ---- */
+let bas;
+function camera(){
+  const y=o.yaw*RAD,p=o.pitch*RAD,D=[Math.sin(y)*Math.cos(p),-Math.sin(p),-Math.cos(y)*Math.cos(p)],X=[Math.cos(y),0,Math.sin(y)],Z=cro(X,D),me=g?g.me:{x:0,y:0},T=[me.x*U,1.5,me.y*U];
+  cam=T.map((v,i)=>v-D[i]*o.dist);if(cam[1]<.35)cam[1]=.35;
+  const f=1/Math.tan(FOV/2),as=Rw/Rh,ox=mid*2-1,n=.3,fa=400,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],v=new Float32Array([X[0],Z[0],-D[0],0,X[1],Z[1],-D[1],0,X[2],Z[2],-D[2],0,-dot(X,cam),-dot(Z,cam),dot(D,cam),1]);
+  VP=mm4(new Float32Array([f/as,0,0,0,0,f,0,0,-ox,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]),v);bas={X,Z,D,f,as,ox}}
+/* 3D の点 → 画面（重ねる2Dキャンバスの座標）。d＝奥行き。カメラの後ろは null */
+function proj(x,y,z){const w=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];if(w<.4)return null;return{x:((VP[0]*x+VP[4]*y+VP[8]*z+VP[12])/w*.5+.5)*VW,y:(.5-(VP[1]*x+VP[5]*y+VP[9]*z+VP[13])/w*.5)*VH,d:w,k:VH*.5*bas.f/w}}
+const pw=(p,h=0)=>proj(p.x*U,h,p.y*U);
+/* 画面の点 → 床の位置（2D の座標）。床に当たらないときは null（far なら、その方向の遠くの点） */
+function pick(e,far){const r=cg.getBoundingClientRect(),nx=((e.clientX-r.left)/r.width*2-1-bas.ox)*bas.as/bas.f,ny=(1-(e.clientY-r.top)/r.height*2)/bas.f,d=bas.D.map((v,i)=>v+bas.X[i]*nx+bas.Z[i]*ny);if(d[1]>-.01)return far?{x:cam[0]/U+d[0]*99,y:cam[2]/U+d[2]*99}:null;const k=-cam[1]/d[1];return{x:(cam[0]+d[0]*k)/U,y:(cam[2]+d[2]*k)/U}}
+
+/* ---- 立体を描く ---- */
+function put(m,mat,a=1,rim=0){const p=P.mesh;gl.uniformMatrix4fv(p.M,false,mat);gl.uniform1f(p.A,a);gl.uniform1f(p.R,rim);gl.bindVertexArray(m.v);gl.drawArrays(gl.TRIANGLES,0,m.n)}
+/* 半透明の立体：先に奥行きだけを書き、いちばん手前の面だけを塗る */
+function ghost(list,a){if(a<=0)return;if(a<1){gl.colorMask(false,false,false,false);list.forEach(([m,t])=>put(m,t));gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND)}list.forEach(([m,t])=>put(m,t,a));gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}
+function decal(y,p,r,rot,c,a){const d=P.dec;gl.uniform1i(d.Y,y);gl.uniform4f(d.Q,p.x*U,p.y*U,r,rot,);gl.uniform4f(d.C,c[0],c[1],c[2],a);gl.drawArrays(gl.TRIANGLES,0,6)}
+const child=(m,p,rx,rz=0)=>mm4(m,place(p,0,rx,rz));
+const bossPos=()=>({k:{x:0,y:0},e:mul(vec(exDeg()),1.14),c:mul(vec(g.chaos),1.14)});
+const fade=end=>g?Math.max(0,Math.min(1,1-(g.t-end))):1;
+function anim(r,dt){const m=g.m[r],a=an[r]||(an[r]={x:m.x,y:m.y,f:m.face,w:0,ph:0}),d=Math.hypot(m.x-a.x,m.y-a.y)*U;a.x=m.x;a.y=m.y;if(d>4)a.f=m.face;const run=dt>0&&d/dt>.8&&d<4;a.w+=((run?1:0)-a.w)*Math.min(1,dt*12);a.ph+=d*2.1;let q=((m.face-a.f)%360+540)%360-180;a.f+=q*Math.min(1,dt*18);return a}
+function scene(dt){
+  const t=g?g.t:0;gl.viewport(0,0,cg.width,cg.height);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.activeTexture(gl.TEXTURE0);
+  {const p=P.sky,b=bas;gl.useProgram(p.p);gl.bindTexture(gl.TEXTURE_2D,tex.sky);gl.uniform3fv(p.X,b.X);gl.uniform3fv(p.Z,b.Z);gl.uniform3fv(p.D,b.D);gl.uniform2f(p.S,b.as/b.f,1/b.f);gl.uniform2f(p.O,b.ox,0);gl.bindVertexArray(vao.quad.v);gl.drawArrays(gl.TRIANGLES,0,6)}
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(P.floor.p);gl.uniformMatrix4fv(P.floor.V,false,VP);gl.bindTexture(gl.TEXTURE_2D,tex.floor);gl.bindVertexArray(vao.floor.v);gl.drawArrays(gl.TRIANGLES,0,vao.floor.n);
+  if(!g)return;
+  const B=bossPos(),A={};for(const r of ROLES)A[r]=anim(r,dt);
+  /* 影・ガイドの円・向きの矢印・ミスの輪：床のすぐ上に、キャラより先に描く */
+  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(P.dec.p);gl.uniformMatrix4fv(P.dec.V,false,VP);gl.bindVertexArray(vao.quad.v);
+  const G=guideNow(t);if(G)decal(1,G.p,.045*U,time*.4,[.37,.88,.69],1);
+  decal(0,B.k,1.5,0,[0,0,0],.5);
+  for(const r of ROLES)decal(0,g.m[r],.62,0,[0,0,0],.55);
+  for(const r of ROLES)if(r!==g.role)decal(2,g.m[r],1.15,A[r].f*RAD,[1,1,1],.6);
+  decal(2,g.me,1.35,A[g.role].f*RAD,[.5,.91,1],1);
+  for(const f of g.fx)if(f.type==='miss'){const k=(t-f.from)/1.2;decal(3,f,(.05+k*.25)*U,0,[1,.24,.31],Math.max(0,1-k))}
+  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
+  /* キャラクター */
+  gl.useProgram(P.mesh.p);gl.uniformMatrix4fv(P.mesh.V,false,VP);gl.uniform3fv(P.mesh.E,cam);
+  for(const r of ROLES){const m=g.m[r],a=A[r],F=M[r],s=Math.sin(a.ph)*a.w,rim=r===g.role?1:0,b=place([m.x*U,Math.abs(Math.cos(a.ph))*.06*a.w,m.y*U],a.f,-.1*a.w),br=Math.sin(time*2+m.i)*.02;
+    put(F.body,b,1,rim);put(F.lL,child(b,[-.12,.82,0],s*.85),1,rim);put(F.lR,child(b,[.12,.82,0],-s*.85),1,rim);
+    put(F.aL,child(b,[-.33,1.38,0],-s*.7+.12,-.16-br),1,rim);put(F.aR,child(b,[.33,1.38,0],s*.7+.12,.16+br),1,rim)}
+  /* ボス。ケフカは、カメラと自分のあいだに入ったら透けさせる */
+  const cast=castsNow(t),is=w=>cast.some(c=>c.w===w),lift=(w)=>{const q=an['b'+w]||(an['b'+w]={v:0});q.v+=((is(w)?1:0)-q.v)*Math.min(1,dt*5);return q.v},bob=Math.sin(time*1.6);
+  {const v=lift('e');ghost([[M.e.body,place([B.e.x*U,-.6+bob*.12+v*.25,B.e.y*U],exDeg()+180,0,0,1+v*.03)]],fade(T0.beam[1]))}
+  {const v=lift('c');ghost([[M.c.body,place([B.c.x*U,-.6-bob*.12+v*.25,B.c.y*U],g.chaos+180,0,0,1+v*.03)]],fade(T0.ch2[1]))}
+  {const v=lift('k'),b=place([0,.12+bob*.08+v*.15,0],0),mx=g.me.x*U,mz=g.me.y*U,dx=mx-cam[0],dz=mz-cam[2],L=dx*dx+dz*dz,u=L?Math.max(0,Math.min(1,-(cam[0]*dx+cam[2]*dz)/L)):0,near=Math.hypot(cam[0]+dx*u,cam[2]+dz*u),q=an.kf||(an.kf={v:1});
+    q.v+=((near<1.7?.32:1)-q.v)*Math.min(1,dt*8);ghost([[M.k.body,b],[M.k.aL,child(b,[-.62,2.74,0],.15+v*.5,-.35-v*1.5)],[M.k.aR,child(b,[.62,2.74,0],.15+v*.5,.35+v*1.5)]],q.v>.98?1:q.v)}
+  /* フィールドマーカー */
+  gl.useProgram(P.spr.p);gl.uniformMatrix4fv(P.spr.V,false,VP);gl.uniform3fv(P.spr.X,bas.X);gl.uniform3f(P.spr.Z,0,1,0);gl.bindTexture(gl.TEXTURE_2D,tex.mark);gl.bindVertexArray(vao.quad.v);gl.enable(gl.BLEND);gl.depthMask(false);
+  WAY.map((w,i)=>{const v=mul(vec(w[1]),.84);return{v,i,d:Math.hypot(v.x*U-cam[0],v.y*U-cam[2])}}).sort((a,b)=>b.d-a.d).forEach(({v,i,d})=>{gl.uniform1f(P.spr.I,i);/* カメラのすぐ前に来た文字は、じゃまにならないよう薄くする */gl.uniform1f(P.spr.A,Math.max(.12,Math.min(1,(d-5)/7)));gl.uniform4f(P.spr.Q,v.x*U,1.7,v.y*U,1.05);gl.drawArrays(gl.TRIANGLES,0,6)});
+  gl.depthMask(true);gl.disable(gl.BLEND)}
+
+/* ---- 文字・アイコン・球（いつもカメラの方を向く） ---- */
+function heads(){
+  const sv=[ctx,W];ctx=hx;W=VW;ctx.clearRect(0,0,VW+2,VH+2);
+  try{if(!g)return;const t=g.t,B=bossPos(),casts=castsNow(t),top=[];
+    /* ボスの名前と詠唱バー：画面の上からはみ出すときは、上端に寄せる */
+    for(const[w,h,a]of[['k',5.0,1],['e',8.6,fade(T0.beam[1])],['c',8.6,fade(T0.ch2[1])]]){if(a<=0)continue;const q=pw(B[w],h);if(!q)continue;const c=casts.find(c=>c.w===w),orbs=w==='k'&&c&&c.orbs?26:0,y=Math.max(w==='k'?44+orbs*2:44,q.y-orbs);
+      ctx.save();ctx.globalAlpha=a;txt(CAST_NAME[w],q.x,y,14,'#fff',800);if(c)miniCast(q.x,0,c.name,Math.min(1,(t-c.s)/(c.e-c.s)),120,7,y-20);ctx.restore();
+      if(!c||!c.orbs)continue;
+      const ring=(tr,h,R,sz,sp,lb)=>{const L=[0,Math.PI].map(k=>{const u=t*sp+k,p=proj(B[w].x*U+Math.cos(u)*R,h,B[w].y*U+Math.sin(u)*R);return p}).filter(Boolean).sort((a,b)=>b.d-a.d);top.push(()=>{for(const p of L)scl(p.x,p.y,Math.max(.8,Math.min(2.4,sz*p.k/13)),()=>orb(p.x,p.y,tr));const m=lb&&proj(B[w].x*U,h,B[w].y*U);if(m){ctx.font='800 13px "M PLUS 1p",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';const x=m.x+(R+sz)*m.k+12;ctx.strokeText(lb,x,m.y);ctx.fillStyle='#fff';ctx.fillText(lb,x,m.y)}})};
+      const TT='上：サンダガ',BB='下：ブリザガ',up=(tr)=>ring(tr,4.9,1.5,.42,3,TT),dn=tr=>ring(tr,.9,1.7,.42,3,BB);
+      if(Array.isArray(c.orbs))ring(c.orbs[0],4.4,4.6,.85,2.2);
+      else if(c.orbs[0]==='m'){const m=g.mm[+c.orbs[2]];up(m.tT);dn(m.tB)}
+      else if(c.orbs==='th')up(g.T.cT);else if(c.orbs==='bz')dn(g.T.cB);
+      else if(c.orbs==='oo'&&t<T0.outShow){up(g.T.oT);dn(g.T.oB)}}
+    /* 無の氾濫：ネオエクスデスの左右の青・紫 */
+    if(casts.some(c=>c.name==='無の氾濫'))top.push(()=>{const X=PX(),pu=.5+.5*Math.sin(t*7);for(const s of[1,-1]){const q=pw(add(B.e,mul(X,s*.36)),4.6);if(!q)continue;const blue=s===g.blue,im=BEAM_IMG[blue?'blue':'purple'],R=Math.max(22,Math.min(60,1.7*q.k)),c=blue?'61,139,255':'190,100,255';
+      ctx.save();ctx.fillStyle='rgba(15,8,30,.85)';ctx.shadowColor='rgba('+c+',1)';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(q.x,q.y,R+3,0,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba('+c+','+(.95-pu*.6)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(q.x,q.y,R+6+pu*8,0,7);ctx.stroke();
+      if(im.complete&&im.naturalWidth)ctx.drawImage(im,q.x-R,q.y-R,R*2,R*2);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,R+3,0,7);ctx.stroke();ctx.restore()}});
+    /* 頭の上：ロール名、軽減練習モードのHP、ほかの人のターゲットマーカーと視線 */
+    const mk=spreadMarks(),L=ROLES.map(r=>({r,q:pw(g.m[r],kindH(r))})).filter(o=>o.q).sort((a,b)=>(a.r===g.role)-(b.r===g.role)||b.q.d-a.q.d);let my=null;
+    for(const{r,q}of L){const m=g.m[r],me=r===g.role,x=q.x;let y=q.y-4;
+      if(H){const w=44,p=Math.max(0,H.hp[r])/maxHp(r),b=Math.min(1,hBar(r)/maxHp(r));ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x-w/2-1,y-6,w+2,7);ctx.fillStyle=p<.35?'#ff4a5e':p<.7?'#ffc04a':'#4fd98a';ctx.fillRect(x-w/2,y-5,w*p,5);if(b>0){ctx.fillStyle='#ffe066';ctx.fillRect(x-w/2,y-5,w*b,2)}y-=9}
+      const c=COL[roleCls(r)][0];ctx.fillStyle=c;ctx.strokeStyle=me?'#fff':'rgba(0,0,0,.55)';ctx.lineWidth=me?2.5:1.5;ctx.beginPath();ctx.roundRect(x-15,y-17,30,17,5);ctx.fill();ctx.stroke();ctx.font='800 12px "M PLUS 1p",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(r,x,y-8);y-=19;
+      if(me){my={x,y};continue}
+      if(m.db.some(d=>d.key==='gaze'&&d.exp-t<2.5)){txt('視線',x,y-8,12,'#ffb070',800);y-=18}
+      const im=mk[r]&&MARK_IMG[mk[r]];if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x-17,y-36,34,34)}
+    if(H)for(const p of H.pop){if(p.heal&&(p.v<25000||p.r!==g.role))continue;const q=pw(g.m[p.r],1.5),k=(t-p.t)/1.2;if(!q)continue;ctx.globalAlpha=Math.max(0,1-k*k);txt((p.heal?'+':'-')+man(p.v),q.x+(p.heal?42:-42),q.y-k*22,13,p.heal?'#7dffa8':'#ff7a88',900);ctx.globalAlpha=1}
+    top.forEach(f=>f());
+    /* ガイドの名前札。処理位置が画面の外のときは、その方向の端に矢印と一緒に出す */
+    const G=guideNow(t);if(G){const q=pw(G.p),in1=q&&q.x>L0+10&&q.x<L1-10&&q.y>20&&q.y<VH-10;if(in1)tag(G.name,q.x,q.y-24);
+      else{const d={x:G.p.x-g.me.x,y:G.p.y-g.me.y},a=Math.atan2(d.x,-d.y)-o.yaw*RAD,s=Math.sin(a),c=Math.cos(a);if(c<-.7)tag('▼ '+G.name,(L0+L1)/2,VH-40);else if(s<0)tag('◀ '+G.name,L0+60,VH*.6);else tag(G.name+' ▶',L1-60,VH*.6)}}
+    if(my)headUi(g.me,my.x,my.y,17);
+    const ft=pw(g.me,0);
+    if(ft&&H&&H.me.cast){const c=H.me.cast,x=ft.x,y=ft.y+22,w=120,k=(t-c.from)/(c.until-c.from);ctx.fillStyle='rgba(10,6,20,.85)';ctx.beginPath();ctx.roundRect(x-w/2-4,y-3,w+8,25,5);ctx.fill();ctx.fillStyle='#4a3566';ctx.fillRect(x-w/2,y+15,w,4);ctx.fillStyle='#7ff0c4';ctx.fillRect(x-w/2,y+15,w*Math.min(1,k),4);txt(c.x.n,x,y+6,11,'#fff',800)}
+    else if(ft&&H&&H.cut&&t-H.cut<.9)txt('詠唱中断',ft.x,ft.y+30,14,'#ff7a88',900);
+    if(ft)for(const f of g.fx){if(f.type!=='clear')continue;const k=(t-f.from)/(f.until-f.from);ctx.save();ctx.globalAlpha=k<.7?1:Math.max(0,(1-k)/.3);ctx.font='900 30px "M PLUS 1p",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='rgba(10,40,20,.9)';ctx.strokeText('CLEAR！',ft.x,ft.y+58-k*12);ctx.fillStyle='#7dffa8';ctx.fillText('CLEAR！',ft.x,ft.y+58-k*12);ctx.restore()}
+    if(paused&&g.running){const x=(L0+L1)/2;ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,VW+2,VH+2);txt('一時停止中',x,VH*.42,28,'#fff',800);txt('「再開」で続ける',x,VH*.42+34,13,'#ddd',700)}
+  }finally{[ctx,W]=sv}}
+const kindH=r=>({caster:2.5,tank:2.2,healer:2.2})[roleKind(r)]||2.12;
+
+/* ---- 操作 ----  ドラッグ＝カメラ、クリック＝そこへ移動、右クリック＝その方を向く、ホイール＝距離、矢印キー＝カメラ */
+const clamp=()=>{o.pitch=Math.max(PMIN,Math.min(PMAX,o.pitch));o.dist=Math.max(DMIN,Math.min(DMAX,o.dist));o.yaw=((o.yaw%360)+360)%360};
+let keep=0;const remember=()=>{clearTimeout(keep);keep=setTimeout(()=>{setting.cam=[+o.pitch.toFixed(1),+o.dist.toFixed(1)];save()},400)};
+function input(){
+  const D=new Map();let moved=false,pinch=0;
+  cg.addEventListener('pointerdown',e=>{if(lyOn())return;cg.setPointerCapture?.(e.pointerId);if(!D.size)moved=false;D.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();if(D.size===2){moved=true;pinch=0}e.preventDefault()});
+  cg.addEventListener('pointermove',e=>{const d=D.get(e.pointerId);if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;d.x=e.clientX;d.y=e.clientY;
+    if(D.size===2){const[a,b]=[...D.values()],q=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)o.dist*=pinch/q;pinch=q}else{o.yaw+=dx*.28;o.pitch+=dy*.2}
+    moved=true;cg.style.cursor='grabbing';clamp();remember()});
+  const end=e=>{if(!D.delete(e.pointerId))return;if(!D.size)cg.style.cursor='';if(moved||e.type!=='pointerup'||D.size||!g||!g.running||paused)return;const p=pick(e,e.button===2);if(!p)return;
+    if(e.button===2){g.me.lastTurn=g.t;g.me.face=Math.atan2(p.x-g.me.x,-(p.y-g.me.y))/RAD;return}
+    if(e.button===0){const L=len(p);g.click=L>.95?mul(p,.95/L):p;g.clickTouch=false}};
+  cg.addEventListener('pointerup',end);cg.addEventListener('pointercancel',end);cg.addEventListener('contextmenu',e=>e.preventDefault());
+  cg.addEventListener('wheel',e=>{if(e.ctrlKey||lyOn())return;e.preventDefault();o.dist*=Math.exp(Math.max(-120,Math.min(120,e.deltaMode?e.deltaY*30:e.deltaY))*.0012);clamp();remember()},{passive:false})}
+
+/* ---- 切り替え ---- */
+const can=()=>innerWidth>=901&&!isSP();
+function sync(){const b=$('bView3'),c=$('ckView3'),no=o.ok===false;b.textContent=no?'3D視点は使えません':o.on?'3D視点ON':'3D視点OFF';b.disabled=no;b.style.background=o.on?'#2b8fb8':'#4a3566';c.checked=!!setting.v3&&!no;c.disabled=no;document.documentElement.classList.toggle('v3',o.on)}
+function set(v){setting.v3=v&&o.ok!==false;apply();save()}
+function apply(){const v=!!setting.v3&&can();if(v&&o.ok===null){try{o.ok=init()}catch(e){console.error(e);o.ok=false}}o.on=v&&o.ok===true;sync();if(o.on){sig='';size()}else resize()}
+o.set=set;o.apply=apply;o.proj=pw;o.can=can;o.size=size;
+o.reset=()=>{o.yaw=0;an={}};
+if(Array.isArray(setting.cam)&&setting.cam.every(Number.isFinite)){[o.pitch,o.dist]=setting.cam;clamp()}
+o.draw=dt=>{time+=dt;const v=(keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0),w=(keys.has('arrowdown')?1:0)-(keys.has('arrowup')?1:0);if(v||w){o.yaw+=v*130*dt;o.pitch-=w*60*dt;clamp();remember()}
+  castsNow(g?g.t:0,true);camera();floorTex();scene(paused?0:dt);heads()};
+return o})();
+$('bView3').onclick=()=>V3.set(!V3.on);$('ckView3').onchange=e=>V3.set(e.target.checked);
+addEventListener('resize',()=>V3.apply());V3.apply();
+
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0;
-function loop(now){if(now-last<10)return requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)update(dt);draw();renderCast();if(paused&&g&&g.running){ctx.save();ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);/* 一時停止中は闘技場の円の中だけを暗くする（四角い下敷きを出さない） */ctx.save();clipArena();ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,W,W);ctx.restore();txt('一時停止中',W/2,W/2-12,28,'#fff',800);txt('「再開」で続ける',W/2,W/2+22,13,'#ddd',700);ctx.restore()}tickMit();acc+=dt;if(acc>0.1){acc=0;panels()}requestAnimationFrame(loop)}
+function loop(now){if(now-last<10)return requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)update(dt);if(V3.on)V3.draw(dt);else draw();renderCast();if(!V3.on&&paused&&g&&g.running){ctx.save();ctx.setTransform(dpr*UK,0,0,dpr*UK,0,0);/* 一時停止中は闘技場の円の中だけを暗くする（四角い下敷きを出さない） */ctx.save();clipArena();ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,W,W);ctx.restore();txt('一時停止中',W/2,W/2-12,28,'#fff',800);txt('「再開」で続ける',W/2,W/2+22,13,'#ddd',700);ctx.restore()}tickMit();acc+=dt;if(acc>0.1){acc=0;panels()}requestAnimationFrame(loop)}
 
 /* ---------- 軽減アイコン：押すとアイコンの上にリキャストの残り秒数を出す ----------
    並べるスキルは利用者から受け取った軽減表の画像にあるもの。アイコン画像・名前・リキャスト（秒）は公式ジョブガイド（Lv100時点）から */
