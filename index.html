@@ -32,10 +32,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 .fside{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:10px;min-width:0}
 .cvwrap{position:relative;min-width:0}
 /* 詠唱バー：フィールド枠の左上に重ねる（横長の画面ではマクロ列の上の空き、狭い画面ではフィールドの左上） */
-#castbox{position:absolute;left:20px;top:20px;width:320px;display:flex;flex-direction:column;gap:8px;pointer-events:none;z-index:3}
-.castrow{position:relative;height:38px;background:rgba(0,0,0,.55);border-radius:2px;overflow:hidden}
-.castrow b{position:absolute;left:8px;top:0;height:29px;line-height:29px;font-size:17px;font-weight:700;color:#fff;white-space:nowrap}
-.castrow i{position:absolute;left:0;bottom:0;height:9px;background:#ffb3c1}
+#castbox{position:absolute;left:20px;top:20px;width:320px;display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:3}
+.castrow{position:relative;height:36px;background:rgba(0,0,0,.55);border-radius:3px;overflow:hidden}
+.castrow b{position:absolute;left:30px;top:0;height:29px;line-height:29px;font-size:15px;font-weight:700;color:#fff;white-space:nowrap}
+.castrow u{position:absolute;right:8px;top:0;height:29px;line-height:29px;font-size:15px;font-weight:700;color:#ffd3dc;text-decoration:none;white-space:nowrap}
+.castrow i{position:absolute;left:0;bottom:0;height:7px;background:#ffb3c1}
+.castrow .em{position:absolute;left:9px;top:8px;width:13px;height:13px}
+.em.r{background:#ff3b4e;border-radius:2px}.em.o{background:#ff9d2e;clip-path:polygon(50% 0,100% 100%,0 100%)}.em.g{background:#46c878;border-radius:50%}
+.foeh{font-size:14px;font-weight:800;color:var(--acc);line-height:1.2}
+.castrow.gone,#castbox.nog{visibility:hidden}
 /* 左側：中央にマクロ（横3マス×縦4段のホットバー2つ）、下にチャット欄 */
 .hud{display:flex;flex-direction:column;gap:10px;min-height:0;order:-1}
 .hud .sp{flex:1}
@@ -124,7 +129,7 @@ main{padding:10px 16px}
 .dbbox .db{flex:0 1 58px;min-width:0}
 }
 @media(min-width:901px){
-.fieldbox{grid-template-columns:calc(500px*var(--sf,1)) minmax(0,1fr) calc(348px*var(--sf,1));grid-template-rows:var(--fh,760px)}
+.fieldbox{grid-template-columns:calc(500px*var(--sf,1)) minmax(0,1fr) calc(280px*var(--sf,1));grid-template-rows:var(--fh,760px)}
 .hud,.fside{zoom:calc(1.2*var(--sf,1))}
 .fieldbox>.ctrls,#castbox{zoom:var(--sf,1)}
 .cvwrap{display:flex;align-items:center}
@@ -300,7 +305,7 @@ label.ck input{width:20px;height:20px}
 /* ボタンが列の幅いっぱいになるので、マーカーはその下に横1列で並べる */
 @media(min-width:901px) and (max-height:1049px){.fside{padding-top:calc(125px/1.2)}#markbox{align-self:stretch;padding:4px 6px}#markbox .mh{margin-bottom:2px}#markgrid{grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}#markgrid button{width:auto;height:auto;min-height:0;aspect-ratio:1;padding:1px}#markgrid button img{width:100%;height:100%}}
 /* 横900px以下：詠唱バーとボタンはマップの上に、それぞれの行を取って並べる（マップに重ねない） */
-@media(min-width:541px) and (max-width:900px){#castbox{position:static;width:auto;grid-column:1;flex-direction:row}.castrow{flex:1}.castrow b{font-size:13px}.fieldbox>.ctrls{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}#bLayout{grid-column:auto}}
+@media(min-width:541px) and (max-width:900px){#castbox{position:static;width:auto;grid-column:1}.castrow{height:30px}.castrow b,.castrow u{font-size:13px;height:24px;line-height:24px}.castrow .em{top:6px}.castrow i{height:5px}.fieldbox>.ctrls{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}#bLayout{grid-column:auto}}
 /* 横901〜1500px：右の列（HINTなど）を細くして、マップの広さを残す */
 @media(min-width:901px) and (max-width:1500px){main{grid-template-columns:minmax(0,1fr) 270px}}
 /* 横901〜1239px：右の列はフィールドの下へ */
@@ -386,7 +391,7 @@ header,aside,.notes,.botrow,.keys,.ctrls,.fside,#markbox .mh,#missbar,#copy,#wip
 .castrow b{left:0;right:0;height:auto;line-height:14px;padding-top:1px;font-size:min(12px,3.05vw);text-align:center;white-space:pre}
 .castrow b::first-line{font-size:10px;color:#cbbfe0}
 .castrow i{height:4px}
-.castrow.idle{opacity:.5}.castrow.idle i{visibility:hidden}
+.castrow.idle{opacity:.5}.castrow.idle i{visibility:hidden}.foeh,.castrow u,.castrow .em{display:none}#castbox.nog{visibility:visible}
 .fieldbox>.cvwrap,.fieldbox>.hud{display:contents}
 .hud,.fside{zoom:1}
 /* マーカー：大きさ（--c）・列の数（.two）・マップを左へ寄せる量（--shift）は、fitMarks() が画面の実際の大きさから決める */
@@ -498,9 +503,19 @@ button{touch-action:manipulation}
 .v3ck{display:none!important}@media(min-width:901px){label.v3ck{display:flex!important}p.v3ck{display:block!important}}
 @media(max-width:900px){#bView3{display:none}}
 .v3how{margin:-2px 0 6px 28px}
+/* パーティは小さめに出す */
+@media(min-width:901px){#partyPanel{zoom:.8}}@media(min-width:901px) and (max-width:1500px){#partyPanel{zoom:.88}.fieldbox{grid-template-columns:calc(500px*var(--sf,1)) minmax(0,1fr) calc(312px*var(--sf,1))}}
+@media(max-width:1239px){.botrow{height:auto;min-height:98px}}
+/* 横1240px以上：ボタンはフィールドの外、右の列のいちばん上に3列2段で置く（移すのは placeBtns） */
+html.bout aside>.ctrls{flex:none;align-self:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}html.bout aside>.ctrls button{min-height:33px;font-size:min(13px,.9vw);padding:2px 3px}html.bout aside>.ctrls #bLayout{grid-column:auto;font-size:min(12px,.85vw);letter-spacing:-.03em}html.bout .fside{padding-top:0}
+@media(max-width:1500px){html.bout aside>.ctrls{grid-template-columns:repeat(3,auto)}html.bout aside>.ctrls button,html.bout aside>.ctrls #bLayout{font-size:11px;padding:2px}}
+/* 低い画面：HINT が画面の下で切れないよう、右の列のすき間をつめる */
+@media(max-height:820px){html.bout aside{gap:7px}html.bout aside>.ctrls{gap:4px}html.bout aside>.ctrls button{min-height:26px}html.bout #hintPanel{padding:7px 12px}html.bout.healer #healPanel{padding:6px 12px}html.bout.healer .hrec{min-height:70px;margin-top:2px}}
+/* チャット欄を上下に長く：マクロの「パターン」を見出しと同じ行に上げて（編集中は元の2行）、空いた高さをチャットに使う */
+@media(min-width:901px){#macwrap{position:relative}.patrow:has(#patBtns[hidden]){position:absolute;left:58px;top:var(--mt,0px);margin:0;min-height:30px}.hud{gap:7px}.hud .chat{flex:0 1 460px}.v3 .hud .chat{flex:0 1 290px}.v3 .hud{padding-top:114px}}
 </style>
 <script>/* パソコン（横幅 1501px 以上）：フィールドの枠の高さ --fh と、左右の列の縮める割合 --sf を決める。
-   196＝見出し49＋上下のすき間・枠・デバフと軽減の欄98。742＝右の列（マーカー＋パーティ）が縮めずに入る高さ。848＝左右の列の幅の合計。マップには、残りの幅の45%以上（高さが足りなければ高さいっぱい）を必ず残す */
+   196＝見出し49＋上下のすき間・枠・デバフと軽減の欄98。742＝右の列（マーカー＋パーティ）が縮めずに入る高さ。848＝左右の列の幅の目安（実際は780。余りはマップが使う）。マップには、残りの幅の45%以上（高さが足りなければ高さいっぱい）を必ず残す */
 var HEALH=880;function fitPC(){var de=document.documentElement,w=innerWidth,h=innerHeight;if(w<901){de.style.removeProperty("--fh");de.style.removeProperty("--sf");return}
 var fh=Math.max(445,h-196),x=w-(w<1240?85:w<1501?371:441),f=Math.max(.5,Math.min(1,fh/(de.classList.contains("healer")?HEALH:742),(x-Math.min(fh,x*.45))/848));de.style.setProperty("--fh",fh+"px");de.style.setProperty("--sf",f.toFixed(4))}
 fitPC();addEventListener("resize",fitPC);</script>
@@ -1286,12 +1301,17 @@ function inWin(a,b){return g.t>=a&&g.t<b}
 /* 無の氾濫のビームの左右に出すアイコン（青い三角＝青側、紫の玉＝紫側） */
 const BEAM_IMG={blue:new Image(),purple:new Image()};BEAM_IMG.blue.src='icons/beam_blue.png';BEAM_IMG.purple.src='icons/beam_purple.png';
 let castRows=[];
-/* 左上の詠唱バー：上からケフカ・ネオエクスデス・カオスの3段に固定。詠唱していない段は見えなくするだけで、場所は空けたままにする */
-const CAST_SLOTS=['k','e','c'],CAST_NAME={k:'ケフカ',e:'ネオエクスデス',c:'カオス'};
-function renderCast(){const box=$('castbox');
-  CAST_SLOTS.forEach((w,i)=>{let el=box.children[i];if(!el){el=document.createElement('div');el.className='castrow';el.append(document.createElement('b'),document.createElement('i'));box.appendChild(el)}
-    const r=castRows.filter(o=>o.w===w).pop();el.style.visibility=r?'visible':'hidden';el.classList.toggle('idle',!r);const lb=isSP()?(r?r.label.replace('：','\n'):CAST_NAME[w]):r?r.label:'';if((r||isSP())&&el.firstChild.textContent!==lb)el.firstChild.textContent=lb;if(!r)return;
-    el.lastChild.style.width=(r.p*100).toFixed(1)+'%'})}
+/* 敵視リスト：上からケフカ・ネオエクスデス・カオス。敵がいるあいだ名前を出し、詠唱中は技の名前と進み具合を出す。ネオエクスデスとカオスは、姿が消えたら行も消える
+   （スマートフォンは3つの枠に固定）。左の印は自分の敵視：赤＝自分が狙われている、橙＝2番目、緑＝低い。ケフカはMTが1番・STが2番 */
+const CAST_SLOTS=['k','e','c'],CAST_NAME={k:'ケフカ',e:'ネオエクスデス',c:'カオス'},FOE_END={k:()=>1e9,e:()=>T0.beam[1]+1,c:()=>T0.ch2[1]+1};
+const foeEm=w=>w!=='k'?'g':g.role==='MT'?'r':g.role==='ST'?'o':'g';
+function renderCast(){const box=$('castbox'),sp=isSP(),put=(e,s)=>{if(e.textContent!==s)e.textContent=s};
+  if(!box.firstChild){const h=document.createElement('div');h.className='foeh';h.textContent='敵視リスト';box.append(h)}
+  box.classList.toggle('nog',!g);
+  CAST_SLOTS.forEach((w,i)=>{let el=box.children[i+1];if(!el){el=document.createElement('div');el.className='castrow';for(const t of['s','b','u','i'])el.append(document.createElement(t));box.appendChild(el)}
+    const[em,nm,ct,bar]=el.children,r=castRows.filter(o=>o.w===w).pop();el.classList.toggle('idle',!r);el.classList.toggle('gone',!g||g.t>=FOE_END[w]());
+    const act=r?r.label.slice(r.label.indexOf('：')+1):'';put(nm,CAST_NAME[w]+(sp&&r?'\n'+act:''));put(ct,act);if(g){const c='em '+foeEm(w);if(em.className!==c)em.className=c}
+    bar.style.width=r?(r.p*100).toFixed(1)+'%':'0'})}
 const WAY=[['A',0,'#ff5d6c'],['B',90,'#f0d040'],['C',180,'#4aa8ff'],['D',270,'#b67cff'],['1',315,'#ff5d6c'],['2',45,'#f0d040'],['3',135,'#4aa8ff'],['4',225,'#b67cff']];
 /* 床（闘技場とフィールドマーカー）。noTxt：文字を描かない（3D視点では立てて出す） */
 function drawArena(noTxt){
@@ -1385,8 +1405,7 @@ function draw(){castRows.length=0;
   const topDraw=[];
   casts.forEach((c,idx)=>{
     const p=pos[c.w],x=sx(p),y=sy(p);
-    /* ネオエクスデスとカオスは、マップ上の本体の上にも小さい詠唱バーを出す（上に余白がないときは名前の下） */
-    if(c.w!=='k'){const pr=Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s))),bw=96,bh=7;topDraw.push(()=>miniCast(x,y,c.name,pr,bw,bh))}
+    /* 頭上の詠唱バーはケフカだけ。ネオエクスデスとカオスの詠唱は敵視リストに出す */
     /* ケフカは、上の球に重ならない高さに出す。キャラを隠さないように、キャラより先に描く */
     if(c.w==='k'){const mx=sx(g.me)-x,my=sy(g.me)-y; /* 自分が近くにいるときは、頭の上のデバフより上へずらす */miniCast(x,y,c.name,Math.max(0,Math.min(1,(t-c.s)/(c.e-c.s))),110,7,y+(Math.abs(mx)<110&&my>-64&&my<0?Math.min(UP-34,my-72):UP-34))}
     if(Array.isArray(c.orbs))c.orbs.forEach((tr,k)=>{const a=t*2.2+k*Math.PI;{const rr=c.w==='k'?30:46*SK,ox=x+Math.cos(a)*rr,oy=y+Math.sin(a)*rr;scl(ox,oy,c.w==='k'?1:SK,()=>orb(ox,oy,tr))}});
@@ -1573,8 +1592,10 @@ function hint(){
   return '<div class="now">'+now+'</div><div class="hcs">'+R.join('')+'</div>';
 }
 let toastEl=null;function toast(s){const bar=$('missbar');if(!toastEl){toastEl=document.createElement('div');toastEl.className='m';bar.append(toastEl)}
-  /* フィールドの枠の右端から10px内側にそろえる（マップ右の列の上の空き）。幅はマップの幅まで。右上のボタンに重ならないよう、そのすぐ下に出す */{const k=cv.closest('.fieldbox').querySelector('.ctrls').getBoundingClientRect();const w=cv.parentElement.getBoundingClientRect(),c=cv.getBoundingClientRect(),fbr=cv.closest('.fieldbox').getBoundingClientRect(),fb=fbr.width?fbr:w;bar.style.right=(w.right-fb.right+10)+'px';bar.style.maxWidth=(c.width-20)+'px';bar.style.top=(Math.max(w.top+2,cv.closest('.fieldbox').querySelector('.ctrls').classList.contains('lymv')?0:k.bottom+4)-w.top)+'px'}
-  if(V3.on){/* 3D視点：右の列（ボタン・マーカー）の左どなりの上端 */bar.style.right='6px';bar.style.top='6px';bar.style.maxWidth=(cv.parentElement.clientWidth-12)+'px'}
+  /* フィールドの枠の右端から10px内側にそろえる（マップ右の列の上の空き）。幅はマップの幅まで。右上のボタンに重ならないよう、そのすぐ下に出す */{const kb=document.querySelector('.ctrls'),k=kb.getBoundingClientRect();const w=cv.parentElement.getBoundingClientRect(),c=cv.getBoundingClientRect(),fbr=cv.closest('.fieldbox').getBoundingClientRect(),fb=fbr.width?fbr:w;bar.style.right=(w.right-fb.right+10)+'px';bar.style.maxWidth=(c.width-20)+'px';bar.style.top=(Math.max(w.top+2,kb.classList.contains('lymv')?0:k.bottom+4)-w.top)+'px';
+    /* ボタンがフィールドの外にあるとき：右の列の空き（いちばん上か、マーカーとパーティの間）に出す。空きが無ければマップの右上 */
+    if(kb.closest('aside')){const m=$('markbox').getBoundingClientRect(),p=$('partyPanel').getBoundingClientRect(),up=m.top-fb.top>56,mid=p.top-m.bottom>50;bar.style.top=((up?w.top+2:mid?m.bottom+6:w.top+4)-w.top)+'px';if(!up&&!mid)bar.style.right='6px'}}
+  if(V3.on){/* 3D視点：右の列の左どなりの上端 */bar.style.right='6px';bar.style.top='6px';bar.style.maxWidth=(cv.parentElement.clientWidth-12)+'px'}
   toastEl.textContent='ミス：'+s;toastEl.classList.add('on');let fs=24;toastEl.style.fontSize=fs+'px';while(fs>11&&toastEl.scrollWidth>toastEl.clientWidth){fs--;toastEl.style.fontSize=fs+'px'}clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('on'),2200)}
 
 /* ---------- result ---------- */
@@ -1739,7 +1760,7 @@ document.querySelectorAll("i[data-ic]").forEach(e=>e.innerHTML=svgIcon(e.dataset
 
 /* ---------- 部品の配置と並び替え ----------
    マップ以外の部品を、塊ごとにつかんで動かせる。ずらした量は、画面の幅・高さに対する割合で、画面の種類（pc＝横1501px以上・mid＝それ以下）ごとに覚える */
-const LY=[['#castbox','詠唱バー'],['#macwrap','マクロ'],['.hud .chat','チャット'],['.ctrls','ボタン'],['#markbox','マーカー'],['#partyPanel','パーティ'],['.dbbox','デバフ'],['#mitbar','軽減'],['#healPanel','ヒール'],['#hintPanel','HINT'],['#tlPanel','タイムライン']].map(([q,n])=>{const el=document.querySelector(q);el.dataset.ly=n;return{q,n,el}});
+const LY=[['#castbox','敵視リスト'],['#macwrap','マクロ'],['.hud .chat','チャット'],['.ctrls','ボタン'],['#markbox','マーカー'],['#partyPanel','パーティ'],['.dbbox','デバフ'],['#mitbar','軽減'],['#healPanel','ヒール'],['#hintPanel','HINT'],['#tlPanel','タイムライン']].map(([q,n])=>{const el=document.querySelector(q);el.dataset.ly=n;return{q,n,el}});
 const lyOn=()=>document.documentElement.classList.contains('layedit');
 const lyMode=()=>innerWidth>=1501?'pc':'mid';
 const lyMap=()=>{const L=setting.layout||(setting.layout={}),m=lyMode();return L[m]||(L[m]={})};
@@ -1750,6 +1771,12 @@ function lySet(p,dx,dy,k){const el=p.el;k=k||lyK(el);el.style.translate='0px 0px
   if(r.width){dx=Math.max(-r.left,Math.min(W0-r.right,dx));dy=Math.max(-top,Math.min(H0-top-r.height,dy))}
   const z=Math.abs(dx)<1&&Math.abs(dy)<1;el.style.translate=z?'':(dx/k)+'px '+(dy/k)+'px';el.classList.toggle('lymv',!z);return z?null:[dx/innerWidth,dy/innerHeight]}
 function lyApply(){const M=isSP()?{}:lyMap();for(const p of LY){const o=M[p.q];if(o)lySet(p,o[0]*innerWidth,o[1]*innerHeight);else{p.el.style.translate='';p.el.classList.remove('lymv')}}}
+/* ボタン：右の列が横に並ぶ幅（1240px以上）では、フィールドの外の右上へ。狭いときはフィールドの中 */
+const BQ=matchMedia('(min-width:1240px)');
+function placeBtns(){const c=document.querySelector('.ctrls'),o=BQ.matches,p=document.querySelector(o?'aside':'.fieldbox');if(c.parentNode!==p)p.insertBefore(c,o?p.firstChild:p.querySelector('.cvwrap'));document.documentElement.classList.toggle('bout',o)}
+placeBtns();BQ.addEventListener('change',()=>{placeBtns();lyApply()});
+/* ボタンの置き場所が変わったので、前の場所を基準に覚えていたずれは1回だけ捨てる */
+if(!setting.lyB){setting.lyB=1;for(const m of['pc','mid'])if(setting.layout&&setting.layout[m])delete setting.layout[m]['.ctrls']}
 let lyDrag=null,lyBack=null;
 function lyEdit(on){if(on&&!g)return;document.documentElement.classList.toggle('layedit',on);$('lyBar').hidden=!on;$('bLayout').classList.toggle('on',on);lyBack=null;$('lyReset').textContent='最初の配置に戻す';if(on&&g.running)setPause(true);if(!on){lyDrag=null;edRow=null;save();cv.focus?.()}panels()}
 $('bLayout').onclick=()=>lyEdit(!lyOn());$('lyEnd').onclick=()=>lyEdit(false);
@@ -1932,7 +1959,7 @@ function init(){
   new ResizeObserver(size).observe(box);new ResizeObserver(size).observe(wrap);return true}
 function size(){if(!o.on)return;const b=box.getBoundingClientRect(),w=wrap.getBoundingClientRect();if(!b.width)return;Rw=box.clientWidth;Rh=box.clientHeight;Rd=Math.min(2,window.devicePixelRatio||1,Math.sqrt(3.6e6/(Rw*Rh)));
   cg.width=Math.round(Rw*Rd);cg.height=Math.round(Rh*Rd);const hd=Math.min(2,window.devicePixelRatio||1);ch.width=Math.round(Rw*hd);ch.height=Math.round(Rh*hd);K=Math.max(1,Rh/832);VW=Rw/K;VH=Rh/K;hx.setTransform(hd*K,0,0,hd*K,0,0);
-  mid=(w.left+w.width/2-b.left-1)/Rw;L0=(w.left-b.left)/K;L1=(w.right-b.left)/K}
+  /* 自分のキャラは3D画面の左右の中央に映す（左右の列の幅がちがっても、ずらさない） */mid=.5;L0=(w.left-b.left)/K;L1=(w.right-b.left)/K}
 
 /* ---- 床の絵：中身が変わったときだけ描き直す ---- */
 function floorTex(){
@@ -2003,9 +2030,9 @@ function scene(dt){
 function heads(){
   const sv=[ctx,W];ctx=hx;W=VW;ctx.clearRect(0,0,VW+2,VH+2);
   try{if(!g)return;const t=g.t,B=bossPos(),casts=castsNow(t),top=[];
-    /* ボスの名前と詠唱バー：画面の上からはみ出すときは、上端に寄せる */
+    /* ボスの名前と、ケフカの詠唱バー：画面の上からはみ出すときは、上端に寄せる */
     for(const[w,h,a]of[['k',5.0,1],['e',8.6,fade(T0.beam[1])],['c',8.6,fade(T0.ch2[1])]]){if(a<=0)continue;const q=pw(B[w],h);if(!q)continue;const c=casts.find(c=>c.w===w),orbs=w==='k'&&c&&c.orbs?26:0,y=Math.max(w==='k'?44+orbs*2:44,q.y-orbs);
-      ctx.save();ctx.globalAlpha=a;txt(CAST_NAME[w],q.x,y,14,'#fff',800);if(c)miniCast(q.x,0,c.name,Math.min(1,(t-c.s)/(c.e-c.s)),120,7,y-20);ctx.restore();
+      ctx.save();ctx.globalAlpha=a;txt(CAST_NAME[w],q.x,y,14,'#fff',800);if(c&&w==='k')miniCast(q.x,0,c.name,Math.min(1,(t-c.s)/(c.e-c.s)),120,7,y-20);ctx.restore();
       if(!c||!c.orbs)continue;
       const ring=(tr,h,R,sz,sp,lb)=>{const L=[0,Math.PI].map(k=>{const u=t*sp+k,p=proj(B[w].x*U+Math.cos(u)*R,h,B[w].y*U+Math.sin(u)*R);return p}).filter(Boolean).sort((a,b)=>b.d-a.d);top.push(()=>{for(const p of L)scl(p.x,p.y,Math.max(.8,Math.min(2.4,sz*p.k/13)),()=>orb(p.x,p.y,tr));const m=lb&&proj(B[w].x*U,h,B[w].y*U);if(m){ctx.font='800 13px "M PLUS 1p",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';const x=m.x+(R+sz)*m.k+12;ctx.strokeText(lb,x,m.y);ctx.fillStyle='#fff';ctx.fillText(lb,x,m.y)}})};
       const TT='上：サンダガ',BB='下：ブリザガ',up=(tr)=>ring(tr,4.9,1.5,.42,3,TT),dn=tr=>ring(tr,.9,1.7,.42,3,BB);
@@ -2029,13 +2056,13 @@ function heads(){
     top.forEach(f=>f());
     /* ガイドの名前札。処理位置が画面の外のときは、その方向の端に矢印と一緒に出す */
     const G=guideNow(t);if(G){const q=pw(G.p),in1=q&&q.x>L0+10&&q.x<L1-10&&q.y>20&&q.y<VH-10;if(in1)tag(G.name,q.x,q.y-24);
-      else{const d={x:G.p.x-g.me.x,y:G.p.y-g.me.y},a=Math.atan2(d.x,-d.y)-o.yaw*RAD,s=Math.sin(a),c=Math.cos(a);if(c<-.7)tag('▼ '+G.name,(L0+L1)/2,VH-40);else if(s<0)tag('◀ '+G.name,L0+60,VH*.6);else tag(G.name+' ▶',L1-60,VH*.6)}}
+      else{const d={x:G.p.x-g.me.x,y:G.p.y-g.me.y},a=Math.atan2(d.x,-d.y)-o.yaw*RAD,s=Math.sin(a),c=Math.cos(a);if(c<-.7)tag('▼ '+G.name,VW*mid,VH-40);else if(s<0)tag('◀ '+G.name,L0+60,VH*.6);else tag(G.name+' ▶',L1-60,VH*.6)}}
     if(my)headUi(g.me,my.x,my.y,17);
     const ft=pw(g.me,0);
     if(ft&&H&&H.me.cast){const c=H.me.cast,x=ft.x,y=ft.y+22,w=120,k=(t-c.from)/(c.until-c.from);ctx.fillStyle='rgba(10,6,20,.85)';ctx.beginPath();ctx.roundRect(x-w/2-4,y-3,w+8,25,5);ctx.fill();ctx.fillStyle='#4a3566';ctx.fillRect(x-w/2,y+15,w,4);ctx.fillStyle='#7ff0c4';ctx.fillRect(x-w/2,y+15,w*Math.min(1,k),4);txt(c.x.n,x,y+6,11,'#fff',800)}
     else if(ft&&H&&H.cut&&t-H.cut<.9)txt('詠唱中断',ft.x,ft.y+30,14,'#ff7a88',900);
     if(ft)for(const f of g.fx){if(f.type!=='clear')continue;const k=(t-f.from)/(f.until-f.from);ctx.save();ctx.globalAlpha=k<.7?1:Math.max(0,(1-k)/.3);ctx.font='900 30px "M PLUS 1p",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='rgba(10,40,20,.9)';ctx.strokeText('CLEAR！',ft.x,ft.y+58-k*12);ctx.fillStyle='#7dffa8';ctx.fillText('CLEAR！',ft.x,ft.y+58-k*12);ctx.restore()}
-    if(paused&&g.running){const x=(L0+L1)/2;ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,VW+2,VH+2);txt('一時停止中',x,VH*.42,28,'#fff',800);txt('「再開」で続ける',x,VH*.42+34,13,'#ddd',700)}
+    if(paused&&g.running){const x=VW*mid;ctx.fillStyle='rgba(10,6,20,.45)';ctx.fillRect(0,0,VW+2,VH+2);txt('一時停止中',x,VH*.42,28,'#fff',800);txt('「再開」で続ける',x,VH*.42+34,13,'#ddd',700)}
   }finally{[ctx,W]=sv}}
 const kindH=r=>({caster:2.5,tank:2.2,healer:2.2})[roleKind(r)]||2.12;
 
